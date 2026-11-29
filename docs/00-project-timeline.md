@@ -36,11 +36,13 @@ Where the September plan had an estimate, it is kept; that plan called its estim
 
 *D48, 29 November 2026: N5 is done (`03-independent-analysis.md`). This group is complete; next is testing and tuning, starting from the report's §5.*
 
+*D49, 29 November 2026: the five decisions D48 left open are made. Next is the testing-and-tuning session (T1).*
+
 ### 2.2 Testing and tuning — about 2.5 to 6.5 WU
 
 | # | Task | WU | Notes |
 |---|---|---|---|
-| T1 | The tuning study: define what is tuned, against which measure, and checked on what; then run it and report it | 1–2 | A separately reported study; D41 and D44 stay the pre-registered results (D37 item 7, D45). Checked on the same paths and simulation it is tuned on, it would only fit the test |
+| T1 | The tuning study: define what is tuned, against which measure, and checked on what; then run it and report it | 1–2 | A separately reported study; D41 and D44 stay the pre-registered results (D37 item 7, D45). Checked on the same paths and simulation it is tuned on, it would only fit the test. *D49: two yardsticks are fixed. Random is judged by its exact expectation, with greedy's rank among all placements. Centrality is the undirected, no-Attacker definition, with Phase D's beside it. The hidden-path design is left to the study (`03-independent-analysis.md` §5)* |
 | T2 | Optional: a third explanation check, for wrong comparisons | 0.5 | The text for B = 1 calls two equal scores "higher", and both checks pass it (D44 item 5) |
 | T3 | The physical testbed (A21) | 3–4, or 1.5–2 | All seven VMs, or one zone boundary with the rest modelled (the September plan's B5 and its §3). Testbeds usually overrun |
 

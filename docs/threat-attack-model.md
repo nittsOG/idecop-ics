@@ -2,7 +2,7 @@
 
 Formalizes Section 3 of `formal-problem-definition.md`. Each path is a sequence of (asset, tactic, technique) steps, grounded in MITRE ATT&CK IDs verified directly against attack.mitre.org and cross-checked against secondary analyses of the named incidents — not invented from memory. Asset types (`type(v)`) reference the network model in Section 1 of the formal problem definition.
 
-*D48: not every step carries an ID. In `data/seed.sql`, the version F reads, 4 of the 18 steps have none: P1 step 3, P2 step 2 and both steps of P3. So the reconnaissance path P3 carries no ATT&CK technique at all, and P1's steps 1–2 carry Enterprise IDs, not ICS ones. D28 and A38 record the four gaps. The seed stays as it is, because it is frozen and its steps are in the review's context hashes (D30). Any statement that the paths are "ATT&CK-grounded" needs this qualifier (`03-independent-analysis.md` O2).*
+*D48: not every step carries an ID. In `data/seed.sql`, the version F reads, 4 of the 18 steps have none: P1 step 3, P2 step 2 and both steps of P3. So the reconnaissance path P3 carries no ATT&CK technique at all, and P1's steps 1–2 carry Enterprise IDs, not ICS ones. D28 and A38 record the four gaps. The seed stays as it is, because it is frozen and its steps are in the review's context hashes (D30). Any statement that the paths are "ATT&CK-grounded" needs this qualifier (`03-independent-analysis.md` O2).* *D49: every one of the 18 steps does carry an ATT&CK tactic, P3's included (Initial Access, Discovery), so only technique IDs are missing. Technique labels enter neither F nor the evaluation. A28's claim now says "attack paths built from ATT&CK tactics and techniques".*
 
 ## P1 — Stuxnet-class: engineering-workflow-mediated physical sabotage
 

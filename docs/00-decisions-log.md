@@ -1993,7 +1993,7 @@ The counts were to go to D43 (D42 items 7 and 11); this amendment takes D43.
 - *A second error, Claude's:* ICSLure's first author is Pironti, not Furfaro (arXiv:2509.04080, v1 of 4 September 2025). `sources.md` #3 and the shortlist's entry 21 are corrected.
 
 **4. A28: the working claim.**
-- *The wording the user accepted:*
+- *The wording the user accepted:* *[D49: the user qualified one phrase. "along ATT&CK-grounded attack paths" now reads "along attack paths built from ATT&CK tactics and techniques".]*
 
   > To the best of a documented search of open scholarly indexes, granted patents and published patent applications, no published work selects deception positions across a multi-zone OT/ICS architecture by maximising a stated composite objective under a decoy budget, with IEC 62443 zones and conduits and asset criticality as numeric inputs and the interception stage along ATT&CK-grounded attack paths as a scored term, evaluated against random and centrality baselines.
 - *How it was assembled:*
@@ -2069,7 +2069,7 @@ The full report is `03-independent-analysis.md`, new: category Evaluation, 💾 
   - The B = 1 zero and the B = 4 stop follow from the path set's structure (T3).
   - Removing one candidate from L moves the verdicts most, and most of L came from a review with the AI's answers in view (T4).
   - Filter 2, the criticality weights and Damage leave every verdict class unchanged (T5).
-  - Centrality runs on the directed graph with the Attacker node, and the simulation on the undirected graph without it (T6). No decision governs either; the log was searched.
+  - Centrality runs on the directed graph with the Attacker node, and the simulation on the undirected graph without it (T6). No decision governs either; the log was searched. *[D49: this understated the effect. On the undirected graph centrality beats greedy on both simulation measures at B = 2–4, so H2's success at B = 2 depends on this definition. See D49 item 1.]*
   - Greedy's first decoy is rated Mostly No on malice fidelity, yet a touch counts as a detection (T7).
   - The explanation layer's asset check allowed all nine candidates at B = 2–4 (T8).
 - *Effect on the results:* none. All three hypotheses stay mixed under every variation tried. D41 and D44 stay the pre-registered results. Whether the thesis reports the post-hoc numbers is the user's decision (item 7).
@@ -2097,7 +2097,7 @@ The full report is `03-independent-analysis.md`, new: category Evaluation, 💾 
 - *The stale comments in frozen files* (`sweep.py`, `baselines.py`, `metrics.py`, `milp.py`, `seed.sql`; `03-independent-analysis.md` I7). Editing one would change its hash, which needs its own entry and a new freeze (D45 item 2).
 - *`03-honest-review.md`'s stale line,* archival, as D40 item 7 named it.
 
-**7. Decisions for the user** (`03-independent-analysis.md` §6, batch 2). None is made here.
+**7. Decisions for the user** (`03-independent-analysis.md` §6, batch 2). None is made here. *[D49: all five made, as revised after a challenge round.]*
 - (a) Whether the thesis reports T1–T6's post-hoc numbers, and where.
 - (b) A qualifier for "ATT&CK-grounded" in A28's working claim.
 - (c) The frozen files' stale comments: leave them, or correct them at the tuning study's freeze.
@@ -2110,3 +2110,61 @@ The full report is `03-independent-analysis.md`, new: category Evaluation, 💾 
 3. The testing-and-tuning session, starting from `03-independent-analysis.md` §5.
 
 *Status: the analysis, the corrections and the record-keeping are Claude's, on the user's instruction of 29 November 2026. The post-hoc numbers were computed in memory on the frozen code, after the results were known. They are exploratory and change no result. Not independently reviewed. Reference: `03-independent-analysis.md`, `data/results/phase-d.json`, `data/results/explanations.json`, `data/review/plausibility_review.csv`, D24, D25, D31, D33, D37, D39–D47.*
+
+**D49 — The five decisions D48 left open, made by the user as recommended after a challenge round. The challenge found T6 understated: on the network the attacks move on, centrality beats greedy on both simulation measures at B = 2–4, so H2's success at B = 2 depends on Phase D's centrality definition. No input, rule, frozen file or result changes. 29 November 2026.**
+
+**1. The challenge round, and what it found.** Before deciding, the user asked Claude to re-analyse and challenge its five recommendations. Two changed, one was narrowed and two stood. Three findings came out of it. All are post hoc, computed in memory on the frozen code, and `03-independent-analysis.md` is corrected in place for each.
+- *T6 was understated* (verified). Detection and earliness in the simulation, default weights:
+
+  | B | Greedy | Centrality, Phase D's (directed, with the Attacker node) | Centrality, undirected, no Attacker node |
+  |---|---|---|---|
+  | 2 | 0.555 / 0.439 | 0.480 / 0.401 | 0.609 / 0.452 |
+  | 3 | 0.692 / 0.583 | 0.669 / 0.515 | 0.786 / 0.623 |
+  | 4 | 0.692 / 0.583 | 0.779 / 0.674 | 0.909 / 0.727 |
+
+  - The undirected definition matches or beats Phase D's on every measure at every budget. It beats greedy on both simulation measures at B = 2–4.
+  - Under it, H2 holds only at B = 1, by ties against centrality. H1 still holds at B = 2–3.
+  - It is not a defect: §2 says betweenness "on G", and the code does that.
+  - T6 is now the report's most consequential threat.
+- *O2 overstated the gap* (verified). Every one of the 18 seeded steps carries an ATT&CK tactic, and four lack only a technique ID. Technique labels enter neither F nor the evaluation.
+- *T1 is extended* (verified): greedy's rank among every random placement.
+  - On simulated detection, 13 of 36 placements score above greedy's at B = 2, and 36 of 84 at B = 3: it sits in the middle. At B = 4, 124 of 126 score above it.
+  - On earliness it is near the top at B = 2–3.
+
+**2. The decisions** (the user's: "accept all" to the revised sheet).
+- **(a)** The thesis reports every post-hoc number in `03-independent-analysis.md` in its threats-to-validity section, each labelled post hoc, and none as a corrected result. `03-phase-d-results.md` is unchanged, except that its D48 note now also names T6.
+- **(b)** In A28's working claim, "along ATT&CK-grounded attack paths" becomes "along attack paths built from ATT&CK tactics and techniques", which holds for all 18 steps. The thesis states the gap.
+  - Claude's first alternative named "ATT&CK for ICS" and is withdrawn, because P1's first two steps carry Enterprise techniques.
+  - A28 stays open until A17's update re-run.
+- **(c)** The stale comments in frozen files stay (I7). They are corrected only inside a later study's own freeze, if that study changes those files for its own reasons. Any code appendix annotates or omits them.
+- **(d)** The tuning study's yardsticks:
+  - *Random:* its exact expectation where enumeration is practical, with greedy's rank among all placements. Where it is not practical, a declared large sample with its standard error, and differences inside that error count as ties.
+  - *Centrality:* the undirected, no-Attacker definition is primary, with Phase D's reported beside it. It matches how attacks move in P and in the simulation, and it is the strongest of the three definitions tried, so the choice cannot flatter F.
+  - *The hidden-path test:* deferred to the study's design. If the study uses it, it reports both forms, the fixed candidate set and the per-fold one, each labelled by what it answers.
+  - *Open for the study's design:* whether exact measures need a margin before a difference counts as a loss. If a margin is used at all, it is declared before the study runs.
+  - The study's own entry fixes everything else before it runs (D45 item 2).
+- **(e)** When no card is confirmed and the committed review exists, `scripts/setup.py` now prints the restore command. Tested on a fresh clone: it is printed on a fresh database, and not after a restore, in both normal and `--check` runs.
+
+**3. What stays.**
+- D41 and D44 stay the pre-registered results, and the D40 freeze manifest stays as their record.
+- No frozen file changes; `setup.py` is not frozen.
+- Phase D's centrality is the definition its results used, and it stays as recorded.
+
+**4. Made with this entry** (the decisions above, Claude's corrections, and record-keeping).
+- `03-independent-analysis.md`: its header; §1; the summary rows for O2, T1 and T6; the O2, T1 and T6 sections; §3's claim row and qualifiers; §5 item 1; and §6's batch 2. Each change is marked D49.
+- `03-phase-d-results.md`: its D48 note names T6 and records decision (a).
+- `00-action-items.md`: A28's new wording.
+- `threat-attack-model.md`: its D48 note adds the tactic fact and the claim's new wording.
+- `05-thesis-structure.md`: Chapter 5's note (decision (a), T6 first) and notes under the appendix plan (decisions (b) and (c)).
+- `05-front-matter-pack.md`: one line on the claim and on B = 2.
+- `README.md` (its Phase D note) and `formal-problem-definition.md` §7 (Method 2): notes on T6.
+- `scripts/setup.py`, and `04-setup-guide.md` §3 and §6: decision (e).
+- `00-project-phases.md`, `00-project-index.md` and `00-project-timeline.md`: status.
+- Inline notes in D47 (the claim's wording) and in D48 items 4 and 7.
+- No new sources.
+
+**5. Next.**
+1. The user applies and pushes this batch, and Claude syncs Project Knowledge from the pushed commit.
+2. The testing-and-tuning session, starting from `03-independent-analysis.md` §5.
+
+*Status: the five decisions are the user's (29 November 2026). The challenge round, the corrections and the record-keeping are Claude's. The post-hoc numbers are exploratory and change no result. Not independently reviewed. Reference: `03-independent-analysis.md`, `data/results/phase-d.json`, `data/seed.sql`, `scripts/setup.py`, A28, D37, D39, D41, D45, D47, D48.*

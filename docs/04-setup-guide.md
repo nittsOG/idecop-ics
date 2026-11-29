@@ -101,7 +101,7 @@ It works through four steps and prints `ok` after each check.
 3. **Frontend.** It installs the exact JavaScript packages recorded in `src/frontend/package-lock.json`, using the Node inside `.venv`.
 4. **Checks.** It checks the Python and Node versions, that the backend and its libraries import, the database's contents, and that the frontend builds.
 
-It ends with `Setup complete.` and the commands that start the app.
+It ends with `Setup complete.` and the commands that start the app. *D49:* when no card is confirmed yet, it also prints the command that restores the committed review, `uv run python scripts/review_io.py restore data/review/plausibility_review.csv`. Run it to work with the review Phase D used, the frozen Filter 1 input. Skip it only to score the cards afresh.
 - **How long it takes.** The first run takes a minute or two, mostly downloading about 130 MB. Later runs take seconds.
 - **If it stops,** it prints `SETUP STOPPED:` and what to do.
 
@@ -148,7 +148,7 @@ It prints `Local: http://localhost:5173/`. Open exactly that address. `uv run` p
 
 ## 6. Check that it is right
 
-1. Click **Plausibility Review**. The header reads `0 of 10 confirmed · 0 on the shortlist · 0 of 3 blind cards done`.
+1. Click **Plausibility Review**. The header reads `0 of 10 confirmed · 0 on the shortlist · 0 of 3 blind cards done`. *(D49: after the restore, it reads `10 of 10 confirmed · 9 on the shortlist · 3 of 3 blind cards done`, and the cards show the committed answers.)*
 2. The section *Blind cards — score these first* holds DMZ Jump Host, Historian and PLC-03 (RTU).
 3. Above the cards, *This plant* lists three facts about the plant (D30).
 4. Each card shows the asset's role, what it runs, the routine activity that reaches it, its connections, and every step of each path through it, with the asset's own steps in bold.

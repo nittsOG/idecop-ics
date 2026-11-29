@@ -61,6 +61,8 @@ SEEDED_TABLES = ("zones", "conduits", "assets", "edges", "attack_paths", "attack
 COMPUTED_COLUMNS = {"assets": {"sl_aggregate", "central_score", "damage_score", "criticality"}}
 
 warnings: list[str] = []
+REVIEW_FILE = ROOT / "data" / "review" / "plausibility_review.csv"
+offer_restore = False     # set by step_database: no card confirmed, and a committed review to restore (D49)
 
 
 class Stop(Exception):
@@ -184,6 +186,7 @@ def snapshot(conn: sqlite3.Connection) -> dict:
 
 
 def step_database(check_only: bool) -> None:
+    global offer_restore
     say("[2/4] Database (data/deception_placement.db)")
     fresh = sqlite3.connect(":memory:")
     build(fresh)
@@ -216,6 +219,7 @@ def step_database(check_only: bool) -> None:
     if actual == expected:
         say(f"    ok  matches the current schema and seed: {total} candidate cards, "
             f"{confirmed} confirmed, {blind_done} of {blind} blind cards done")
+        offer_restore = confirmed == 0 and REVIEW_FILE.exists()
         return
     differs = [k for k in expected if actual.get(k) != expected[k]] or ["the database could not be read"]
     if actual.get("plant_facts") == "missing":
@@ -321,6 +325,12 @@ def main() -> int:
     say("  terminal 2:  cd src/frontend")
     say("               uv run npm run dev")
     say("Then open http://localhost:5173 (not 127.0.0.1) and click Plausibility Review.")
+    if offer_restore:
+        say()
+        say("No card is confirmed yet. To reproduce the committed review, the frozen Filter 1 input that")
+        say("Phase D and the scripts use, run this before starting the app:")
+        say("  uv run python scripts/review_io.py restore data/review/plausibility_review.csv")
+        say("Skip it only to score the cards afresh.")
     return 0
 
 

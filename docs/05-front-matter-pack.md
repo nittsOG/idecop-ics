@@ -17,6 +17,7 @@ Templates vary in what they allow. All three versions state the same claims; onl
 > - *"Effectively absent" predates the structured search, which found five works that narrow the claim (D35–D38). The claim in force is A28's working wording (D47).*
 > - *Contribution 5's sweep is on F, which greedy cannot lose here. Phase D's answer is H1–H3, all mixed, and the explanation layer's four counted texts (D41, D44). No draft states a result.*
 > - *Figure 4.2: twelve tables, not ten. Figure 4.6 is built (D46). Figures 5.1–5.5 and tables 5.2–5.4 are F-based, or wall-clock time, which was not measured.*
+> - *D49: every step of P does carry an ATT&CK tactic; only four lack a technique ID. A28's claim now says "attack paths built from ATT&CK tactics and techniques". If the abstract states a result at B = 2, it says that H2's success there holds against Phase D's centrality only (`03-independent-analysis.md` T6).*
 
 *Drafting notes (D28, 12 October 2026):*
 - *The sentences on evaluation, here and in contributions 4–5 (§5), describe the finished thesis. Phase D has not run, so do not reuse them in a progress report as completed work.*

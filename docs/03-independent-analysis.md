@@ -2,6 +2,8 @@
 
 An adversarial review of the whole project, made to find what an examiner would find before testing and tuning begin. It was run on 29 November 2026 against commit `fb40849` (D47), on a fresh clone, and assumes no earlier session was right. Recorded in D48.
 
+**Corrected and extended in place by D49** (29 November 2026), after the user asked for the batch-2 recommendations to be challenged. The changes are to O2, T1, T6, §1, §3, §5 and §6, and each is marked D49. The largest is T6, which understated its effect and is now ranked the most consequential threat.
+
 **Line numbers** refer to commit `fb40849`, before D48's notes were added.
 
 **What is in it.** Findings ranked by severity (§2), the claims checked against the evidence (§3), reproducibility (§4), inputs for the testing-and-tuning session (§5) and the fixes (§6).
@@ -16,7 +18,7 @@ Category: Evaluation. Storage: 💾 Offline. Builds on `03-phase-d-results.md`, 
 - **The verdicts are sound, but some of the counts behind them are fragile.** All three hypotheses stay mixed under every variation tried. Which budgets hold, though, and several wins and losses, depend on choices the pre-registration fixed without testing their effect:
   - the random comparator's mean of 30 draws is compared as if exact (T1);
   - the hidden-path test lets the comparators place decoys that exist only because of the hidden path (T2);
-  - the centrality baseline is computed on a different network from the one the simulation walks (T6).
+  - the centrality baseline is computed on a different network from the one the simulation walks (T6). *D49: this is the most consequential of the three. On the network the simulation walks, centrality beats greedy on both simulation measures at B = 2–4, so H2's one strict success, at B = 2, depends on Phase D's definition.*
 - **The input the results depend on most is the candidate set**, and most of it came from a review in which the reviewer saw the AI's answers first (T4). Damage, the criticality weights and the detectability scores barely matter (T5).
 - **The thesis-facing drafts describe a different project from the one that ran** (O1, I5), and one statement in the results misreads the data (I1).
 
@@ -28,7 +30,7 @@ Severity order: defect, overclaim, inconsistency, threat to validity, nit. Effor
 |---|---|---|---|---|
 | — | Defect | None found in the frozen code | verified | — |
 | O1 | Overclaim 🎓 | The front-matter pack's abstract and contributions describe a virtualised testbed, weighted centrality and an F-based comparison, and state no result | verified | 0.25 |
-| O2 | Overclaim 🎓 | "ATT&CK-grounded attack paths": 4 of the 18 seeded steps carry no technique ID, including both steps of P3 | verified (facts); likely (wording) | 0.05 |
+| O2 | Overclaim 🎓 | "ATT&CK-grounded attack paths": 4 of the 18 seeded steps carry no technique ID, including both steps of P3. *D49: every step carries an ATT&CK tactic; A28 is now qualified* | verified (facts); likely (wording) | 0.05 |
 | O3 | Overclaim | `formal-problem-definition.md` §1: "confirmed nobody else does algorithmically", citing an unconfirmed source that is itself the closest occupant | verified | 0.02 |
 | O4 | Overclaim 🎓 | The secondary question asks why each position was chosen; the texts say what each decoy catches | likely | 0 |
 | I1 | Inconsistency | `03-phase-d-results.md` §4 and D41 item 3 credit centrality's fifth hidden path at B = 4 to Engineering WS-2; it is Engineering WS, catching P1 and P4 | verified | 0.05 |
@@ -39,12 +41,12 @@ Severity order: defect, overclaim, inconsistency, threat to validity, nit. Effor
 | I6 | Inconsistency | `03-evaluation-methodology.md` §5 says `evaluate.py` applies the "supported (ties only)" label; it never emits it | verified | 0.02 |
 | I7 | Inconsistency | Stale comments in five frozen files | verified | 0 (leave) |
 | I8 | Inconsistency | `sources.md` #231 and #330 are one paper under two numbers and two author lists | verified | 0.02 |
-| T1 | Threat 🎓 | The random comparator's 30-draw mean is compared at 10⁻⁹; three of its twelve default-weight comparisons turn on the seed | verified | 0.25 |
+| T1 | Threat 🎓 | The random comparator's 30-draw mean is compared at 10⁻⁹; three of its twelve default-weight comparisons turn on the seed. *D49: greedy's rank among all random placements added* | verified | 0.25 |
 | T2 | Threat 🎓 | Leave-one-path-out keeps L fixed, so comparators can place decoys justified only by the hidden path; without that, H1 holds at B = 2–4 | verified (post hoc) | 0.25 |
 | T3 | Threat 🎓 | H1's zero at B = 1 and the three-decoy stop at B = 4 follow from the path set's structure, not from F | verified | 0 |
 | T4 | Threat 🎓 | The candidate set is the most load-bearing input, and most of it came from an anchored review | verified (sensitivity); unconfirmed (whether any card would differ) | 0 |
 | T5 | Threat | Filter 2, the criticality weights and Damage are not load-bearing: no verdict class moves | verified (post hoc) | 0 |
-| T6 | Threat 🎓 | Centrality is computed on the directed graph with the Attacker node; the simulation walks the undirected graph without it. No decision governs this | verified | 0.1 |
+| T6 | Threat 🎓 | Centrality is computed on the directed graph with the Attacker node; the simulation walks the undirected graph without it. No decision governs this. *D49: the most consequential threat. On the undirected graph centrality beats greedy on both simulation measures at B = 2–4, which removes H2's one strict success* | verified (post hoc) | 0.1 |
 | T7 | Threat 🎓 | A touch counts as a detection, yet greedy's first decoy, the DMZ Jump Host, is rated Mostly No on malice fidelity | verified | 0 |
 | T8 | Threat 🎓 | The explanation layer's asset check allowed all nine candidates at B = 2–4; the number check passes misattributed values | verified | 0.5 (optional third check) |
 | T9 | Threat | One instance, and inputs set by the same person who built the test; measured influence of each term | verified | 0 |
@@ -83,6 +85,10 @@ Two departures have no effect on any result: I6 (a label never emitted) and N2 (
 - *Already known:* D28 and A38 record the four missing IDs. But no statement of the claim carries the qualifier.
 - *Read strictly,* "ATT&CK-grounded" fails for P3; read as "grounded in ATT&CK-documented scenarios", it holds for four of five paths.
 - *Fix:* do not change the seed. It is frozen, and its step labels are in the review's context hashes (D30), so a change would refuse the restore. Batch 1 qualifies line 3 and §9. A qualifier in A28's wording is your call (batch 2), for example "attack paths built from ATT&CK techniques (14 of 18 steps carry an ID; P3's reconnaissance steps none)".
+- *D49: corrected.*
+  - *The gap is narrower than stated above.* Every one of the 18 seeded steps carries an ATT&CK tactic, P3's included (Initial Access, Discovery). The four lack only a technique ID, so "no ATT&CK technique at all" is true of P3 only at the technique level, and "read strictly" overstated the gap.
+  - *The labels affect no number.* Technique labels enter neither F nor the evaluation; they appear only on the review cards and in the AI's prompt.
+  - *The decision (D49 item 2(b), the user's).* A28 now reads "…along attack paths built from ATT&CK tactics and techniques…", which holds for all 18 steps, and the thesis states the gap. The example wording above is superseded. A wording naming "ATT&CK for ICS" would not fit either, because P1's first two steps carry Enterprise techniques.
 
 **O3 — An old prior-art sentence in the specification.** `formal-problem-definition.md` §1 (line 18) says zones and conduits as structural inputs are "the specific thing the literature review (sources 231–232, 269) confirmed nobody else does algorithmically".
 - #231 is a procedural paper, and #232 is vendor guides.
@@ -165,6 +171,16 @@ Behaviour is unaffected. *Fix:* leave them, because editing a frozen file change
 - *Effect on the counts:* H1's tally would read 5 / 0 / 3, not 4 / 0 / 4, and H2's 10 / 2 / 4, not 9 / 2 / 5. Under other seeds H2 would also hold at B = 3, in about half of them.
 - *For the thesis:* "random catches 4.10" (D41 item 2) and "random detected more at B = 3 and 4" (D41 item 4) describe seed 42's draw, not random placement. Results §1's "69% against 72%" is against an expectation of 69.45%.
 - *The pre-registered results stand as recorded.*
+- *D49, post hoc: the mean hides the spread.* Greedy's rank among every placement of B candidates, at default weights, counts how many placements score above, equal to and below greedy:
+
+  | B (placements) | Held-out hits | Detection | Earliness |
+  |---|---|---|---|
+  | 1 (9) | 9 / 0 / 0 | 3 / 1 / 5 | 1 / 1 / 7 |
+  | 2 (36) | 0 / 1 / 35 | 13 / 1 / 22 | 3 / 1 / 32 |
+  | 3 (84) | 2 / 26 / 56 | 36 / 1 / 47 | 5 / 1 / 78 |
+  | 4 (126) | 21 / 75 / 30 | 124 / 0 / 2 | 50 / 1 / 75 |
+
+  On simulated detection, greedy's placement sits in the middle of all random placements at B = 2–3. At B = 4, where it places three decoys, it sits below almost all of them. On earliness it is near the top at B = 2–3. The thesis reports the rank beside the average (D49 item 2(a)).
 
 **T2 🎓 — The hidden path leaks into the comparators' candidates.**
 - *The mechanism:* Filter 1's path rule admits an asset only if it lies on a path in P. So OT Firewall and Engineering WS-2 are in L only because of P3; similarly the HMI (P1), PLC-03 (P2), the Historian (P4) and the Backup Control Switch (P5).
@@ -220,8 +236,21 @@ This answers the threat the brief names for Filter 2, the criticality weights an
 - *Centrality:* `compute_centrality` (`src/graph_model/__init__.py` line 85) runs on the directed G, Attacker node included. The OT Firewall's betweenness, 0.100 and second in L, comes entirely from the Attacker node: without it, it is 0.
 - *The simulation:* it walks the undirected graph without the Attacker node (`simulation.route_graph`), as P's moves do (D30, D33).
 - *The record:* no decision covers either choice (the decisions log searched for the Attacker node with centrality or betweenness, and for direction). §2 says "betweenness centrality on G".
-- *Post hoc:* on the undirected route graph, H2 holds only at B = 1; with the Attacker node removed, H1 holds only at B = 2. The verdict classes are unchanged.
-- *Fix:* the thesis discloses it. Which definition the tuning study uses is a decision to make before it runs (§5).
+- *Post hoc:* on the undirected route graph, H2 holds only at B = 1; with the Attacker node removed, H1 holds only at B = 2. The verdict classes are unchanged. *[D49: true, but it understated the effect. See below.]*
+- *D49, post hoc: the effect, measure by measure.* Detection and earliness in the simulation, default weights:
+
+  | B | Greedy | Centrality, Phase D's (directed, with Attacker) | Centrality, undirected, no Attacker |
+  |---|---|---|---|
+  | 2 | 0.555 / 0.439 | 0.480 / 0.401 | 0.609 / 0.452 |
+  | 3 | 0.692 / 0.583 | 0.669 / 0.515 | 0.786 / 0.623 |
+  | 4 | 0.692 / 0.583 | 0.779 / 0.674 | 0.909 / 0.727 |
+
+  - At B = 1 all three place the DMZ Jump Host.
+  - The undirected definition matches or beats Phase D's on every measure at every budget, held-out hits included. It beats greedy on both simulation measures at B = 2–4.
+  - A third definition, directed without the Attacker node, falls in between. At B = 2 it places greedy's own two decoys.
+  - Under the undirected definition H2 holds only at B = 1, where both methods place the same decoy, so only by ties against centrality. H1 still holds at B = 2–3.
+- *Severity (D49):* the most consequential threat in this report. H2's one strict success, at B = 2, exists only under Phase D's definition. It is not a defect: §2 says betweenness "on G", and the code does that.
+- *Fix:* the thesis discloses it, with the numbers, labelled post hoc (D49 item 2(a)). The tuning study uses the undirected, no-Attacker definition as its primary centrality baseline, with Phase D's beside it (D49 item 2(d)). It matches how attacks move in P and in the simulation, and it is the strongest of the three definitions, so the choice cannot flatter F.
 
 **T7 🎓 — A touch counts as a detection.** Filter 1 is pass/fail, and F, the hidden-path test and the simulation all credit a full detection the moment a path reaches a decoy (methodology §9).
 - The DMZ Jump Host, in greedy's and centrality's placement at every budget under the default weights, is rated **Mostly No** on malice fidelity: "many triggers are benign or ambiguous". The reviewer's reason cites engineers' and vendors' routine logins. The Historian is Mostly No too.
@@ -261,13 +290,14 @@ This answers the threat the brief names for Filter 2, the criticality weights an
 | "by maximising a stated composite objective under a decoy budget" | F, §5; greedy, confirmed by the MILP and exhaustive enumeration | Greedy is the unique optimum in all 120 cells and folds (D41) | holds |
 | "IEC 62443 zones and conduits … as numeric inputs" | SL(zone) and ConduitSL in Crit, which weights CritProt by path target; zone exposure in Filter 2's E | ConduitSL changes 1 cell and 5 folds; SL with ConduitSL 1 cell and 23 folds (T5) | holds, with small influence; the thesis says how they enter (D47 item 4) |
 | "and asset criticality" | Crit(v) | Damage and Central inside Crit change no placement (T5) | holds; two of Crit's four parts are inert here |
-| "the interception stage along ATT&CK-grounded attack paths as a scored term" | Early(x) along P1–P5 | With β = 0, every cell changes (T9) | the stage term holds and decides; "ATT&CK-grounded" needs O2's qualifier |
+| "the interception stage along ATT&CK-grounded attack paths as a scored term" | Early(x) along P1–P5 | With β = 0, every cell changes (T9) | the stage term holds and decides; "ATT&CK-grounded" needs O2's qualifier. *D49: A28 now reads "along attack paths built from ATT&CK tactics and techniques", which holds for all 18 steps* |
 | "evaluated against random and centrality baselines" | Phase D, H1 and H2 | All mixed (D41) | holds, and claims no win |
 | "to the best of a documented search …" | `01-search-protocol.md`, `01-search-screening-record.md` | — | holds; final after A17's update re-run |
 
 **What the thesis may claim** (`03-phase-d-results.md` §10, D41 item 8). Every "may be stated" sentence matches `phase-d.json` (re-counted). Two need a qualifier:
 - B = 3's "detecting slightly fewer than random placement": seed-specific (T1).
 - B = 4's "lost every comparison at that budget except …": the losses to random on hidden paths and earliness are seed-specific (T1), and the loss to centrality on hidden paths rests on T2's leak.
+- *D49:* B = 2's success holds against Phase D's centrality only. On the undirected network, centrality wins both simulation comparisons there (T6). The hidden-path result at B = 2 holds under all three definitions: a win under two, and a tie under the third, directed without the Attacker node.
 
 The "may not" list stands.
 
@@ -308,6 +338,12 @@ Tuning here is a separately reported study (D37 item 7, D45 item 2), with its ow
    - random: its exact expectation (T1);
    - centrality: one definition, chosen and justified (T6);
    - hidden paths: the per-fold candidate set as a declared variant, beside the fixed one (T2).
+
+   *D49, the user's decisions:*
+   - *Random:* the exact expectation where enumeration is practical, reported with greedy's rank among all placements. Where it is not practical, a declared large sample with its standard error, and differences inside that error count as ties.
+   - *Centrality:* the undirected, no-Attacker definition is primary, with Phase D's reported beside it.
+   - *Hidden paths: deferred to the study's design.* On synthetic networks the candidate set may not come from a path rule, and T3 shows that on five paired paths the test mostly measures the path set. If the study uses it, it reports both forms, each labelled by what it answers. The fixed set means the path was hidden from the optimiser but known to the reviewer; the per-fold set means it was hidden from everyone.
+   - *An open question for the study's design:* whether exact measures need a margin before a difference counts as a loss. Phase D lost one comparison by 0.00025. If a margin is used at all, it is declared before the study runs.
 2. **Tune only what moves decisions.** On this instance that is β (Early), γ (CritProt) and δ (Risk). Leave alone ε, Damage, Central's share of Crit and the K divisor: they change nothing here (T5, T9). And K only rescales δ and ε (D25).
 3. **The real lever is structural, not a weight.** F sees only P. The B = 4 losses come from greedy stopping once P is covered (T3). Two kinds of change could address it:
    - a declared variant that uses the budget, such as a route-coverage term;
@@ -324,7 +360,7 @@ Tuning here is a separately reported study (D37 item 7, D45 item 2), with its ow
 
 **Batch 1** (D48; Claude's corrections; no input, rule, frozen file or result changes): this file; D48, with inline notes in D41 item 3 and D47 item 7; the I1 correction in `03-phase-d-results.md`; N1 and O2's qualifier in `threat-attack-model.md`; notes for I2 (README), I3, O3, I4 and I6 (`formal-problem-definition.md`, `00-glossary.md`, `03-evaluation-methodology.md`), O1 (`05-front-matter-pack.md`), I5 and N5 (`05-thesis-structure.md`), O2 (`02-system-flow.md`) and I8 (`sources.md`); and the registry, phases and timeline.
 
-**Batch 2** (your decisions, not made):
+**Batch 2** (your decisions). *D49: decided, all as recommended after a challenge round. (a) Every post-hoc number goes in the thesis's threats-to-validity section, labelled. (b) A28 is qualified. (c) The comments stay, and any code appendix annotates or omits them. (d) As §5 item 1 now records. (e) `setup.py` now names the restore command when no card is confirmed.* The options as first listed:
 - (a) whether the thesis reports T1–T6's post-hoc sensitivities, and where: a labelled section of `03-phase-d-results.md`, or only this file;
 - (b) a qualifier for "ATT&CK-grounded" in A28 (O2);
 - (c) I7's stale comments in frozen files: leave them, or correct them at the tuning study's freeze;

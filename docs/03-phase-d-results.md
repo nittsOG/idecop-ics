@@ -174,7 +174,8 @@ Because the verdicts are mixed, the novelty claim's validation clause now reads 
 - *Random's mean of 30 draws is compared as if exact. Three of its comparisons here would go the other way under many other seeds: B = 3 detection, and B = 4 hidden paths and earliness (T1).*
 - *Hidden paths keep L fixed, so the comparators can place decoys that only the hidden path justifies (T2).*
 - *A touch counts as a detection, though the DMZ Jump Host is rated Mostly No on malice fidelity (T7).*
+- *D49: the centrality baseline was computed on the network with connections taken as one-way and the Attacker node included, while the attacks and the simulation move both ways and never through that node. On that network, centrality beats greedy on both simulation measures at B = 2–4, so H2's success at B = 2 holds against this document's centrality only (T6, the most consequential of these limitations).*
 
-*Whether the thesis reports those numbers is the user's decision.*
+*Whether the thesis reports those numbers is the user's decision.* *[D49: decided. The thesis reports every one of them in its threats-to-validity section, each labelled post hoc. The verdicts above stay the answer.]*
 
 *Recorded in D41, 19 November 2026. Reference: `data/results/phase-d.json`, `scripts/evaluate.py`, `03-evaluation-methodology.md`, D24, D33, D37, D39, D40.*

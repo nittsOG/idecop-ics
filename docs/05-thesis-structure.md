@@ -134,6 +134,8 @@ Six chapters. This is the standard shape for an M.Tech project report and maps c
 > - *threats to validity, including those measured after the run.*
 >
 > *The F-based grid and sweep become secondary counts. Sources: `03-phase-d-results.md` and `03-independent-analysis.md`.*
+>
+> *D49, the user's decision: the threats-to-validity section reports every post-hoc number in `03-independent-analysis.md`, each labelled post hoc. None is presented as a corrected result. T6 comes first: H2's success at B = 2 holds against Phase D's centrality only. The random comparator is reported with greedy's rank among all random placements, beside its average (T1).*
 
 ---
 
@@ -172,6 +174,10 @@ Template-dependent in *format*, but the list is standard:
 | D | Plausibility rubric scores per candidate | `data/` seed + review output |
 | E | Full sensitivity sweep results | Phase D output |
 | F | Glossary | `00-glossary.md` |
+
+*D49, the user's decisions:*
+- *Appendix A* lists P as seeded in `data/seed.sql`, which is what F reads, and marks the four steps that carry a tactic but no technique ID: P1 step 3, P2 step 2 and both steps of P3. The threat model's tables number some steps differently (`threat-attack-model.md`, *How this feeds the rest*). The novelty claim says "attack paths built from ATT&CK tactics and techniques" (A28).
+- *No appendix plans a code listing.* If one is added, it annotates or omits the stale comments in the frozen files (`03-independent-analysis.md` I7).
 
 ---
 
