@@ -10,6 +10,14 @@ Everything here is drafted to be pasted and adjusted, not to be used verbatim wi
 
 Templates vary in what they allow. All three versions state the same claims; only the compression differs.
 
+> *D48, 29 November 2026: stale. The abstracts and contributions describe the project as planned, not as it ran. Do not reuse them before the thesis chat rewrites them (`03-independent-analysis.md` O1):*
+> - *Phase D ran on the modelled network, not a virtualised testbed; the VMs are A21, unbuilt.*
+> - *Centrality has been unweighted since D33.*
+> - *Four of the eighteen steps of P carry no ATT&CK technique, both of P3's among them (O2).*
+> - *"Effectively absent" predates the structured search, which found five works that narrow the claim (D35–D38). The claim in force is A28's working wording (D47).*
+> - *Contribution 5's sweep is on F, which greedy cannot lose here. Phase D's answer is H1–H3, all mixed, and the explanation layer's four counted texts (D41, D44). No draft states a result.*
+> - *Figure 4.2: twelve tables, not ten. Figure 4.6 is built (D46). Figures 5.1–5.5 and tables 5.2–5.4 are F-based, or wall-clock time, which was not measured.*
+
 *Drafting notes (D28, 12 October 2026):*
 - *The sentences on evaluation, here and in contributions 4–5 (§5), describe the finished thesis. Phase D has not run, so do not reuse them in a progress report as completed work.*
 - *The iteration and source counts are as of 12 October 2026. Refresh them at submission.*

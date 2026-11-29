@@ -168,7 +168,7 @@ A decoy that fits neither goes untouched.
 
 **Ablation study** — removing one component of a system to measure how much it contributed. An ablation shows that a term matters when present, not how heavily it should be weighted. *(D28: this entry used to say an ablation study was "the evidence for weighting operational risk heavily"; that reading of #250 is withdrawn.)*
 
-**Wall-clock time** — real elapsed time to compute a result, reported as one of the comparison metrics because a method that is better but takes hours may not be better in practice.
+**Wall-clock time** — real elapsed time to compute a result, reported as one of the comparison metrics because a method that is better but takes hours may not be better in practice. *[D48: planned (`formal-problem-definition.md` §7), but neither pre-registered nor measured in Phase D. Every method ran in under a second on the testbed.]*
 
 ---
 

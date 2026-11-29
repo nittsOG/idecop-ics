@@ -34,6 +34,8 @@ Where the September plan had an estimate, it is kept; that plan called its estim
 
 *D47, 29 November 2026: A19 and A24 are closed, and A28's wording is adopted; A28 closes with S. Of this group, only the analysis chat remains.*
 
+*D48, 29 November 2026: N5 is done (`03-independent-analysis.md`). This group is complete; next is testing and tuning, starting from the report's §5.*
+
 ### 2.2 Testing and tuning — about 2.5 to 6.5 WU
 
 | # | Task | WU | Notes |
@@ -66,7 +68,7 @@ At the September plan's realistic rate of three weekend-units a month, that is e
 ## 3. Order
 
 Dependencies, not dates.
-- *Next, by your plan:* the analysis chat (N5), then the testing-and-tuning chat (T1–T3).
+- *Next, by your plan:* the analysis chat (N5), then the testing-and-tuning chat (T1–T3). *[D48: the analysis is done; next is testing and tuning.]*
 - N1–N4 can go before or after the analysis. N2 comes before T1 runs.
 - The testbed (T3) comes last (A16, D37).
 - The thesis runs alongside, in its own chat. Guide review (R) needs a full draft, and A17's re-run (S) falls within a month of submission.
@@ -79,7 +81,7 @@ Dependencies, not dates.
 | The testbed overruns | High | Medium | One zone boundary instead of seven VMs (T3) |
 | The tuning study is checked on what it was tuned on | Medium | High | T1 fixes the check data before it runs, and reports the study separately |
 | The submission date arrives late, or early | Medium | High | A14. This breakdown converts to dates once it is known |
-| The analysis finds a defect in the frozen code | Low to medium | High | The defect rule: its own entry, fixed, frozen again, both runs reported (`03-evaluation-methodology.md` §8) |
+| The analysis finds a defect in the frozen code | Low to medium | High | The defect rule: its own entry, fixed, frozen again, both runs reported (`03-evaluation-methodology.md` §8) *[D48: it found none.]* |
 
 ---
 

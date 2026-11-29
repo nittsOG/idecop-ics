@@ -127,6 +127,14 @@ Six chapters. This is the standard shape for an M.Tech project report and maps c
 > - **The first point is overtaken.** D20 rephrased §8 and fixed the normalisation. D25 then fixed the Risk/Cost divisor at K = 4 instead of the budget.
 > - **§5.3 and §5.5 are bounded by D25's claim rule.** If every attack path meets exactly one candidate, the optimality gap shows only that the implementation is correct, not that the search is good. Whether that still holds is settled by A32. The evaluation criterion beyond F is A12's.
 
+> *D48, 29 November 2026: stale. Chapter 5 is no longer blocked: Phase D ran once (D41), and its secondary question was answered in D44. The section plan above predates A12 and leaves out the pre-registered evaluation. The thesis chat replans the chapter around:*
+> - *hidden paths (H1), the attack simulation (H2) and the coverage-only comparator (H3), all mixed;*
+> - *the post-run checks of F;*
+> - *the counted explanations;*
+> - *threats to validity, including those measured after the run.*
+>
+> *The F-based grid and sweep become secondary counts. Sources: `03-phase-d-results.md` and `03-independent-analysis.md`.*
+
 ---
 
 ### Chapter 6 — Conclusion and Future Work
@@ -251,5 +259,5 @@ Recorded so it does not surface late:
 
 1. **Actual final submission deadline.** The ordering above is relative; converting it to dates requires the real date.
 2. ~~**Four incomplete references** flagged in the TA-1 document, including the sole source for weighting operational risk.~~ A8 and A9 completed three of them, [23], [12] and [26], on 6 October 2026, and the full text of [23] does not support weighting operational risk heavily (D28). The fourth is not named anywhere in the repository; check the TA-1 document for it. *(Corrected by D28.)*
-3. **The systematic database review** — still the one systematic gap in Chapter 2's methodology. No institutional library is available (A2), so A17 is now a documented sweep of open indexes, and the thesis states that the subscription databases were not swept. Whether that is acceptable is the guide's call. *(Corrected by D28: this said "the institutional database review".)* *[D32, D34: the user decided it on 2 November 2026: a structured search of open indexes, with citation chasing and a patent arm, fixed in `01-search-protocol.md`. The thesis calls it a structured search, not a systematic review.]* *[D36, 15 November 2026: the search and the patent arm have run (`01-search-screening-record.md` §12–§17). One re-run of the OT keywords, which have no power-grid words, is recommended before the freeze (D36 item 6); the limitation text of `01-search-protocol.md` §13 now says so.]*
+3. **The systematic database review** — still the one systematic gap in Chapter 2's methodology. No institutional library is available (A2), so A17 is now a documented sweep of open indexes, and the thesis states that the subscription databases were not swept. Whether that is acceptable is the guide's call. *(Corrected by D28: this said "the institutional database review".)* *[D32, D34: the user decided it on 2 November 2026: a structured search of open indexes, with citation chasing and a patent arm, fixed in `01-search-protocol.md`. The thesis calls it a structured search, not a systematic review.]* *[D36, 15 November 2026: the search and the patent arm have run (`01-search-screening-record.md` §12–§17). One re-run of the OT keywords, which have no power-grid words, is recommended before the freeze (D36 item 6); the limitation text of `01-search-protocol.md` §13 now says so.]* *[D48: D38 made that re-run; only A17's update re-run within a month of submission remains.]*
 4. ~~**Whether Chapter 5 can be written at all** under the current objective formulation, per the note in §2 above. This is the highest-priority technical decision outstanding.~~ Overtaken: D20 and D25 resolved the formulation question. Chapter 5 now waits on the gates in §5's priority list. *(Corrected by D28.)*

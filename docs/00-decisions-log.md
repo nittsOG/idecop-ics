@@ -1566,7 +1566,7 @@ This entry is committed before any leave-one-path-out or attack-simulation resul
 *The answer to the research question* comes from H1–H3 together (D39 item 3), so it is mixed. At equal budget, F's placement caught unseen attacks at least as often and as early as every comparator at a budget of two. It did not at four, and not on held-out paths at one.
 
 **3. What drives the verdicts.** The facts here are verified from the placements in the results file.
-- *B = 4:* greedy's placement is its B = 3 placement, in every weighting and every fold. At the default weights its three decoys already catch all five paths at their first step. A fourth decoy raises no gain term and adds Risk and Cost, so greedy stops. The comparators always place B (D39 item 4), and their fourth decoy catches more: centrality's includes Engineering WS-2, which catches held-out P3.
+- *B = 4:* greedy's placement is its B = 3 placement, in every weighting and every fold. At the default weights its three decoys already catch all five paths at their first step. A fourth decoy raises no gain term and adds Risk and Cost, so greedy stops. The comparators always place B (D39 item 4), and their fourth decoy catches more: centrality's includes Engineering WS-2, which catches held-out P3. *[D48: wrong. Centrality has caught P3 since B = 2, with the OT Firewall. Its fourth decoy is Engineering WS, which catches held-out P1 and P4. No number or verdict changes.]*
 - *B = 1:* when P1 or P4 is held out, the single decoy goes on the DMZ Jump Host, the entry of P2 and P5. When P2 or P5 is held out, it goes on the Engineering WS, the entry of P1 and P4. When P3 is held out, it goes on the DMZ Jump Host. No held-out path is caught. That paths share entry assets was named in advance as a limit of the test (`03-evaluation-methodology.md` §2).
 - *Earliness and detection:* greedy's decoys sit on P's entry assets, so routes that start there are caught at their first step. Routes from the HMI, the Historian, Engineering WS-2 or the Backup Control Switch are caught only if they pass one of those assets. F credits only the modelled paths, so once P is covered it sees no value in reaching more routes. *(That this is the main mechanism is Claude's reading, likely.)*
 
@@ -2013,7 +2013,7 @@ The counts were to go to D43 (D42 items 7 and 11); this amendment takes D43.
 **6. Effect.** None on any input, rule, frozen file or result. The threat model's new section states an assumption the objective already carried.
 
 **7. Made with this entry.**
-- `threat-attack-model.md`: *Assumptions*, new, and a note on a bullet that still counted three paths.
+- `threat-attack-model.md`: *Assumptions*, new, and a note on a bullet that still counted three paths. *[D48: that note was redundant, since D26's note already marked the bullet overtaken. D48 removes it.]*
 - `00-action-items.md`: A19 and A24 closed; A28's working wording.
 - `research-synthesis-implementation.md`: a note pointing to A28's working wording.
 - `01-search-protocol.md` §13: a note that the opening is applied.
@@ -2028,3 +2028,85 @@ The counts were to go to D43 (D42 items 7 and 11); this amendment takes D43.
 2. The analysis chat, with Claude's starter message. Before testing and tuning, nothing else remains (`00-project-timeline.md` §2.1).
 
 *Status: the three choices are the user's (29 November 2026); the reviews, the corrections and the record-keeping are Claude's. Not independently reviewed. Reference: A19, A24, A28, D7, D20, D22a, D33–D38, D41, D46, `threat-attack-model.md`, `01-search-protocol.md` §13, `sources.md` #3, #334, #352.*
+
+**D48 — An independent analysis of the whole project, before testing and tuning. No defect in the frozen code, and Phase D reproduces byte for byte on a fresh clone. The verdicts survive every variation tried, but three of the pre-registered design choices move individual comparisons, and the candidate set is the input the results depend on most. One misreading in the results is corrected and stale text is marked. No input, rule, frozen file or result changes. 29 November 2026.**
+
+**1. What was done.** The user asked for an adversarial review of the code, data, documents and claims, assuming no earlier session was right (D45 item 4). It ran on 29 November 2026 on a fresh clone of `fb40849` (D47). It covered:
+- the code against `formal-problem-definition.md` §5, `03-evaluation-methodology.md` §2–§5 and D39;
+- the claims against the evidence, every number included;
+- the threats to validity the user listed;
+- internal consistency;
+- reproducibility.
+
+The full report is `03-independent-analysis.md`, new: category Evaluation, 💾 Offline.
+
+**2. No defect (D39 item 1).** The frozen code does what the specification and the pre-registration say. *Verified.* Two departures have no effect on any result:
+- a label that `evaluate.py` never emits, "supported (ties only)": no hypothesis was supported;
+- `solve_milp`'s status label: the MILP is exact everywhere here.
+
+**3. Reproduced** *(verified, on a fresh clone)*.
+- `setup.py`, the review's restore and a byte-identical export.
+- The freeze check, and all three self-tests.
+- `evaluate.py` to a temporary path. Its JSON equals the committed `data/results/phase-d.json`, with the same SHA-256 (`3081026ed338…`). The committed file was not touched.
+- `run_comparison.py`, `sweep.py --sens` and `structure_check.py` reproduce D40.
+
+**4. What the analysis found, in brief** (in full, with evidence, confidence and effort, in `03-independent-analysis.md` §2).
+- *Overclaims:*
+  - the front-matter pack's abstract and contributions (O1);
+  - "ATT&CK-grounded": 4 of the 18 seeded steps carry no technique, both of P3's among them (O2);
+  - an old prior-art sentence in `formal-problem-definition.md` §1 (O3);
+  - what the explanation layer shows (O4).
+- *Inconsistencies:*
+  - a misreading in the results (item 5);
+  - stale figures in the README and the specification;
+  - wall-clock time promised and never measured;
+  - the Results chapter's plan;
+  - stale comments in five frozen files;
+  - one paper logged under two source numbers.
+- *Threats to validity, measured after the run, labelled post hoc:*
+  - The random comparator's mean of 30 draws is compared at 10⁻⁹. Three of its twelve default-weight comparisons would go the other way under many other seeds (T1).
+  - Leave-one-path-out keeps L fixed, so comparators can place decoys that only the hidden path justifies. With each fold's L limited to assets on a training path, H1 holds at B = 2–4 (T2).
+  - The B = 1 zero and the B = 4 stop follow from the path set's structure (T3).
+  - Removing one candidate from L moves the verdicts most, and most of L came from a review with the AI's answers in view (T4).
+  - Filter 2, the criticality weights and Damage leave every verdict class unchanged (T5).
+  - Centrality runs on the directed graph with the Attacker node, and the simulation on the undirected graph without it (T6). No decision governs either; the log was searched.
+  - Greedy's first decoy is rated Mostly No on malice fidelity, yet a touch counts as a detection (T7).
+  - The explanation layer's asset check allowed all nine candidates at B = 2–4 (T8).
+- *Effect on the results:* none. All three hypotheses stay mixed under every variation tried. D41 and D44 stay the pre-registered results. Whether the thesis reports the post-hoc numbers is the user's decision (item 7).
+
+**5. A correction: centrality's fifth hidden path at B = 4.** D41 item 3 and `03-phase-d-results.md` §4 credited it to Engineering WS-2 catching P3. In `phase-d.json`, centrality has caught P3 since B = 2, with the OT Firewall. Its fourth decoy at B = 4 is Engineering WS, which catches P1 and P4. No number or verdict changes. Inline notes in both places.
+
+**6. Made with this entry** (record-keeping; no input, rule, code or result changes).
+- `03-independent-analysis.md`, new, with its row in `00-project-index.md` and the file count there (45).
+- `03-phase-d-results.md`: §4's correction, and a note after §11 naming the post-hoc limitations.
+- `threat-attack-model.md`:
+  - D47's redundant note on the three-paths bullet is removed, the known nit the user named (D47 item 7, with an inline note);
+  - a note under the opening says which steps carry no technique (O2).
+- `README.md`: a note under the Phase D results, and one on the guarantee subsection's legacy figures.
+- `formal-problem-definition.md`: notes on §1's prior-art sentence, §5's and §7's violation counts, §7's wall-clock metric and §8's D25 figure.
+- `03-evaluation-methodology.md` §5: a note on the "supported (ties only)" label.
+- `00-glossary.md`: a note on wall-clock time.
+- `05-front-matter-pack.md` and `05-thesis-structure.md` (Chapter 5; §8 item 3): marked stale for the thesis chat.
+- `02-system-flow.md` §9: a note on the steps without a technique.
+- `sources.md`: #231 and #330 cross-referenced as one paper, and #330's heading's wrong authors flagged. No new sources.
+- `00-project-phases.md`, with a D48 update and a note on its opening, and `00-project-timeline.md` §2.1: N5 done.
+- `00-action-items.md`: a note on A28 pointing to O2 and item 7(b).
+- *Outside the repository:* `idecop-analysis-check.py`, a read-only script. It recomputes the report's post-hoc numbers, except T5's verdicts under changed criticality. On the user's Kali VM every figure it prints matched (29 November 2026).
+
+*Left as they are:*
+- *The stale comments in frozen files* (`sweep.py`, `baselines.py`, `metrics.py`, `milp.py`, `seed.sql`; `03-independent-analysis.md` I7). Editing one would change its hash, which needs its own entry and a new freeze (D45 item 2).
+- *`03-honest-review.md`'s stale line,* archival, as D40 item 7 named it.
+
+**7. Decisions for the user** (`03-independent-analysis.md` §6, batch 2). None is made here.
+- (a) Whether the thesis reports T1–T6's post-hoc numbers, and where.
+- (b) A qualifier for "ATT&CK-grounded" in A28's working claim.
+- (c) The frozen files' stale comments: leave them, or correct them at the tuning study's freeze.
+- (d) The yardsticks for the tuning study: random's exact expectation, one centrality definition, and the per-fold candidate set as a variant.
+- (e) `setup.py`'s closing message, which does not mention restoring the review.
+
+**8. Next.**
+1. The user reviews the report, and applies and pushes this batch.
+2. The decisions of item 7.
+3. The testing-and-tuning session, starting from `03-independent-analysis.md` §5.
+
+*Status: the analysis, the corrections and the record-keeping are Claude's, on the user's instruction of 29 November 2026. The post-hoc numbers were computed in memory on the frozen code, after the results were known. They are exploratory and change no result. Not independently reviewed. Reference: `03-independent-analysis.md`, `data/results/phase-d.json`, `data/results/explanations.json`, `data/review/plausibility_review.csv`, D24, D25, D31, D33, D37, D39–D47.*

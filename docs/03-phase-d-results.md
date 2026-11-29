@@ -74,7 +74,7 @@ Held-out paths caught (of 5) / earliness / criticality-weighted protection, defa
 **What the folds show** (from the placements in the results file; *verified*):
 - **B = 1.** When P1 or P4 is hidden, greedy's one decoy goes on the DMZ Jump Host, the entry of P2 and P5. When P2 or P5 is hidden, it goes on the Engineering WS, the entry of P1 and P4. When P3 is hidden, it goes on the DMZ Jump Host. None of these is on the hidden path, so it catches none. Centrality's decoy, the DMZ Jump Host, does not depend on the paths, and catches P2 and P5 when they are hidden.
 - **B = 2 to 4.** Greedy holds the DMZ Jump Host and the Engineering WS in every fold, so it catches P1, P2, P4 and P5 at their first step. It never catches P3, the only path through the OT Firewall and Engineering WS-2. That was stated in advance (D39 item 7).
-- **B = 4.** Centrality's four decoys include Engineering WS-2, so it catches P3 too: five of five.
+- **B = 4.** Centrality's four decoys include Engineering WS-2, so it catches P3 too: five of five. *[D48: corrected. Centrality has caught P3 since B = 2, with the OT Firewall (as §6 says). Its fourth decoy at B = 4 is Engineering WS, which adds P1 and P4, and that is what takes it from three hidden paths to five. No number or verdict changes.]*
 
 ## 5. Simulated attackers in detail
 
@@ -169,5 +169,12 @@ Because the verdicts are mixed, the novelty claim's validation clause now reads 
 - **The simulated attacker is a model.** Its starting points, uniform weights and route lengths are declared choices; slacks 0 and 2 and the documented population show how much they matter.
 - **Detectability is not simulated:** a route counts as caught the moment it reaches a decoy's position.
 - **Equal budget, not equal decoy count.** The research question compares methods at equal budget, so greedy's choice to place fewer decoys counts against it where a fourth decoy would have caught more. That was fixed before the run (D39 item 4).
+
+*D48: the independent analysis of 29 November 2026 (`03-independent-analysis.md`) reproduced these results byte for byte and found no defect. It adds limitations measured after the run, labelled post hoc, which change no verdict:*
+- *Random's mean of 30 draws is compared as if exact. Three of its comparisons here would go the other way under many other seeds: B = 3 detection, and B = 4 hidden paths and earliness (T1).*
+- *Hidden paths keep L fixed, so the comparators can place decoys that only the hidden path justifies (T2).*
+- *A touch counts as a detection, though the DMZ Jump Host is rated Mostly No on malice fidelity (T7).*
+
+*Whether the thesis reports those numbers is the user's decision.*
 
 *Recorded in D41, 19 November 2026. Reference: `data/results/phase-d.json`, `scripts/evaluate.py`, `03-evaluation-methodology.md`, D24, D33, D37, D39, D40.*

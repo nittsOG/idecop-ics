@@ -65,6 +65,8 @@ Phase D ran once, on 19 November 2026, with the inputs frozen (D40) and the rule
 - **At one** its single decoy catches none of the hidden paths.
 - Greedy found the unique best F in every cell and fold, and the exact MILP agreed.
 
+*D48: an independent analysis (`docs/03-independent-analysis.md`) reproduced these results byte for byte and found no defect in the frozen code. It also records limitations measured after the run, labelled post hoc. The verdicts do not change, but some of the comparisons behind them depend on the random comparator's seed and on the fixed candidate set.*
+
 **The explanation layer, Phase D's secondary question (D44).** A local model (`qwen3:4b-q4_K_M`, through Ollama) explained greedy's placement at budgets 1 to 4, once each, after the prompt, the model and the two checks were committed. All four texts passed both checks on the first try, in 8.8 to 10.5 seconds each. The user rated three clear and one partly clear, with Claude's review of each text in front of him. One text calls two equal scores "higher": the checks catch invented numbers and machine names, not wrong comparisons. The record is `data/results/explanations.json`.
 
 The section below records earlier comparisons on F, which greedy cannot lose here because it is optimal.
@@ -100,6 +102,13 @@ Twenty cells: budgets B = 1..4, each under five weightings — default (α=β=γ
 `--sens` reruns the comparison on a hand-picked sample of alternative grids. The split moves — from 5 to 9 wins across the sample. Which decoys are worth deploying now depends on δ, never on the budget; a cell declines when its budget exceeds that number. On this instance the first decoy drops out just above δ ≈ 3.03, a range the sample's δ values skip. At the first sampled value above it, δ=4, greedy places only the DMZ Jump Host whatever the budget, and at δ=5 it places nothing. The D24 draft grid's declines at B=5 are a different thing: greedy leaves out PLC-02, which covers nothing. So the count is never quoted without its grid.
 
 ### On the approximation guarantee — read before citing
+
+*[D48: this subsection's numbers belong to the legacy set, like the rest of this section, though its wording calls some of them current. On the frozen inputs, nine candidates and five paths:*
+- *`structure_check.py` enumerates all 512 subsets of L;*
+- *the pre-D20 mean form of Early gives 516 monotonicity and 17,638 submodularity violations, and F as it is now gives 1,104 monotonicity violations and is submodular;*
+- *distorted greedy is below plain greedy in 0 of the 20 cells (D31, D33, D40).*
+
+*The reasoning below is unchanged.]*
 
 The objective was corrected in D20 after exhaustive structural testing (`scripts/structure_check.py` enumerates all 32 subsets of **L**; no sampling).
 
