@@ -1,6 +1,6 @@
 # Testing and tuning: the execution plan
 
-*Version 1.0, 30 November 2026. The coordinator conversation of the Claude Code project "iDECOP-ICS testing and tuning" keeps this plan; the chat that drafted it handed over at v0.2. It lives on branch `tuning-study`, is changed in place, and every change is logged in §11. Since v0.3, no item in §2 is OPEN; the items marked "proposed" are decided by you at the D51 review (§6, stop S1). Since v0.4, D51 is written (batch B1). Since v1.0, every §2 item is decided: you accepted all of D51's proposed items as recommended at stop S1 (30 November, 18:00 UTC). Batch R, which writes documents only, may run now. No study code is written or run until D51 is committed (§2 (i)), and B2a does not start until you have decided at stop S1.*
+*Version 1.1, 1 December 2026 (v1.0 of 30 November, with your addendum of 1 December: two readings per thread and the VT budget test, §8). The coordinator conversation of the Claude Code project "iDECOP-ICS testing and tuning" keeps this plan; the chat that drafted it handed over at v0.2. It lives on branch `tuning-study`, is changed in place, and every change is logged in §11. Since v0.3, no item in §2 is OPEN; the items marked "proposed" are decided by you at the D51 review (§6, stop S1). Since v0.4, D51 is written (batch B1). Since v1.0, every §2 item is decided: you accepted all of D51's proposed items as recommended at stop S1 (30 November, 18:00 UTC). Batch R, which writes documents only, may run now. No study code is written or run until D51 is committed (§2 (i)), and B2a does not start until you have decided at stop S1.*
 
 ## 1. Purpose and limits
 
@@ -34,7 +34,7 @@
 | u | Branch | decided by you | All work on `tuning-study`; main untouched until the merge |
 | w | Commits by threads | confirmed by you (30 November) | Threads commit and push to `tuning-study` only, never to main, with no attribution trailers. Only you merge into main |
 | x | Python version | decided by you (30 November), after Claude checked | 3.14, recorded in D50: Phase D reproduces byte for byte on it, and the frozen lock is unchanged |
-| v | Plan type and budget | reading confirmed by you (30 November); plan type pending, to be supplied by you | 30 November–9 December working, 10–14 December buffer, at 65% of each weekly limit, with each thread inside one five-hour window |
+| v | Plan type and budget | reading confirmed by you (30 November); plan type Pro (from LT's usage card); budget test added by you (1 December) | 30 November–9 December working, 10–14 December buffer, at 65% of each weekly limit, with each thread inside one five-hour window. *Under test in VT (§8, your addendum of 1 December):* if the threads turn out to run on your free credit, the budget becomes the credit, capped at $50 for the whole study, instead of 65% of the weekly limit |
 
 ## 3. What the study will contain
 
@@ -109,7 +109,7 @@ docs/03-attack-catalogue.md, docs/03-tuning-study.md, docs/03-tuning-study-resul
 3. **Close:** the thread measures its own tokens with `/usage`. It writes `handoffs/<batch>.md` and adds its rows to `sessions.csv` and `ledger.csv`. It commits and pushes to `tuning-study`, if (w) is confirmed.
 4. **Verify:** the coordinator checks out that commit and confirms that every file in the handoff is present with a matching SHA-256. It re-runs the self-tests, and the manifest check once a freeze exists, and compares tokens with the plan. It updates §8, then starts the next task, shrinks it, or holds it for a day.
 5. **Failure:** a missing file, a hash mismatch or a failed test stops the plan. The fix is a new task, recorded as a defect in its own decisions-log entry (D39 item 1). Nothing runs past a failed check.
-6. **Your part:** answer the decisions the coordinator asks; let the laptop-scoring thread run on your computer; tell the coordinator your usage-page percentage when it asks.
+6. **Your part:** answer the decisions the coordinator asks; let the laptop-scoring thread run on your computer; give the coordinator the two readings before and after every thread (§8, the two-reading rule).
 
 **The handoff template:**
 ```
@@ -154,8 +154,15 @@ The coordinator's checks after each thread add about 30–60 k each.
 
 ## 8. Budget and tracking
 
-- **Assumptions,** confirmed in (v) on 30 November, plan type still to be supplied: 15 days from 30 November, 10 working days and 10–14 December as buffer, at 65% of each weekly limit. Plan limits are usually five-hourly and weekly, so the coordinator applies the 65% to the weekly limit and keeps each thread inside one five-hour window.
+- **Assumptions,** confirmed in (v) on 30 November; plan type Pro (LT's usage card); under test in VT (below): 15 days from 30 November, 10 working days and 10–14 December as buffer, at 65% of each weekly limit. Plan limits are usually five-hourly and weekly, so the coordinator applies the 65% to the weekly limit and keeps each thread inside one five-hour window.
 - **Estimated total for 80 networks:** about 16 M effective with every card validated, or about 11 M with the sample. With 60 networks, about 14 M or 10.5 M. These replace earlier figures; the pilot (B1, B2a, VT) replaces them in turn with measured ones.
+- **Measured so far (your addendum, 1 December):** your free $100 credit went from about $95 at the start of the Windows setup to about $82 at the end of LT. C0, R, B1, S1, B2a, LT and their checks therefore cost **about $13 together**, one combined figure (`sessions.csv`); the batches cannot be separated.
+- **The two-reading rule (from 1 December):** before and after every thread, you give the coordinator two readings: (1) the credit balance in dollars, and (2) the usage page's weekly and five-hour percentages. The coordinator records them in `sessions.csv` (`credit_before_usd`, `credit_after_usd`, `usage_before`, `usage_after`, `cost_usd`) and in this table. The thread itself takes no readings it cannot see; it leaves the "after" columns for the coordinator.
+- **The VT budget test:** VT is run as the test of what the threads draw on.
+  - If the credit drops and the weekly percentage barely moves, the threads run on the credit. Then the hold is lifted until the weekly reset, and the budget becomes the credit, capped at **$50 for the whole study**, instead of 65% of the weekly limit.
+  - If the weekly percentage rises too, the hold and the 65% rule stay.
+  - The coordinator states the verdict in §8's VT row from your readings.
+- **At G1:** the rest of the study is projected in dollars from these readings. Your estimate, scaling the plan's token estimates by the $13 measured: the remaining batches cost roughly **$12–24 with sample validation**, or **$21–38 with every card validated**. G1 checks this against VT's measured cost. If the credit expires, the schedule is set around that date (asked of you, 1 December).
 - **Rules:**
   - one heavy thread per day unless your share allows more;
   - if a thread runs over, the next waits;
@@ -166,13 +173,15 @@ The coordinator's checks after each thread add about 30–60 k each.
 
 | Batch | Planned (M) | Measured (M) | Usage page | Status | Evidence |
 |---|---|---|---|---|---|
+| C0 + R + B1 + S1 + B2a + LT, combined | 4.0–6.1 | about $13 measured (credit $95 → $82, your readings); per-batch figures not separable | weekly 92%, five-hour 25% at the end of LT | measured, 1 December | your addendum of 1 December; `sessions.csv` |
 | M0 | — | 2.6+ | | done | this file, design drafts (commit `c9860c7`) |
 | C0 | 0.2 | | | done | plan v0.3 (commit `9d095bb`) |
 | R | 2–3 | not measured: `/usage` cannot run in a cloud thread; its 16 page-reading subagents reported 0.69 M metered, main thread not counted | | done, verified by the coordinator 30 November | commit `15169e6`, `handoffs/R.md`; the four files match their SHA-256 in `ledger.csv`; all four self-tests pass on Python 3.14.6. 12 routes, 22 incidents. Your decision, 30 November 17:46 UTC: R06 (jump host → switch → PLC, P5's route) is dropped from the catalogue; the testbed's P5 is unchanged |
 | B1 | 0.7–1.2 | not measured: `/usage` cannot run in a cloud thread | | done, verified by the coordinator 30 November | commit `51be3d1`, `handoffs/B1.md`; the 12 hashed files match their SHA-256 in `ledger.csv` at `51be3d1`, and S1's four at `3704806`; all four self-tests pass on Python 3.14.6. D51; `03-tuning-study.md`; `plan.json`. Plan type still pending |
 | S1 | 0.1 | inside B1's thread | | done: you accepted all proposed items as recommended, 30 November 18:00 UTC | plan v1.0; D51's status note |
 | B2a | 1.0–1.5 | not measured: `/usage` cannot run in a cloud thread | | done, verified by the coordinator 30 November | commit `4bc738f`, `handoffs/B2a.md`; the 19 hashed files match their SHA-256 in `ledger.csv` at `4bc738f`; the trial `SHA256SUMS` checks; all five self-tests pass on Python 3.14.10 on your computer (tuning 61 of 61, evaluation, explanations 40, Screen 2 41, structure check), and the regenerated self-test log is byte-identical. Five trial networks, 61 cards, 35 paths |
-| LT, VT | 0.4–0.6 | | | LT under way on your computer (task `tasks/LT.md`) | |
+| LT | under 0.1 | in the combined row above | weekly 92%, five-hour 25% (Pro), at the end | done, verified 1 December | commit `ea3dc09`, `handoffs/LT.md`; the 15 hashed files match their SHA-256 in `ledger.csv`, which now carries `ea3dc09`; the laptop `SHA256SUMS` checks (10 of 10) and the trial packets' too; all five self-tests pass on Python 3.14.6 in the cloud (tuning 61 of 61, evaluation, explanations 40, Screen 2 41, structure check), and the regenerated self-test log is byte-identical. 61 cards, 60 scored, 1 failed (90005 HMI, 1.6%) |
+| VT | 0.3–0.5 | | before: (your readings); after: (your readings) | task `tasks/VT.md` written; Claude validation waits for your "before" readings | budget test verdict: (coordinator, from your readings) |
 | G1 | 0.1 | | | | |
 | B2b | 1.0–1.5 | | | | |
 | L | 0.2 | | | | |
@@ -201,6 +210,7 @@ The coordinator's checks after each thread add about 30–60 k each.
 
 ## 11. Change log
 
+- **v1.1, 1 December 2026 (coordinator, after verifying LT; your addendum of 1 December):** §8 records the combined $13 for C0, R, B1, S1, B2a and LT, and gains the two-reading rule, the VT budget test and the G1 dollar projection; §5 item 6 asks for the two readings; §2 (v) records the plan type (Pro) and the budget test; §8's LT row is filled in (verified) and VT's row added. `sessions.csv` gains the five reading columns; `ledger.csv`'s LT rows carry `ea3dc09`. `data/tuning/tasks/VT.md`, batch VT's task, is committed with this update. The addendum's own text goes into `M0-close.md` once you confirm where that file is; it is not in the repository.
 - **v1.0, 30 November 2026, tracking update (coordinator, after verifying B1):** §8's B1 row is filled in (verified: hashes and self-tests), S1 stays done, B2a is under way. Plan type still pending. `data/tuning/tasks/B2a.md`, batch B2a's task, is committed with this update; `ledger.csv`'s B1 and S1 rows carry their commits.
 - **v1.0, 30 November 2026 (stop S1):** you accepted every item D51 marked "proposed" as recommended: (a)–(i), (k), (r), the exposed-device rule's ½ probabilities, the eight new routes' step templates, keeping switches, and leaving off-path cards out of the validation sample. §2's statuses and §8 are updated. Next is B2a.
 - **v0.4, 30 November 2026 (batch B1):** D51 is written, with `docs/03-tuning-study.md` and `data/tuning/plan.json`; the header, §1, (o), §3's route note, B2a's acceptance check (the testbed self-test without R06) and §8's B1 row are updated. The plan reaches v1.0 at stop S1, not at B1 as §6's B1 row said, because the items marked "proposed" are decided there.
