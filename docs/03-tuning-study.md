@@ -1,6 +1,6 @@
 # The tuning study: specification
 
-*Written with D51 by the batch B1 thread, 30 November 2026, on branch `tuning-study`. D51 summarises the design and records who decided what; this file is what the code in batches B2a and B2b is built from. `data/tuning/plan.json` holds the same values in machine-readable form, and a self-test checks the two agree. Status: items marked **(proposed)** in D51 wait for the user's decision at stop S1 (plan §6); nothing here is built before then. Where this file and D51 disagree, D51 governs; where D51 and plan §2 disagree, the plan governs.*
+*Written with D51 by the batch B1 thread, 30 November 2026, on branch `tuning-study`. D51 summarises the design and records who decided what; this file is what the code in batches B2a and B2b is built from. `data/tuning/plan.json` holds the same values in machine-readable form, and a self-test checks the two agree. Status: items marked **(proposed)** in D51 wait for the user's decision at stop S1 (plan §6); nothing here is built before then. *[Stop S1, 30 November 2026: the user accepted every proposed item as recommended, so every item here is decided.]* Where this file and D51 disagree, D51 governs; where D51 and plan §2 disagree, the plan governs.*
 
 ## 1. Scope
 

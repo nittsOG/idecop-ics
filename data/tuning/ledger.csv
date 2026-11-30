@@ -15,3 +15,7 @@ B1,data/tuning/design-drafts/D50-draft.md,f0ba59ba2d0555d16e10ebc867b7703b90ded7
 B1,data/tuning/design-drafts/D50-rev2.md,53c72b6c126b3f04d99ea8e2f655040ef9fd8298de87fb43cf307fc2bf9deae5,pending
 B1,data/tuning/sessions.csv,2e5a6d150b519327792c25a9f2dcf7ce3847a85587abf761032a27e8691f68bc,pending
 B1,data/tuning/handoffs/B1.md,6085af8bf8b776c9b877f3c176e9b2d55ccc6a4a2c546fe64e0644920fb5eaf0,pending
+S1,docs/03-tuning-execution-plan.md,e55ac93123c532556ce76307fd28d85fcfdc20e9d3d8e6e7b3fa96bedbed2278,pending
+S1,docs/00-decisions-log.md,767233a768e9a1438ff4c68f4fa558064cfc62408995b5be22e0fefc55041926,pending
+S1,docs/03-tuning-study.md,9046852758a869520f5f8e9d1d42300eeeb9a8e37eb4d1f39e6f7201da5baad2,pending
+S1,data/tuning/plan.json,95c1ad48e5db194cd52fd23d05ac1137a6473b8c3c9335834afee6dd35d3edac,pending

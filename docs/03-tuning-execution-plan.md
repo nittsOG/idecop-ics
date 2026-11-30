@@ -1,6 +1,6 @@
 # Testing and tuning: the execution plan
 
-*Version 0.4, 30 November 2026. The coordinator conversation of the Claude Code project "iDECOP-ICS testing and tuning" keeps this plan; the chat that drafted it handed over at v0.2. It lives on branch `tuning-study`, is changed in place, and every change is logged in §11. Since v0.3, no item in §2 is OPEN; the items marked "proposed" are decided by you at the D51 review (§6, stop S1). Since v0.4, D51 is written (batch B1); the plan reaches v1.0 when your S1 decision leaves no item "proposed". Batch R, which writes documents only, may run now. No study code is written or run until D51 is committed (§2 (i)), and B2a does not start until you have decided at stop S1.*
+*Version 1.0, 30 November 2026. The coordinator conversation of the Claude Code project "iDECOP-ICS testing and tuning" keeps this plan; the chat that drafted it handed over at v0.2. It lives on branch `tuning-study`, is changed in place, and every change is logged in §11. Since v0.3, no item in §2 is OPEN; the items marked "proposed" are decided by you at the D51 review (§6, stop S1). Since v0.4, D51 is written (batch B1). Since v1.0, every §2 item is decided: you accepted all of D51's proposed items as recommended at stop S1 (30 November, 18:00 UTC). Batch R, which writes documents only, may run now. No study code is written or run until D51 is committed (§2 (i)), and B2a does not start until you have decided at stop S1.*
 
 ## 1. Purpose and limits
 
@@ -13,22 +13,22 @@
 
 | ID | Decision | Status | Value |
 |---|---|---|---|
-| a | Data | proposed | Generated networks from the testbed's building blocks: half for tuning, half for testing |
-| b | Weights | proposed | α ∈ {0, 1}; β, γ, δ ∈ {0, 0.5, 1, 2, 3}; ε ∈ {0, 0.1, 0.5}; K = 4. That gives 750 combinations, of which 716 give distinct placements. α and K get few values because changing them only rescales the other weights, except α = 0, which switches the coverage term off |
-| c | Exposure cap | proposed | The chosen weights may not make the decoys more exposed than the default weights; the uncapped choice is reported beside them |
-| d | Budget-filling variant | proposed | Greedy, with unused budget filled by centrality (undirected, no Attacker node) |
-| e | Hidden-path test | proposed | Per-fold candidate set primary, fixed set beside it |
-| f | Margin | proposed | None beyond 10⁻⁹; losses under 0.01 counted |
-| g | Verdict | proposed | Two-sided exact sign test at 0.05 on the test networks, with four outcomes: improves; improves, with more exposure; no difference detected; worsens |
-| h | Freeze | proposed | The study's own manifest; `evaluate.py` and Phase D's files untouched |
-| i | Order | proposed | D51 committed before any study code |
+| a | Data | decided by you at stop S1 (30 November), as recommended | Generated networks from the testbed's building blocks: half for tuning, half for testing |
+| b | Weights | decided by you at stop S1 (30 November), as recommended | α ∈ {0, 1}; β, γ, δ ∈ {0, 0.5, 1, 2, 3}; ε ∈ {0, 0.1, 0.5}; K = 4. That gives 750 combinations, of which 716 give distinct placements. α and K get few values because changing them only rescales the other weights, except α = 0, which switches the coverage term off |
+| c | Exposure cap | decided by you at stop S1 (30 November), as recommended | The chosen weights may not make the decoys more exposed than the default weights; the uncapped choice is reported beside them |
+| d | Budget-filling variant | decided by you at stop S1 (30 November), as recommended | Greedy, with unused budget filled by centrality (undirected, no Attacker node) |
+| e | Hidden-path test | decided by you at stop S1 (30 November), as recommended | Per-fold candidate set primary, fixed set beside it |
+| f | Margin | decided by you at stop S1 (30 November), as recommended | None beyond 10⁻⁹; losses under 0.01 counted |
+| g | Verdict | decided by you at stop S1 (30 November), as recommended | Two-sided exact sign test at 0.05 on the test networks, with four outcomes: improves; improves, with more exposure; no difference detected; worsens |
+| h | Freeze | decided by you at stop S1 (30 November), as recommended | The study's own manifest; `evaluate.py` and Phase D's files untouched |
+| i | Order | decided by you at stop S1 (30 November), as recommended | D51 committed before any study code |
 | j | Per-network candidate inputs | confirmed by you (30 November) | Your laptop's model scores every machine on the plausibility rubric, and Claude validates. The path-rule set is reported beside it |
 | j1 | Plant profiles | decided by you (30 November): A | Templates from the testbed's own profile texts by machine type; no tokens. (B, written by Claude, about 4 M more, not taken) |
 | j2 | Validation scope | decided by you (30 November): A | Every card the laptop model rejects, plus a fixed-seed 20% sample of the rest (about 2.5 M for 80 networks). The sample's disagreement rate with the laptop model is reported with the results. At G1, VT's overturn rate is weighed as well as its cost when the validation scope is fixed. (B, every card, about 7 M, not taken) |
 | o | Attack catalogue | decided by you (30 November): A | Built once in batch R from documented incidents (at least 20, about 13 distinct routes), then frozen. The internet-exposed device routes are included; they need one new connection rule, which D51 states as an extension of (a) (D51 item 4; its values are proposed). Batch R found 22 incidents and 12 routes; R06 (jump host → switch → PLC, P5's route) is dropped by your decision of 30 November, and the testbed keeps P5. (B, only routes on existing connections, about 11, not taken) |
 | q | Paths per network | decided by you (the 7–8 cap) | 7 per network, or 8 for networks of 15 or more machines, spread evenly across the routes each network can hold. A fixed-seed draw picks which routes when there are more than 8; repeats of routes on other machines fill in when there are fewer than 7 |
-| r | Networks | proposed, in line with your direction | 80 (40 tuning, 40 test), at least 60, fixed at gate G1 from measured cost |
-| k | Path stages | proposed | Stage 2 (the route rule, in code) generated and frozen up front, and run after the test; Stage 3 (AI-written paths) dropped |
+| r | Networks | decided by you at stop S1 (30 November), as recommended | 80 (40 tuning, 40 test), at least 60, fixed at gate G1 from measured cost |
+| k | Path stages | decided by you at stop S1 (30 November), as recommended | Stage 2 (the route rule, in code) generated and frozen up front, and run after the test; Stage 3 (AI-written paths) dropped |
 | p | Stage 2 candidate set | decided by you (30 November): A | The path rule. (B, laptop scoring and Claude review again, about 6 M more, not taken) |
 | s | Where the work runs | decided by you (30 November) | A Claude Code project: the coordinator conversation keeps this plan, starts a thread for each batch and verifies. Threads run in the cloud, except the laptop-scoring thread, which runs on your computer through Remote Control |
 | u | Branch | decided by you | All work on `tuning-study`; main untouched until the merge |
@@ -169,8 +169,8 @@ The coordinator's checks after each thread add about 30–60 k each.
 | M0 | — | 2.6+ | | done | this file, design drafts (commit `c9860c7`) |
 | C0 | 0.2 | | | done | plan v0.3 (commit `9d095bb`) |
 | R | 2–3 | not measured: `/usage` cannot run in a cloud thread; its 16 page-reading subagents reported 0.69 M metered, main thread not counted | | done, verified by the coordinator 30 November | commit `15169e6`, `handoffs/R.md`; the four files match their SHA-256 in `ledger.csv`; all four self-tests pass on Python 3.14.6. 12 routes, 22 incidents. Your decision, 30 November 17:46 UTC: R06 (jump host → switch → PLC, P5's route) is dropped from the catalogue; the testbed's P5 is unchanged |
-| B1 | 0.7–1.2 | not measured: `/usage` cannot run in a cloud thread | | done; awaiting your decision at S1 | `handoffs/B1.md`; D51; `03-tuning-study.md`; `plan.json` |
-| S1 | 0.1 | | | | |
+| B1 | 0.7–1.2 | not measured: `/usage` cannot run in a cloud thread | | done (commit `51be3d1`) | `handoffs/B1.md`; D51; `03-tuning-study.md`; `plan.json` |
+| S1 | 0.1 | inside B1's thread | | done: you accepted all proposed items as recommended, 30 November 18:00 UTC | plan v1.0; D51's status note |
 | B2a | 1.0–1.5 | | | | |
 | LT, VT | 0.4–0.6 | | | | |
 | G1 | 0.1 | | | | |
@@ -201,6 +201,7 @@ The coordinator's checks after each thread add about 30–60 k each.
 
 ## 11. Change log
 
+- **v1.0, 30 November 2026 (stop S1):** you accepted every item D51 marked "proposed" as recommended: (a)–(i), (k), (r), the exposed-device rule's ½ probabilities, the eight new routes' step templates, keeping switches, and leaving off-path cards out of the validation sample. §2's statuses and §8 are updated. Next is B2a.
 - **v0.4, 30 November 2026 (batch B1):** D51 is written, with `docs/03-tuning-study.md` and `data/tuning/plan.json`; the header, §1, (o), §3's route note, B2a's acceptance check (the testbed self-test without R06) and §8's B1 row are updated. The plan reaches v1.0 at stop S1, not at B1 as §6's B1 row said, because the items marked "proposed" are decided there.
 - **v0.3, 30 November 2026, tracking update (coordinator, after verifying R):** §8's C0 row names its commit; §8's R row is filled in, with your decision to drop R06. Plan type still pending. `data/tuning/tasks/B1.md`, batch B1's task, is committed with this update.
 - **v0.3, 30 November 2026 (C0):** your answers to §2.

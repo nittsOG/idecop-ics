@@ -4,25 +4,8 @@
   "spec": "docs/03-tuning-study.md",
   "plan_doc": "docs/03-tuning-execution-plan.md",
   "written": "2026-11-30",
-  "status": "D51 written; items marked proposed are decided by the user at stop S1. A change before the run is a pre-run amendment recorded in a decisions-log entry.",
+  "status": "D51 decided in full: the user accepted every proposed item as recommended at stop S1, 30 November 2026. A change before the run is a pre-run amendment recorded in a decisions-log entry.",
   "python": "3.14",
-  "proposed_items": [
-    "a",
-    "b",
-    "c",
-    "d",
-    "e",
-    "f",
-    "g",
-    "h",
-    "i",
-    "k",
-    "r",
-    "exposed_device_rule",
-    "step_templates",
-    "switches_kept",
-    "validation_sample_excludes_off_path"
-  ],
   "networks": {
     "total": 80,
     "tuning": [
@@ -385,5 +368,22 @@
     "share_of_weekly_limit": 0.65,
     "thread_window_hours": 5,
     "plan_type": "pending, to be supplied by the user"
-  }
+  },
+  "decided_at_s1": [
+    "a",
+    "b",
+    "c",
+    "d",
+    "e",
+    "f",
+    "g",
+    "h",
+    "i",
+    "k",
+    "r",
+    "exposed_device_rule",
+    "step_templates",
+    "switches_kept",
+    "validation_sample_excludes_off_path"
+  ]
 }
