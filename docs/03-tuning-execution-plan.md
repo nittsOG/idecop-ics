@@ -31,8 +31,8 @@
 | k | Path stages | proposed | Stage 2 (the route rule, in code) generated and frozen up front, and run after the test; Stage 3 (AI-written paths) dropped |
 | p | Stage 2 candidate set | **OPEN** | (A) the path rule (recommended), or (B) laptop scoring and Claude review again (about 6 M more) |
 | s | Where the work runs | decided by you (30 November) | A Claude Code project: the coordinator conversation keeps this plan, starts a thread for each batch and verifies. Threads run in the cloud, except the laptop-scoring thread, which runs on your computer through Remote Control |
-| u | Branch | decided by you | All work on `tuning-study`; master untouched until the merge |
-| w | Commits by threads | **confirm** | Threads may commit and push to `tuning-study` only, never to master, with no attribution trailers. The merge into master is yours |
+| u | Branch | decided by you | All work on `tuning-study`; main untouched until the merge |
+| w | Commits by threads | **confirm** | Threads may commit and push to `tuning-study` only, never to main, with no attribution trailers. The merge into main is yours |
 | x | Python version | decided by you (30 November), after Claude checked | 3.14, recorded in D50: Phase D reproduces byte for byte on it, and the frozen lock is unchanged |
 | v | Plan type and budget | **NEEDED** | Your plan type; whether this reading is right: 15 days, 10 working and 5 buffer, at 65% of your allowance |
 
@@ -96,11 +96,11 @@ docs/03-attack-catalogue.md, docs/03-tuning-study.md, docs/03-tuning-study-resul
 ```
 
 **Branch rules:**
-1. `tuning-study` is created from master at `c8a402a`, and all work commits there.
+1. `tuning-study` is created from main at `c8a402a`, and all work commits there.
 2. Never rebase, squash or force-push the branch. The freeze manifest and the order of commits (design before code, choice before test) are proved by commit hashes.
-3. The merge into master happens after the results, with `git merge --no-ff tuning-study`, and is done by you.
+3. The merge into main happens after the results, with `git merge --no-ff tuning-study`, and is done by you.
 4. Optional tags at the milestones: `tuning-design`, `tuning-frozen`, `tuning-results`.
-5. The old claude.ai Project's Project Knowledge keeps mirroring master, and is synced after the merge.
+5. The old claude.ai Project's Project Knowledge keeps mirroring main, and is synced after the merge.
 
 ## 5. The cycle for every batch
 
@@ -141,7 +141,7 @@ Next batch can start: yes / no, because <…>
 | G2 | coordinator, or the last V thread | combine into `candidates.csv`, with the path-rule set beside it; hash it | every network complete | about 0.2 M | 8 |
 | B3 | cloud | freeze; tune; save and hash the choice; test; testbed check; results; D53 | manifest check passes; the test records the choice's hash; run once | 0.8–1.4 M | 9 |
 | B4 | cloud | Stage 2 run, its report, D54 | as for B3 | 0.4–0.8 M | 10 |
-| MG | you | merge `tuning-study` into master (`--no-ff`); sync the old Project's Project Knowledge | the merge keeps every tuning commit | about 0.1 M | 10 |
+| MG | you | merge `tuning-study` into main (`--no-ff`); sync the old Project's Project Knowledge | the merge keeps every tuning commit | about 0.1 M | 10 |
 
 The coordinator's checks after each thread add about 30–60 k each.
 
@@ -165,7 +165,7 @@ The coordinator's checks after each thread add about 30–60 k each.
 
 | Batch | Planned (M) | Measured (M) | Usage page | Status | Evidence |
 |---|---|---|---|---|---|
-| M0 | — | 2.6+ | | done | this file, design drafts |
+| M0 | — | 2.6+ | | done | this file, design drafts (commit `c9860c7`) |
 | C0 | 0.2 | | | | |
 | R | 2–3 | | | | |
 | B1 | 0.7–1.2 | | | | |
@@ -200,6 +200,7 @@ The coordinator's checks after each thread add about 30–60 k each.
 ## 11. Change log
 
 - **v0.1, 30 November 2026:** first version, written in the design chat.
+- **v0.2, 30 November 2026, corrected after its first commit (`c9860c7`):** "master" becomes "main", the repository's default branch, throughout; `tuning-study` was made from `main` at `c8a402a`. §8's M0 row now names that commit.
 - **v0.2, 30 November 2026, revised before its first commit:** the tuning entries are renumbered (design D51, build D52, run D53, Stage 2 D54), because D50 records the switch to Python 3.14. The drafts titled D50 are superseded by D51.
 - **v0.2, 30 November 2026:**
   - The work moves to a Claude Code project: a coordinator plus threads, with threads pushing to `tuning-study` subject to (w).

@@ -2193,6 +2193,12 @@ The full report is `03-independent-analysis.md`, new: category Evaluation, 💾 
   - `evaluate.py` ran, so the freeze check passed. Its `phase-d.json` matches the committed file byte for byte once Windows line endings are set aside (SHA-256 `3081026e…`).
   - Smart App Control blocked OR-Tools' compiled module (`cp_model_helper`) once, at the setup's import check. The self-test and Phase D then ran the MILP, which uses that module, with no block.
   - The setup's last checks stopped at that block and are confirmed by a re-run (`uv run scripts/setup.py --check`).
+  - *[Correction, 30 November 2026: the line above came from an earlier draft of this entry and was committed in `c9860c7` by mistake. The re-run did not confirm every check. Corrected here by addition, not rewritten:]*
+    - The re-run passed the environment, database, frontend-package and import checks.
+    - Smart App Control then blocked the environment's Node.js launcher (`.venv\Scripts\node.exe`), a small program uv writes at install time, so the frontend build check did not run.
+    - Node.js serves only the frontend. The tuning study's threads run in the cloud, and its one step on the laptop, the Ollama first pass, does not use Node.js.
+    - *Left for a later batch:* running Node through the environment's Python (`python -m nodejs_wheel`), which reaches the real Node.js binary without the launcher, is the likely fix for the setup on Windows. It is to be tested on the user's laptop before it is made. Until then, the setup reports the block on Windows with Smart App Control on, and the frontend runs from the Kali VM.
+    - The setup guide's Windows note came from the same earlier draft. The sentence it lacked, on the launcher, is added in the same commit as this correction.
 
 **4. What changes** (on branch `tuning-study`): `.python-version` becomes `3.14`. The current instructions that named 3.13 are updated: `scripts/setup.py`'s description, `README.md`, `docs/04-setup-guide.md` (with a Windows note on line endings and Smart App Control) and `docs/04-deployment-requirements.md`. D29 carries a superseded-in-part note.
 
