@@ -167,8 +167,8 @@ The coordinator's checks after each thread add about 30–60 k each.
 | Batch | Planned (M) | Measured (M) | Usage page | Status | Evidence |
 |---|---|---|---|---|---|
 | M0 | — | 2.6+ | | done | this file, design drafts (commit `c9860c7`) |
-| C0 | 0.2 | | | done | plan v0.3 (this commit) |
-| R | 2–3 | | | | |
+| C0 | 0.2 | | | done | plan v0.3 (commit `9d095bb`) |
+| R | 2–3 | not measured: `/usage` cannot run in a cloud thread; its 16 page-reading subagents reported 0.69 M metered, main thread not counted | | done, verified by the coordinator 30 November | commit `15169e6`, `handoffs/R.md`; the four files match their SHA-256 in `ledger.csv`; all four self-tests pass on Python 3.14.6. 12 routes, 22 incidents. Your decision, 30 November 17:46 UTC: R06 (jump host → switch → PLC, P5's route) is dropped from the catalogue; the testbed's P5 is unchanged |
 | B1 | 0.7–1.2 | | | | |
 | S1 | 0.1 | | | | |
 | B2a | 1.0–1.5 | | | | |
@@ -201,6 +201,7 @@ The coordinator's checks after each thread add about 30–60 k each.
 
 ## 11. Change log
 
+- **v0.3, 30 November 2026, tracking update (coordinator, after verifying R):** §8's C0 row names its commit; §8's R row is filled in, with your decision to drop R06. Plan type still pending. `data/tuning/tasks/B1.md`, batch B1's task, is committed with this update.
 - **v0.3, 30 November 2026 (C0):** your answers to §2.
   - (j) and (w) confirmed; (j1), (j2), (o) and (p) decided as A, with your additions: (j2) reports the sample's disagreement rate with the results, and G1 weighs VT's overturn rate as well as its cost; (o)'s new connection rule is stated in D51 as an extension of (a).
   - (v): the reading is confirmed. The plan type is pending, to be supplied by you; it was not guessed.
