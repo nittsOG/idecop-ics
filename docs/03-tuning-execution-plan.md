@@ -1,11 +1,11 @@
 # Testing and tuning: the execution plan
 
-*Version 0.3, 30 November 2026. The coordinator conversation of the Claude Code project "iDECOP-ICS testing and tuning" keeps this plan; the chat that drafted it handed over at v0.2. It lives on branch `tuning-study`, is changed in place, and every change is logged in §11. Since v0.3, no item in §2 is OPEN; the items marked "proposed" are decided by you at the D51 review (§6, stop S1). Batch R, which writes documents only, may run now. No study code is written or run until D51 is committed (§2 (i)), and B2a does not start until you have decided at stop S1.*
+*Version 0.4, 30 November 2026. The coordinator conversation of the Claude Code project "iDECOP-ICS testing and tuning" keeps this plan; the chat that drafted it handed over at v0.2. It lives on branch `tuning-study`, is changed in place, and every change is logged in §11. Since v0.3, no item in §2 is OPEN; the items marked "proposed" are decided by you at the D51 review (§6, stop S1). Since v0.4, D51 is written (batch B1); the plan reaches v1.0 when your S1 decision leaves no item "proposed". Batch R, which writes documents only, may run now. No study code is written or run until D51 is committed (§2 (i)), and B2a does not start until you have decided at stop S1.*
 
 ## 1. Purpose and limits
 
 - **Purpose:** the tuning study of D37 item 7 and D45 item 2. It asks whether tuned weights, or a declared variant that fills the budget, improve placements on networks the tuning never saw.
-- **Design:** D51, which batch B1 writes. Until then the design is in two drafts on this branch: `data/tuning/design-drafts/D50-draft.md` (v1) and `data/tuning/design-drafts/D50-rev2.md`. Where they disagree with §2 of this plan, **§2 governs**. For example, v1's 200 networks and 125 weightings are superseded.
+- **Design:** D51 in `00-decisions-log.md`, written by batch B1, with its specification in `docs/03-tuning-study.md` and its values in `data/tuning/plan.json`. The two drafts in `data/tuning/design-drafts/` are superseded. Where D51 disagrees with §2 of this plan, **§2 governs**.
 - **Unchanged:** Phase D's results, its frozen files and its manifest. The testbed keeps P1–P5.
 - **How progress is checked:** against this document. Every batch has acceptance checks (§6). Its status, its evidence and its measured tokens go into §8.
 
@@ -25,7 +25,7 @@
 | j | Per-network candidate inputs | confirmed by you (30 November) | Your laptop's model scores every machine on the plausibility rubric, and Claude validates. The path-rule set is reported beside it |
 | j1 | Plant profiles | decided by you (30 November): A | Templates from the testbed's own profile texts by machine type; no tokens. (B, written by Claude, about 4 M more, not taken) |
 | j2 | Validation scope | decided by you (30 November): A | Every card the laptop model rejects, plus a fixed-seed 20% sample of the rest (about 2.5 M for 80 networks). The sample's disagreement rate with the laptop model is reported with the results. At G1, VT's overturn rate is weighed as well as its cost when the validation scope is fixed. (B, every card, about 7 M, not taken) |
-| o | Attack catalogue | decided by you (30 November): A | Built once in batch R from documented incidents (at least 20, about 13 distinct routes), then frozen. The internet-exposed device routes are included; they need one new connection rule, which D51 states as an extension of (a). (B, only routes on existing connections, about 11, not taken) |
+| o | Attack catalogue | decided by you (30 November): A | Built once in batch R from documented incidents (at least 20, about 13 distinct routes), then frozen. The internet-exposed device routes are included; they need one new connection rule, which D51 states as an extension of (a) (D51 item 4; its values are proposed). Batch R found 22 incidents and 12 routes; R06 (jump host → switch → PLC, P5's route) is dropped by your decision of 30 November, and the testbed keeps P5. (B, only routes on existing connections, about 11, not taken) |
 | q | Paths per network | decided by you (the 7–8 cap) | 7 per network, or 8 for networks of 15 or more machines, spread evenly across the routes each network can hold. A fixed-seed draw picks which routes when there are more than 8; repeats of routes on other machines fill in when there are fewer than 7 |
 | r | Networks | proposed, in line with your direction | 80 (40 tuning, 40 test), at least 60, fixed at gate G1 from measured cost |
 | k | Path stages | proposed | Stage 2 (the route rule, in code) generated and frozen up front, and run after the test; Stage 3 (AI-written paths) dropped |
@@ -52,7 +52,7 @@ These are expected values. The exact counts are recorded when the networks are g
 | Budgets | 1–4 |
 | Cards your laptop scores | about 920 (80 networks) |
 
-- **The first screen of the routes** is from the design chat, from memory, and every row is verified in batch R:
+- **The first screen of the routes** is from the design chat, from memory, and every row is verified in batch R. *[v0.4: superseded by `03-attack-catalogue.md` §1 and §5: 12 routes, R06 and R14 dropped.]*
 
   | Route | Example incidents |
   |---|---|
@@ -130,9 +130,9 @@ Next batch can start: yes / no, because <…>
 | M0 | the design chat (done) | design, measurements, this plan to v0.2 | handed over | 2.6 M effective, measured over its first 44 requests (13.5 M metered); later turns not measured | 1 |
 | C0 | coordinator | read this plan; ask you the open items in §2; record the answers here (v0.3) | §2 has no OPEN item (done, v0.3) | about 0.2 M | 1–2 |
 | R | cloud | the attack catalogue: `docs/03-attack-catalogue.md`, `docs/sources.md` entries, screened-out incidents with reasons | every route backed by at least one incident with a free primary source opened and read; ATT&CK IDs checked on attack.mitre.org; unreadable free sources listed for you with links | 2–3 M | 2 |
-| B1 | cloud (pilot, part 1) | the final D51, `docs/03-tuning-study.md`, `plan.json`, `sessions.csv`, `ledger.csv`; index, phases and timeline; this plan to v1.0 | D51 matches §2; `plan.json` parses; registry counts right | 0.7–1.2 M | 3 |
+| B1 | cloud (pilot, part 1) | the final D51, `docs/03-tuning-study.md`, `plan.json`, `sessions.csv`, `ledger.csv`; index, phases and timeline; this plan to v0.4 (v1.0 at S1) | D51 matches §2; `plan.json` parses; registry counts right | 0.7–1.2 M | 3 |
 | S1 | coordinator, then you | **stop:** show you D51 explained plainly, and wait for your decision. The items marked "proposed" in §2 are decided here, and §2 is updated | your decision recorded in §2 and §11 | about 0.1 M | 3 |
-| B2a | cloud (pilot, part 2) | the generator (catalogue routes, path rule, profile templates), the packet export, the scoring script; generator self-tests on seeds from 90001 | self-tests pass; the generator rebuilds the testbed from the five original routes | 1.0–1.5 M | 3 |
+| B2a | cloud (pilot, part 2) | the generator (catalogue routes, path rule, profile templates), the packet export, the scoring script; generator self-tests on seeds from 90001 | self-tests pass; the generator rebuilds the testbed's 18 connections, and P1–P4 from routes R01, R03, R04 and R05, with P5 supplied as the testbed's own path (D51 item 5) | 1.0–1.5 M | 3 |
 | LT | your computer, through Remote Control | score 5 trial networks with Ollama | every card answered or marked failed; hashes written | under 0.1 M | 3–4 |
 | VT | cloud | validate the 5 trial networks; measure tokens per network | every card decided, with a reason where changed | 0.3–0.5 M | 4 |
 | G1 | coordinator | fix the network count, the validation scope and, if needed, the paths per network, from measured costs; a pre-run amendment to `plan.json` | projected total within your budget | about 0.1 M | 4 |
@@ -169,7 +169,7 @@ The coordinator's checks after each thread add about 30–60 k each.
 | M0 | — | 2.6+ | | done | this file, design drafts (commit `c9860c7`) |
 | C0 | 0.2 | | | done | plan v0.3 (commit `9d095bb`) |
 | R | 2–3 | not measured: `/usage` cannot run in a cloud thread; its 16 page-reading subagents reported 0.69 M metered, main thread not counted | | done, verified by the coordinator 30 November | commit `15169e6`, `handoffs/R.md`; the four files match their SHA-256 in `ledger.csv`; all four self-tests pass on Python 3.14.6. 12 routes, 22 incidents. Your decision, 30 November 17:46 UTC: R06 (jump host → switch → PLC, P5's route) is dropped from the catalogue; the testbed's P5 is unchanged |
-| B1 | 0.7–1.2 | | | | |
+| B1 | 0.7–1.2 | not measured: `/usage` cannot run in a cloud thread | | done; awaiting your decision at S1 | `handoffs/B1.md`; D51; `03-tuning-study.md`; `plan.json` |
 | S1 | 0.1 | | | | |
 | B2a | 1.0–1.5 | | | | |
 | LT, VT | 0.4–0.6 | | | | |
@@ -201,6 +201,7 @@ The coordinator's checks after each thread add about 30–60 k each.
 
 ## 11. Change log
 
+- **v0.4, 30 November 2026 (batch B1):** D51 is written, with `docs/03-tuning-study.md` and `data/tuning/plan.json`; the header, §1, (o), §3's route note, B2a's acceptance check (the testbed self-test without R06) and §8's B1 row are updated. The plan reaches v1.0 at stop S1, not at B1 as §6's B1 row said, because the items marked "proposed" are decided there.
 - **v0.3, 30 November 2026, tracking update (coordinator, after verifying R):** §8's C0 row names its commit; §8's R row is filled in, with your decision to drop R06. Plan type still pending. `data/tuning/tasks/B1.md`, batch B1's task, is committed with this update.
 - **v0.3, 30 November 2026 (C0):** your answers to §2.
   - (j) and (w) confirmed; (j1), (j2), (o) and (p) decided as A, with your additions: (j2) reports the sample's disagreement rate with the results, and G1 weighs VT's overturn rate as well as its cost; (o)'s new connection rule is stated in D51 as an extension of (a).

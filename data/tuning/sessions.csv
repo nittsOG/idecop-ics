@@ -1,2 +1,3 @@
 date,batch,thread,requests,metered_tokens,effective_tokens,planned_tokens,usage_page_pct,notes
 2026-11-30,R,Build attack catalogue (batch R),,,,2000000-3000000,,"/usage is not available in this cloud thread, so the thread total was not measured. The 16 page-reading subagents reported 693100 tokens between them; the main thread's own tokens are not included and were not estimated."
+2026-11-30,B1,Write D51 decision (batch B1),,,,700000-1200000,,"/usage is not available in this cloud thread, so the thread total was not measured. One page-reading subagent (python.org pages) reported 42869 tokens; the main thread was not counted or estimated. The same thread also ran the coordinator verification of R."

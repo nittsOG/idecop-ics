@@ -1,5 +1,7 @@
 # DRAFT — D50, for your decision. Not a repository file yet.
 
+*[B1, 30 November 2026: superseded by D51 in `docs/00-decisions-log.md` and by `docs/03-tuning-study.md`. Kept as the drafts' record.]*
+
 *Committed on branch `tuning-study` as a design draft (30 November 2026). It is superseded by D50 when batch B1 commits it. Where it disagrees with §2 of `docs/03-tuning-execution-plan.md`, the plan governs.*
 
 

@@ -2210,5 +2210,105 @@ The full report is `03-independent-analysis.md`, new: category Evaluation, 💾 
 **6. Numbering.** The tuning study's design entry becomes D51. Its drafts, titled D50, are superseded by D51. The build becomes D52, the run D53, and Stage 2 D54.
 
 *Stale until batch B1:* `docs/sources.md` has no entries yet for the python.org pages cited here: the 3.13.18 and 3.13.16 release pages, PEP 719, the developer guide's version status and the release discussion. B1 logs them as verified.
+*[B1, 30 November 2026: logged in `sources.md` §FFF (#1100–#1105), read in full. Corrections by addition: the release manager's advice in item 1 is not on any page read and is unconfirmed (#1105); the 3.13.18 page gives security fixes until October 2028, against PEP 719's and the developer guide's October 2029 (#1100, #1103, #1104); the 3.13.16 page is dated 30 September, PEP 719 says 1 October. No decision changes: 3.13 has no more installers either way.]*
 
 *Status: the user's request to recheck, 30 November 2026; checked and verified by Claude the same day; adopted with the handover to the Claude Code project. Reference: D29, `requirements.lock`, `data/freeze/manifest.json`, `data/results/phase-d.json`.*
+
+
+**D51 — The tuning study's design, written before any study code (plan §2 (i)). It tunes the five weights on 40 generated networks and tests the chosen weights on 40 others. The networks are built from the testbed's machine types, with one new connection rule that lets the firewall pass outside connections straight to an HMI or a PLC (an extension of (a)). Attack paths come from the documented-incident catalogue's 12 routes; P5's route is dropped, by the user's decision. Candidates per network come from the laptop model's plausibility scoring, validated by Claude, with the path-rule set beside them. Items marked "proposed" are decided by the user at stop S1. No measure has been computed on any study network. 30 November 2026.**
+
+**0. Status of this entry.** It replaces the two drafts titled D50 (`data/tuning/design-drafts/`). Where they and this entry differ, this entry governs; where this entry and plan §2 differ, §2 governs. Each item below carries its status from §2:
+- *Decided or confirmed by the user* (30 November): (j), (j1), (j2), (o), (p), (q), (s), (u), (w), (x), (v), and the R06 drop.
+- *Proposed, decided at stop S1* (plan §6): (a)–(i), (k), (r), and the new details this entry adds, each marked "proposed" where it appears. Nothing is built on a proposed item before the user decides it.
+
+The full rules are in `docs/03-tuning-study.md`; the machine-readable values in `data/tuning/plan.json`.
+
+**1. Why, and what it asks.** D37 item 7 and D45 item 2 make tuning a separately reported study, fixed in its own entry before it runs. D49 item 2(d) fixed two yardsticks and left the rest to this entry.
+*The question:* on networks the tuning never saw, do re-tuned weights, or a declared variant that uses the whole budget, make greedy's placements catch more held-out attack paths and simulated attacks, and earlier, than the default weights (α, β, γ, δ, ε) = (1, 1, 1, 1, 0.1) at K = 4? H1–H3's measures judge it, with D49's yardsticks.
+
+**2. What has run before this entry.** No measure on any study network; no study network exists.
+- Phase D reproduces byte for byte on Python 3.14 (D50).
+- The coordinator's check of batch R on 30 November ran the four existing self-tests on the testbed (evaluation, 40 explanation checks, 41 Screen 2 checks, the structure check); all pass.
+- The drafts' run-time figure (about 0.6 s per network for 125 weightings and four budgets) came from throwaway random graphs, not from the generator, and printed no measure.
+- *Disclosure:* this design was written knowing Phase D's results and D48–D49's post-hoc numbers (T1, T2, T6, T9).
+
+**3. (a) Data — proposed.** Generated networks, not the testbed split by foothold. The foothold split is rejected because the testbed's results under five weightings are published (D41) and the split would have seven footholds. Networks 1–40 tune; networks 41–80 test (r).
+- *Machines per network* (counts drawn uniformly): one firewall (OT DMZ); 1–2 jump hosts and 1–2 historians (OT DMZ); 1–3 engineering workstations and 1–2 HMIs (Supervisory); 1–3 PLCs, 0–2 RTUs and 0–2 backup switches (Control); plus the Attacker node (External). That gives 6–17 machines, 11.5 on average.
+- *Connections:* the fourteen kinds the testbed records, as in the v1 draft (item 4): the firewall reaches every jump host and historian; with probability ½ a leftover firewall rule reaches one workstation; jump hosts reach workstations (each pair with probability ½, at least one each), every HMI, RTU and switch; workstations share files along a chain; each PLC is programmed by one workstation; each controller is polled by one HMI; every switch reaches every PLC; each HMI forwards to one historian; each historian is queried by at least one workstation.
+- *Declared inputs, unchanged from Phase D:* SL-T vectors by zone; Damage in equal shares over the controllers (D33); ConduitSL by the edge rule (D33, A38); Crit with weights 0.25 each, its centrality part the frozen directed betweenness F reads; detectability from the frozen rubric's factors by zone and type, with D33's exposure exception.
+- *Seeds:* network k is drawn with `random.Random(50000 + k)` under the pinned CPython 3.14 (x). Self-tests use seeds from 90001.
+- *The testbed is one possible output* of these rules, including the new rule in item 4 (both its draws "no").
+
+**4. The new connection rule, an extension of (a) — the user's C0 answer on (o).** Routes R10–R12 of the catalogue start at an internet-exposed HMI or PLC. The testbed has no connection for that, so (a) gains one rule, built the same way as D30's leftover firewall rule to a workstation:
+- *The rule (proposed values):* with probability ½, a firewall rule passes outside connections to one HMI, drawn uniformly; independently, with probability ½, to one PLC, drawn uniformly. Each is recorded as an edge firewall → device, as D30 records firewall → Engineering WS-2.
+- *What it stands for:* a device reachable from the internet through the perimeter, as in the catalogue's incidents (Unitronics 2023, FrostyGoop 2024, the 2023–2024 HMI intrusions, BlackEnergy2, Bowman Avenue Dam). Only HMIs and PLCs are exposed, because those are the device types the catalogue's sources name (R handoff, note 2). RTUs are not exposed: no incident in the catalogue reaches an RTU from the internet. R04, firewall → workstation, already runs on the existing workstation rule.
+- *Conduits:* firewall → HMI crosses OT DMZ–Supervisory and firewall → PLC crosses OT DMZ–Control. Both conduits are already recorded (seed; D33, A38), so no conduit is added and the conduit check in `src/graph_model/` accepts the edges. *Verified* against `data/seed.sql`.
+- *Detectability, by the existing rubric, with no new choice:* D33's exception gives an asset that a recorded firewall rule passes outside connections to the OT DMZ's exposure, E = 0.9. So an exposed HMI scores 0.4·0.9 + 0.3·0.7 + 0.3·0.7 = **0.78** (0.62 unexposed), and an exposed PLC 0.4·0.9 + 0.3·0.9 + 0.3·0.9 = **0.90** (0.62 unexposed). The exposure term in the cap (item 8) therefore sees exposed devices as riskier decoy sites, as it sees Engineering WS-2.
+- *Why ½:* it matches the workstation rule, so about half the networks hold each exposed-device route. A higher value would tilt the paths toward internet-exposed routes. The alternative is to set each probability from the catalogue's share of exposed-device incidents (10 of 22); that ties the generator to a count of incidents that are reported, not to how common the setups are, so it is not recommended.
+- *What it does not change:* the testbed, Phase D's inputs and its frozen files.
+
+**5. The R06 drop — decided by the user, 30 November 2026.** Batch R found no incident with a readable free primary source for jump host → switch → PLC, P5's route, and the user chose to drop it from the catalogue (R handoff, decision 1; plan §8). The testbed keeps P5 (plan §1). What follows:
+- *Generated networks keep their 0–2 backup switches,* with the switch connections of (a), because they are part of the testbed's topology and the simulation's routes run through them. No catalogue route passes a switch, so no written path does, and under D26 item 4 (Interaction is No off every path) no switch is ever a candidate on a generated network. Stage 2's route rule (item 11) can still pass through a switch. *Proposed:* the alternative, dropping switches from the generator, would make the testbed impossible as an output and change every network's centrality and simulation; not recommended.
+- *The testbed self-test (B2a):* the generator, given the testbed's counts and draws, must rebuild its 18 connections, and P1–P4 from routes R01, R03, R04 and R05. P5 is supplied as the testbed's own path, not drawn from the catalogue, and with it the self-test must give the testbed's nine path-rule candidates, risk values and Crit. Plan §6's "rebuilds the testbed from the five original routes" is read this way (plan v0.4).
+- *The testbed check in B3* uses Phase D's frozen inputs, P1–P5 included, as before.
+
+**6. (o) The routes — decided by the user (A); (q) paths per network — decided by the user.** The catalogue (`03-attack-catalogue.md`, frozen in the study's manifest) gives 12 routes: R01–R05 and R07–R13. Each route has a machine-type sequence, a step template and a declared target (`03-tuning-study.md` §3).
+- *Step templates (proposed):* R01, R03, R04 and R05 keep P1, P2, P3 and P4's step templates exactly (so the testbed self-test holds). The other eight routes take one step per machine, in route order. The target is the route's last machine, except R01 (the PLC, as P1), R05 (the historian, as P4).
+- *A route fits a network* if its machine types exist joined by recorded connections, in either direction (D30). R03 and R08 need an RTU; R04 needs the leftover workstation rule; R10 needs an exposed PLC; R11 and R12 an exposed HMI (R11 also a PLC that HMI polls). The others fit every network by construction, except R09, which needs a jump-host-reached workstation that programs a PLC.
+- *Count (q):* 7 paths per network, or 8 for networks of 15 or more machines (the Attacker not counted). Paths are spread evenly over the routes the network can hold: a fixed-seed shuffle orders the fitting routes, each route takes one path in turn, and the turns repeat (a repeat placed on other machines where possible) until the count is reached. Where more routes fit than the count, the shuffle decides which are left out. A placement is never repeated on one network; if a network runs out of distinct placements it keeps fewer paths, and the shortfall is reported.
+- *Placement:* each path's machines are drawn uniformly among the placements that fit, with the network's own generator.
+- *Paths are never tuned.* They are the threat model, not a setting (rev2 item 4).
+
+**7. (j) Candidates per network — confirmed by the user; (j1) and (j2) decided by the user (A).**
+- *Scoring:* the laptop model (`qwen3:4b-q4_K_M`, through Ollama) scores every machine of every network on Filter 1's four criteria, D26's scale and rules, from a packet per network. Plant profiles come from templates of the testbed's own profile texts by machine type (j1).
+- *Validation (j2):* Claude validates every card the laptop rejects, plus a fixed-seed 20% sample of the rest (`random.Random(51020)`, drawn after the laptop run). Claude's answer replaces the laptop's where they differ, with a reason. The sample's disagreement rate with the laptop is reported with the results; at G1, VT's overturn rate is weighed with its cost when the validation scope is fixed.
+- *The candidate set L* of a network is every machine that passes Filter 1 on the final answers, the Attacker excluded. *The path-rule set* (every machine on a path) is reported beside it, and every primary result is repeated on it.
+- *An agent's check is not a human check* (rev2 item 3; D26 item 6): the thesis may not present these candidate sets as human-reviewed.
+- *Proposed detail:* a machine on no path fails Interaction by D26 item 4 whatever the model answers, and needs no written reason. Its card is still exported and scored, as (j) says, but it is left out of the validation sample, since no answer could change it.
+
+**8. (b) Weights and (c) the exposure cap — proposed.**
+- *Grid (b):* α ∈ {0, 1}; β, γ, δ ∈ {0, 0.5, 1, 2, 3}; ε ∈ {0, 0.1, 0.5}; K = 4. That is 750 weightings, 716 of which can give distinct placements. Scaling all weights together, or K, changes no placement except through α = 0, which switches coverage off (rev2 item 5). Budgets B = 1–4. Criticality weights fixed.
+- *Score of a weighting on a network:* for each budget, the mean of three measures of greedy's placement (held-out paths caught as a share; simulated detection; simulated earliness), then the mean over the four budgets, so 0 to 1.
+- *Exposure:* F's Risk term, the placed decoys' summed detectability over K, averaged over the budgets.
+- *The cap (c):* the chosen weighting has the highest mean score on the tuning networks among those whose mean exposure there is no higher than the defaults'. The defaults always qualify. Ties within 10⁻⁹ go to the weighting nearest (1, 1, 1, 1, 0.1) by the sum of absolute differences, then to the smallest (α, β, γ, δ, ε) in that order. The best weighting without the cap, "the risk-blind choice", is reported beside it. The grid is not refined.
+
+**9. (d) The budget-filling variant — proposed.** Greedy, with any unused budget filled by the remaining candidates of highest betweenness (undirected, no Attacker node; D49), ties at the cut-off averaged over every completion. Run at the default and chosen weights. By construction it scores at least as well as greedy on every measure, so it is never presented as beating greedy; the question is how much more it catches, against which comparators, and at what added exposure (v1 item 6).
+
+**10. Measures, comparators and (e) the hidden-path test — (e) proposed.**
+- *Measures:* H1–H3's, as Phase D's code computes them: held-out interceptions (leave-one-path-out), and simulated detection and earliness on the primary population (footholds every machine except the Attacker and the controllers; objectives every controller and path target; slack 1; routes on the undirected graph without the Attacker; every pair weighs the same).
+- *Comparators:* centrality, undirected with no Attacker node (primary), Phase D's directed form beside it; random's exact expectation by enumeration (at most C(17, 4) = 2,380 placements per budget), with greedy's rank; coverage-only, ties averaged (D37).
+- *(e) The hidden-path test:* both forms, as D49 requires. *Per-fold, primary:* a fold's candidates are L restricted to machines on at least one training path, since a machine on the hidden path alone fails Interaction once that path is hidden (D26 item 4). A machine that failed only on its hidden-path score is not re-scored, so it stays out; this is a declared simplification. *Fixed, beside it:* Phase D's form.
+
+**11. (k) Path stages — proposed; (p) Stage 2's candidates — decided by the user (A).**
+- *Stage 2, route-rule paths:* for each test network, as many paths as it has, each drawn uniformly from the loop-free routes, at most one hop longer than the shortest, from an entry machine (the firewall, a jump host or a workstation) to a controller or historian, with no repeated step (rev2 item 4). Seeds `random.Random(52000 + k)`. Generated and frozen in B2b, before any scoring; run in B4, after the main test, by the same verdict rule, labelled a robustness stage. Its candidate set is the path rule on its own paths (p). About 285 paths.
+- *Stage 3, AI-written paths:* dropped.
+
+**12. (f) Margin and (g) verdict — proposed.**
+- *(f):* no margin beyond Phase D's 10⁻⁹. Losses smaller than 0.01 are counted and reported (D49 item 2(d) asked that a margin, if any, be declared now).
+- *(g) Primary verdict,* the chosen weights against the defaults on the 40 test networks. For each network D = score(chosen) − score(default). A two-sided exact sign test at 0.05 over the networks where |D| > 10⁻⁹:
+  - *improves:* p < 0.05, more improve than worsen, and the test networks' mean exposure is no higher than under the defaults;
+  - *improves, with more exposure:* the same, with higher mean exposure;
+  - *worsens:* p < 0.05 and more worsen;
+  - *no difference detected:* otherwise, including when the tuning chooses the defaults.
+
+  With 40 untied networks the test needs 27 or more one way (p = 0.038); with 30 (the G1 cut), 21 (p = 0.043). Reported with the counts better, equal and worse, mean and median D with a seed-free 95% interval for the median, exposure and decoy counts, and per-measure, per-budget counts without tests.
+- *Secondary verdict:* the risk-blind choice against the defaults, same rule. *H1–H3 per network,* reported, no verdict, as in v1 item 8. *Also reported:* greedy against the exhaustive F-optimum on every test network; how often greedy stops early; the networks' own statistics; the testbed check, labelled as seen data (v1 item 9).
+
+**13. (r) Networks — proposed, in line with the user's direction.** 80: networks 1–40 tune, 41–80 test. G1 may cut to 60 from measured cost, and then keeps networks 1–30 and 41–70, so the cut is fixed now and cannot follow a result. Paths about 570 in all; laptop cards about 920.
+
+**14. (h) Freeze and (i) order — proposed.**
+- *(h):* the study's own manifest, `data/freeze/tuning-manifest.json`, holding the SHA-256 of the study's code, `plan.json`, the catalogue, the networks, Stage 2's paths, `candidates.csv`, and every frozen Phase D file the study imports or reads. The study refuses to run if any differs. `scripts/evaluate.py` and `data/freeze/manifest.json` stay Phase D's.
+- *(i):* this entry before any study code. Then B2a (generator, packets, scoring script; self-tests only), LT and VT (5 trial networks, seeds 90001–90005 kept apart from the study's), G1, B2b (measures, runner, freeze tool, D52; then the 80 networks, Stage 2's paths and the packets), L and V (scoring and validation), G2 (`candidates.csv`), B3 (freeze; tune; the choice saved and hashed; test; testbed check; D53), B4 (Stage 2; D54).
+- *Changed from v1:* the test networks are generated before the tuning runs, because their candidates need the laptop and Claude first. Integrity holds by item 15: no measure is computed on any network before B3, and the test stage records the tuning choice's hash.
+
+**15. Integrity (plan §9).** No measure on any study network before B3; everything the run reads is frozen and hashed first; the tuning choice is hashed before any test network is scored; every run records its commit, manifest, plan hash and input hashes; nothing is re-run because of a result; a defect is handled as D39 item 1.
+
+**16. Expectations, stated before any run** (from v1 item 10, kept): the risk-blind choice sets δ at or near 0 (likely); the cap binds (likely); greedy stops early at B = 3–4 on many networks (likely, T3); at B = 1 greedy often catches no held-out path (likely); under the per-fold form, centrality and random catch no more held-out paths than under the fixed form (certain in direction). *New:* exposed devices, at 0.78 and 0.90, are the riskiest candidates, so the cap makes them costly to place (likely). The primary verdict is open.
+
+**17. What the thesis may claim** (v1 item 11, kept): only about networks from this rule; never that the weights suit a real plant or improve the testbed; the variant is never "better than greedy" as a finding; Phase D's results (D41, D44) stay the pre-registered answer.
+
+**18. Limits.** The generator is the main assumption (T9). Routes come from reported incidents, which over-represent what gets reported, and three exposed-device routes rest on hacktivist incidents. The step templates of eight routes are declared, not taken from the incidents. Candidates come from a 4B laptop model and Claude, not a human. The score weighs three measures equally. One study, one run.
+
+**19. Made with this entry.** `docs/03-tuning-study.md` (new) and `data/tuning/plan.json` (new); the drafts are superseded; `docs/sources.md` §FFF (#1100–#1105) for D50's python.org pages, with a correction to D50 by addition; `00-project-index.md`, `00-project-phases.md`, `00-project-timeline.md`; the plan to v0.4. No new source is load-bearing for the design itself, which rests on the project's own rules and the catalogue.
+
+*Status: written by Claude (batch B1 thread) on 30 November 2026 from plan §2, the two drafts and the catalogue. The user's decisions are recorded as theirs; every item marked "proposed" waits for the user at stop S1. No study code exists and nothing has run on any generated network. Reference: D26, D30, D33, D37, D39, D41, D45, D49, D50, plan §2, `03-attack-catalogue.md`, `03-tuning-study.md`, `data/tuning/plan.json`.*

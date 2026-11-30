@@ -81,6 +81,12 @@ Guide review cycles, viva preparation, formatting to NFSU's submission requireme
 
 ## Where we are right now
 
+**Update, D51 (30 November 2026, branch `tuning-study`).**
+- *Testing and tuning (T1) is under way* as a Claude Code project, run from `03-tuning-execution-plan.md`. Python 3.14 replaces 3.13 (D50).
+- *Batch R* built the attack catalogue (`03-attack-catalogue.md`): 22 documented incidents, 12 routes. P5's route has no documented incident and is dropped from the catalogue by your decision; the testbed keeps P5.
+- *D51* writes the study's design, with its specification in `03-tuning-study.md` and `data/tuning/plan.json`. No study code exists yet.
+- *Next:* stop S1. You decide D51's items marked "proposed", then batch B2a builds the generator.
+
 **Update, D49 (29 November 2026).**
 - *D48's five decisions are made, your choices,* each as recommended after you asked for the recommendations to be challenged:
   - the thesis reports every post-hoc number, labelled;

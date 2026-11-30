@@ -38,6 +38,8 @@ Where the September plan had an estimate, it is kept; that plan called its estim
 
 *D49, 29 November 2026: the five decisions D48 left open are made. Next is the testing-and-tuning session (T1).*
 
+*D51, 30 November 2026 (branch `tuning-study`): T1 is under way. The attack catalogue is built (batch R) and the study's design is written (D51, `03-tuning-study.md`). Next is your decision on D51's proposed items (stop S1), then the build. The study's own schedule and token budget are in `03-tuning-execution-plan.md` §6 and §8.*
+
 ### 2.2 Testing and tuning — about 2.5 to 6.5 WU
 
 | # | Task | WU | Notes |
