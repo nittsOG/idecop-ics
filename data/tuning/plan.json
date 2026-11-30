@@ -4,7 +4,7 @@
   "spec": "docs/03-tuning-study.md",
   "plan_doc": "docs/03-tuning-execution-plan.md",
   "written": "2026-11-30",
-  "status": "D51 decided in full: the user accepted every proposed item as recommended at stop S1, 30 November 2026. A change before the run is a pre-run amendment recorded in a decisions-log entry.",
+  "status": "D51 decided in full: the user accepted every proposed item as recommended at stop S1, 30 November 2026. G1's values were fixed by the user on 30 November 2026 (20:21 UTC; 1 December, 01:51 IST) and are recorded in the g1 block. A change before the run is a pre-run amendment recorded in a decisions-log entry.",
   "python": "3.14",
   "networks": {
     "total": 80,
@@ -367,7 +367,7 @@
     ],
     "share_of_weekly_limit": 0.65,
     "thread_window_hours": 5,
-    "plan_type": "pending, to be supplied by the user"
+    "plan_type": "Pro (LT's usage card; plan §2 (v), v1.1)"
   },
   "decided_at_s1": [
     "a",
@@ -385,5 +385,45 @@
     "step_templates",
     "switches_kept",
     "validation_sample_excludes_off_path"
-  ]
+  ],
+  "g1": {
+    "decided": "2026-11-30T20:21Z, by the user: decision card 'Approve the G1 package for the rest of the tuning study?', option 'Approve as recommended'",
+    "analysis": "data/tuning/tasks/G1.md (commit ab932e8)",
+    "networks": {
+      "total": 80,
+      "fallback": "networks.g1_cut_to_60, for cost alone, only before the first V thread starts, when weekly_rate_rule says the rest would not fit; then B4 dropped if that is not enough"
+    },
+    "validation": {
+      "scope": "A (j2), unchanged: every failed card and every card rejected on a path, plus the 20% sample of passes (random.Random(51020)); cards rejected on no path are decided by D26 item 4",
+      "stop_rule": "a V thread whose sample disagreement on the Filter 1 outcome is above a quarter stops and reports; it does not widen the scope itself"
+    },
+    "paths_per_network": "unchanged: 7, or 8 for networks of 15 or more machines",
+    "b4": "kept",
+    "weeks": "unchanged: working to 2026-12-09, buffer 2026-12-10 to 2026-12-14",
+    "lighter_model": "none; the V threads stay on the model VT ran on",
+    "technique_labels": "B2b gives each step of R02 and R07-R13 a technique ID and name that docs/03-attack-catalogue.md §2 records for that movement in one of the route's backing incidents, chosen to match the step's tactic label; where none matches, B2b stops and asks. Recorded in D52; the trial packets of LT and VT had these empty and are not re-scored",
+    "schedule": "until 2026-12-02T23:00Z (Thursday 3 December, 04:30 IST) the one-heavy-thread-a-day rule and the 65% rule are lifted (the user's message of 2026-11-30T19:49Z); B2b, L, the V threads in parallel, G2, B3 and B4 run as fast as the checks allow; afterwards both rules apply again and the next week is the reserve",
+    "weekly_rate_rule": "the first heavy thread measured on the weekly limit gives w points. If it is B2b: w <= 15, the rest fits before the reset; 15 < w <= 25, it fits with the next week held to 65%; w > 25, take the 60-network cut, then drop B4 if needed, before the first V thread. If it is a later thread, the same rule scaled to the work left after it",
+    "projection_usd": {
+      "per_planned_million": [
+        2.1,
+        3.3
+      ],
+      "rest_80_networks_sample": [
+        12,
+        25
+      ],
+      "rest_80_networks_every_card": [
+        22,
+        39
+      ],
+      "basis": "the $13 measured for C0, R, B1, S1, B2a and LT, against 4.0-6.1 M planned; unconfirmed"
+    },
+    "readings": {
+      "vt_before": "credit $79, weekly 94%, five-hour 35% (2026-11-30T19:43Z)",
+      "vt_after": "pending",
+      "free_full_reset_used": "about 2026-11-30T19:58Z; VT's weekly change can no longer be read, only its credit cost",
+      "credit_expires": "2026-12-01T16:48Z (22:18 IST)"
+    }
+  }
 }

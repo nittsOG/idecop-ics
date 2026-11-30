@@ -90,7 +90,7 @@ From `03-attack-catalogue.md` §1, frozen in the study's manifest. R06 (jump hos
 | R12 | F; H | H is exposed | H |
 | R13 | J; H | always (J reaches every HMI) | H |
 
-F firewall, J jump host, W workstation, H HMI, P PLC, R RTU, Hs historian. For R07–R13 and R02 (proposed), one step per machine, tactic labels Initial Access for the first step, Lateral Movement between, and Impact (HMI or historian last) or Impair Process Control (controller last) for the last; technique IDs are left empty, since labels enter neither F nor the evaluation (D49). A *placement* of a route is one assignment of the network's machines to its steps that fits.
+F firewall, J jump host, W workstation, H HMI, P PLC, R RTU, Hs historian. For R07–R13 and R02 (proposed), one step per machine, tactic labels Initial Access for the first step, Lateral Movement between, and Impact (HMI or historian last) or Impair Process Control (controller last) for the last; technique IDs are left empty, since labels enter neither F nor the evaluation (D49). *[G1, 30 November 2026, by the user's decision (D51's G1 note): from B2b on, each step of these eight routes also carries a technique ID and name that `03-attack-catalogue.md` §2 records for that movement in one of the route's backing incidents, chosen to match the step's tactic label; where none matches, B2b stops and asks. Labels still enter neither F nor the evaluation, but they reach the laptop's scoring through the packets. The code follows in B2b (D52). LT and VT used packets with these IDs empty.]* A *placement* of a route is one assignment of the network's machines to its steps that fits.
 
 ## 4. Paths per network
 
