@@ -11,3 +11,7 @@ __pycache__/
 .venv/
 node_modules/
 dist/
+
+# Tuning study (B2a): per-network databases are rebuilt from networks.jsonl, not committed
+data/tuning/**/db/
+*.partial
