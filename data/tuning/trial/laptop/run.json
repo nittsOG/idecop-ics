@@ -1,0 +1,59 @@
+{
+ "sessions": [
+  {
+   "started": "2026-11-30T18:30:49Z",
+   "finished": "2026-11-30T18:57:09Z",
+   "commit": "f90988c77dbd67257987452c65c18d230893044a",
+   "model": "qwen3:4b-q4_K_M",
+   "options": {
+    "temperature": 0,
+    "seed": 0,
+    "num_ctx": 8192,
+    "num_predict": 900
+   },
+   "think": false,
+   "ollama": {
+    "url": "http://192.168.115.1:11434",
+    "model": "qwen3:4b-q4_K_M",
+    "ollama_version": "0.40.19",
+    "quantization": "Q4_K_M",
+    "parameter_size": "4.0B",
+    "family": "qwen3",
+    "capabilities": [
+     "completion",
+     "tools",
+     "thinking"
+    ],
+    "thinking": {
+     "values": [
+      false,
+      true
+     ],
+     "default": true
+    },
+    "digest": "2bfd38a7daaf4b1037efe517ccb73d1a3bbd4822cf89f1a82be1569050a114e0",
+    "warm_up": {
+     "content": "OK",
+     "elapsed_seconds": 0.239,
+     "load_duration_seconds": 0.006
+    }
+   },
+   "system_prompt_sha256": "10ace05766b901420ec57f0e203c0fc8091a41f18055e4a76f9da2ff7592ca43",
+   "packets": {
+    "90001.json": "d44612f2806b10ed22a8af663e9de819f6369be1fb4e27db0818ec4429b17a48",
+    "90002.json": "7d9e2c09d24376a6945312e5c24118c34d99b45e6b319ac9a2fa2cd4e0cb6916",
+    "90003.json": "63f8b19073800672c478fe28dce84b337404fd68da9aaedeb95dadaa96dc9727",
+    "90004.json": "fb5249e306fb892336e1138cdb13632091dab93f0187f5fdddc1460580870f06",
+    "90005.json": "fa24dc44f7a8fc05efc1b5f5eba3326d7709f427ed3734c51db390f9e76216ff"
+   },
+   "skipped_already_scored": [],
+   "scored_now": [
+    90001,
+    90002,
+    90003,
+    90004,
+    90005
+   ]
+  }
+ ]
+}
