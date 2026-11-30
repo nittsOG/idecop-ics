@@ -3,6 +3,7 @@
     python scripts/tuning_score.py check                         # is Ollama ready? scores nothing
     python scripts/tuning_score.py run PACKETS OUT               # score, resumably
     python scripts/tuning_score.py run PACKETS OUT --dry-run     # check the packets; no Ollama
+    python scripts/tuning_score.py run PACKETS OUT --max-minutes 9   # stop cleanly before 9 minutes (B2b)
 
 PACKETS is a folder of packets from scripts/tuning_packets.py (for LT,
 data/tuning/trial/packets); OUT is where the answers go (for LT,
@@ -20,6 +21,11 @@ What it does, per network, in network order:
   (the raw answers) as soon as the network is done, so a stopped run resumes at
   the next network. A network already written is skipped if its packet hash
   matches, and refused if it does not.
+With --max-minutes (the 10-minute rule, D51 by addition; B2b), it does not start
+a network unless the network's cards, at the slowest per-card time seen so far
+(at first 40 s), fit before the limit; it then stops with exit code 3, and the
+same command resumes. A single network of 17 cards at LT's 25.9 s per card takes
+about 7.3 minutes.
 At the end it writes OUT/run.json (model, Ollama details, options, commit, the
 packets' hashes), OUT/summary.json and OUT/SHA256SUMS. It prints progress only,
 never an answer.
@@ -100,11 +106,18 @@ def ollama_generate(url: str, timeout: float):
     return generate
 
 
-def score_packets(packets, out: Path, generate, model_tag: str, commit: str, log=print) -> dict:
+FIRST_CARD_ESTIMATE = 40.0   # seconds per card before any card is timed (LT: 25.9 s mean)
+
+
+def score_packets(packets, out: Path, generate, model_tag: str, commit: str, log=print,
+                  max_seconds: float | None = None, clock=time.monotonic) -> dict:
     """Score every network not yet written. `generate` is prompt.run's callable;
-    if it has a .calls list, each call's timing is recorded."""
+    if it has a .calls list, each call's timing is recorded. With max_seconds,
+    a network is started only if its cards fit before the limit at the slowest
+    per-card time seen so far; otherwise it stops (stopped_at_limit)."""
     out.mkdir(parents=True, exist_ok=True)
     done, scored = [], []
+    t0, per_card = clock(), FIRST_CARD_ESTIMATE
     for path, pk in packets:
         k = pk["network"]
         csv_path, raw_path = out / f"{k}.csv", out / f"{k}.raw.jsonl"
@@ -115,12 +128,20 @@ def score_packets(packets, out: Path, generate, model_tag: str, commit: str, log
                 raise SystemExit(f"REFUSED: {csv_path.name} was scored from another packet than {path.name}.")
             done.append(k)
             continue
+        if max_seconds is not None and (clock() - t0) + pk["n_cards"] * per_card > max_seconds:
+            remaining = [p["network"] for _, p in packets if p["network"] not in done and p["network"] not in scored]
+            log(f"stopping before network {k}: the time limit would be passed; run the same command again")
+            return {"skipped_already_scored": done, "scored_now": scored, "stopped_at_limit": True,
+                    "remaining": remaining}
         log(f"network {k}: {pk['n_cards']} cards")
         rows, raws = [], []
         generated_at = now()
         for card in pk["cards"]:
             calls_before = len(getattr(generate, "calls", []))
+            tc = clock()
             r, raw = pp.run([card["context"]], generate, model_tag, commit, generated_at, log=log)
+            took = clock() - tc
+            per_card = took if per_card == FIRST_CARD_ESTIMATE else max(per_card, took)
             calls = getattr(generate, "calls", [])[calls_before:]
             row = {"network": k, **r[0],
                    "seconds": round(sum(c["seconds"] for c in calls), 3) if calls else "",
@@ -143,7 +164,7 @@ def score_packets(packets, out: Path, generate, model_tag: str, commit: str, log
         os.replace(tmp_raw, raw_path)   # raw first: a csv without its raw file is never left behind
         os.replace(tmp_csv, csv_path)
         scored.append(k)
-    return {"skipped_already_scored": done, "scored_now": scored}
+    return {"skipped_already_scored": done, "scored_now": scored, "stopped_at_limit": False}
 
 
 def summarise(packets, out: Path) -> dict:
@@ -169,6 +190,7 @@ def main():
     r.add_argument("packets", type=Path)
     r.add_argument("out", type=Path)
     r.add_argument("--dry-run", action="store_true", help="check the packets only; no Ollama")
+    r.add_argument("--max-minutes", type=float, help="stop cleanly before this many minutes; resume by re-running")
     args = ap.parse_args()
     url = os.environ.get("IDECOP_OLLAMA_URL", "http://127.0.0.1:11434").rstrip("/")
     timeout = float(os.environ.get("IDECOP_EXPLAIN_TIMEOUT", "300"))
@@ -203,9 +225,18 @@ def main():
     commit = git_commit()
     started = now()
     gen = ollama_generate(url, timeout)
-    res = score_packets(packets, args.out, gen, MODEL, commit)
-    summary = summarise(packets, args.out)
+    res = score_packets(packets, args.out, gen, MODEL, commit,
+                        max_seconds=args.max_minutes * 60 if args.max_minutes else None)
     run_path = args.out / "run.json"
+    if res["stopped_at_limit"]:
+        runs = json.loads(run_path.read_text(encoding="utf-8")) if run_path.exists() else {"sessions": []}
+        runs["sessions"].append({"started": started, "finished": now(), "commit": commit, "model": MODEL,
+                                 "options": OPTIONS, "think": THINK, "ollama": pre["found"], **res})
+        run_path.write_text(json.dumps(runs, indent=1) + "\n", encoding="utf-8", newline="\n")
+        print(f"Stopped at the time limit: {len(res['scored_now'])} networks scored now, "
+              f"{len(res['remaining'])} left. Run the same command again to continue.")
+        sys.exit(3)
+    summary = summarise(packets, args.out)
     runs = json.loads(run_path.read_text(encoding="utf-8")) if run_path.exists() else {"sessions": []}
     runs["sessions"].append({"started": started, "finished": now(), "commit": commit, "model": MODEL,
                              "options": OPTIONS, "think": THINK, "ollama": pre["found"],

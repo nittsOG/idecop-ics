@@ -62,6 +62,39 @@ DESCRIPTIONS = {
 }
 
 
+# G1's technique names (plan.json g1.technique_labels; D51's G1 note; D52): each
+# step of the eight catalogue routes as (tactic, technique_id, technique_name,
+# source), the technique being one that 03-attack-catalogue.md §2 records for
+# that movement in one of the route's backing incidents, and the source naming
+# the incident section and its numbered movement. A technique matches a step
+# when its tactics in ATT&CK v20.1 (sources.md #1097) include the step's
+# label. Five steps have no technique that matches the declared label
+# (data/tuning/tasks/B2b-techniques.md); on those, D52 records the user's
+# decision. The self-test checks every ID and name against the catalogue.
+CATALOGUE_LABELS = {
+    "R02": [("Initial Access", "T0847", "Replication Through Removable Media", "I01.1"),
+            ("Impair Process Control", "T0836", "Modify Parameter", "I01.4")],
+    "R07": [("Initial Access", "T0822", "External Remote Services", "I10.1"),
+            ("Execution", "T0823", "Graphical User Interface", "I10.2"),
+            ("Impact", "T0831", "Manipulation of Control", "I10.3")],
+    "R08": [("Initial Access", "T0822", "External Remote Services", "I05.2"),
+            ("Lateral Movement", "T0886", "Remote Services", "I05.3"),
+            ("Impair Process Control", "T1692.001", "Unauthorized Message: Command Message", "I13.3")],
+    "R09": [("Initial Access", "T1078", "Valid Accounts", "I07.1"),
+            ("Lateral Movement", "T0886", "Remote Services", "I07.2"),
+            ("Lateral Movement", "T0843", "Program Download", "I07.3")],
+    "R10": [("Initial Access", "T0883", "Internet Accessible Device", "I14.1"),
+            ("Impair Process Control", "T1692.001", "Unauthorized Message: Command Message", "I18.2")],
+    "R11": [("Initial Access", "T0883", "Internet Accessible Device", "I17.1"),
+            ("Lateral Movement", "T0886", "Remote Services", "I17.1"),
+            ("Impair Process Control", "T0836", "Modify Parameter", "I17.3")],
+    "R12": [("Initial Access", "T0883", "Internet Accessible Device", "I02.1"),
+            ("Collection", "T0801", "Monitor Process State", "I03.2")],
+    "R13": [("Initial Access", "T0822", "External Remote Services", "I05.2"),
+            ("Inhibit Response Function", "T0809", "Data Destruction", "I05.6")],
+}
+
+
 def _slots(steps):
     """Distinct letters in order of first appearance, and each step's slot."""
     slots, idx = [], []
@@ -102,14 +135,10 @@ def placements(net, route_id) -> list[tuple[int, ...]]:
     return out
 
 
-def _labels(net, route_id, seq):
-    """Step labels: P1-P4's templates for R01, R03, R04, R05; otherwise Initial
-    Access first, Lateral Movement between, and Impact (HMI or historian last)
-    or Impair Process Control (controller last) for the last step, with no
-    technique (D51 item 6)."""
-    tmpl = ROUTES[route_id].get("template")
-    if tmpl:
-        return TEMPLATES[tmpl]
+def declared_tactics(net, route_id, seq):
+    """D51 item 6's declared tactic labels for the eight catalogue routes:
+    Initial Access first, Lateral Movement between, and Impact (HMI or
+    historian last) or Impair Process Control (controller last) for the last."""
     types = {m["asset_id"]: m["type"] for m in net["machines"]}
     last = types[seq[-1]]
     if last in ("PLC", "RTU"):
@@ -119,8 +148,20 @@ def _labels(net, route_id, seq):
     else:
         raise ValueError(f"{route_id}: no declared last-step label for a {last}")
     n = len(seq)
-    return [("Initial Access" if i == 0 else final if i == n - 1 else "Lateral Movement", None, None)
-            for i in range(n)]
+    return ["Initial Access" if i == 0 else final if i == n - 1 else "Lateral Movement" for i in range(n)]
+
+
+def _labels(net, route_id, seq):
+    """Step labels: P1-P4's templates for R01, R03, R04, R05; for the other
+    eight, the technique table of D52 (G1's technique names), whose tactic
+    column equals the declared labels except where D52 records otherwise."""
+    tmpl = ROUTES[route_id].get("template")
+    if tmpl:
+        return TEMPLATES[tmpl]
+    labels = CATALOGUE_LABELS[route_id]
+    if len(labels) != len(seq):
+        raise ValueError(f"{route_id}: {len(seq)} steps but {len(labels)} labels")
+    return [(t, tid, tn) for t, tid, tn, _src in labels]
 
 
 def instantiate(net, route_id, combo, name) -> dict:

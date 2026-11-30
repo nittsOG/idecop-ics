@@ -13,7 +13,10 @@ It computes no measure on any network (plan §9). It refuses to overwrite an
 existing output folder: the trial packets are generated once, and the scorer's
 answers are tied to their context hashes.
 `study` refuses unless --batch B2b is given, because D51 item 14 generates the
-study networks in B2b, after G1.
+study networks in B2b, after G1. It writes the networks to data/tuning/networks/
+(networks.jsonl, SHA256SUMS, db/ not committed) and the packets to
+data/tuning/review/packets/ (one per network, and their SHA256SUMS), as plan §4
+lays out (B2b; the trial keeps B2a's layout).
 """
 import argparse
 import json
@@ -28,10 +31,13 @@ from src.tuning.export import canonical, network_hash, packet, record, sha256_fi
 from src.tuning.generator import generate  # noqa: E402
 
 
-def export(ks, out: Path) -> dict:
-    if out.exists():
-        raise SystemExit(f"REFUSED: {out} exists. Outputs are generated once; "
-                         "move it aside yourself if you mean to regenerate.")
+def export(ks, out: Path, packets_out: Path | None = None) -> dict:
+    """Networks, databases and packets to `out`; with `packets_out`, the
+    packets go there instead, with their own SHA256SUMS (the study's layout)."""
+    for o in (out, packets_out):
+        if o is not None and o.exists():
+            raise SystemExit(f"REFUSED: {o} exists. Outputs are generated once; "
+                             "move it aside yourself if you mean to regenerate.")
     tmp = out.with_name(out.name + ".partial")
     if tmp.exists():
         shutil.rmtree(tmp)
@@ -50,11 +56,20 @@ def export(ks, out: Path) -> dict:
             summary.append({"k": k, "machines": n_machines, "edges": len(net["edges"]),
                             "paths": len(net["paths"]), "shortfall": net["shortfall"],
                             "cards": pk["n_cards"], "network_sha256": network_hash(net)})
-    files = ["networks.jsonl"] + [f"packets/{k}.json" for k in ks]
-    sums = "".join(f"{sha256_file(tmp / p)}  {p}\n" for p in files)
+    if packets_out is None:
+        files = ["networks.jsonl"] + [f"packets/{k}.json" for k in ks]
+        sums = "".join(f"{sha256_file(tmp / p)}  {p}\n" for p in files)
+        (tmp / "SHA256SUMS").write_text(sums, encoding="utf-8", newline="\n")
+        tmp.rename(out)
+        return {"networks": summary, "sha256sums": sums}
+    psums = "".join(f"{sha256_file(tmp / 'packets' / f'{k}.json')}  {k}.json\n" for k in ks)
+    (tmp / "packets" / "SHA256SUMS").write_text(psums, encoding="utf-8", newline="\n")
+    sums = f"{sha256_file(tmp / 'networks.jsonl')}  networks.jsonl\n"
     (tmp / "SHA256SUMS").write_text(sums, encoding="utf-8", newline="\n")
+    packets_out.parent.mkdir(parents=True, exist_ok=True)
+    (tmp / "packets").rename(packets_out)
     tmp.rename(out)
-    return {"networks": summary, "sha256sums": sums}
+    return {"networks": summary, "sha256sums": sums + psums}
 
 
 def main():
@@ -71,11 +86,13 @@ def main():
                              "Pass --batch B2b only in that batch.")
         lo, hi = 1, PLAN["networks"]["total"]
         out = ROOT / "data" / "tuning" / "networks"
-    res = export(range(lo, hi + 1), out)
+    packets_out = ROOT / "data" / "tuning" / "review" / "packets" if args.which == "study" else None
+    res = export(range(lo, hi + 1), out, packets_out)
     for s in res["networks"]:
         print(f"network {s['k']}: {s['machines']} machines, {s['edges']} edges, {s['paths']} paths"
               f"{' (short by ' + str(s['shortfall']) + ')' if s['shortfall'] else ''}, {s['cards']} cards")
-    print(f"Wrote {out.relative_to(ROOT)}/ (networks.jsonl, packets/, SHA256SUMS).")
+    where = f" and {packets_out.relative_to(ROOT)}/" if packets_out else ""
+    print(f"Wrote {out.relative_to(ROOT)}/{where} (networks.jsonl, packets, SHA256SUMS).")
 
 
 if __name__ == "__main__":
