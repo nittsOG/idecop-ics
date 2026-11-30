@@ -169,9 +169,9 @@ The coordinator's checks after each thread add about 30–60 k each.
 | M0 | — | 2.6+ | | done | this file, design drafts (commit `c9860c7`) |
 | C0 | 0.2 | | | done | plan v0.3 (commit `9d095bb`) |
 | R | 2–3 | not measured: `/usage` cannot run in a cloud thread; its 16 page-reading subagents reported 0.69 M metered, main thread not counted | | done, verified by the coordinator 30 November | commit `15169e6`, `handoffs/R.md`; the four files match their SHA-256 in `ledger.csv`; all four self-tests pass on Python 3.14.6. 12 routes, 22 incidents. Your decision, 30 November 17:46 UTC: R06 (jump host → switch → PLC, P5's route) is dropped from the catalogue; the testbed's P5 is unchanged |
-| B1 | 0.7–1.2 | not measured: `/usage` cannot run in a cloud thread | | done (commit `51be3d1`) | `handoffs/B1.md`; D51; `03-tuning-study.md`; `plan.json` |
+| B1 | 0.7–1.2 | not measured: `/usage` cannot run in a cloud thread | | done, verified by the coordinator 30 November | commit `51be3d1`, `handoffs/B1.md`; the 12 hashed files match their SHA-256 in `ledger.csv` at `51be3d1`, and S1's four at `3704806`; all four self-tests pass on Python 3.14.6. D51; `03-tuning-study.md`; `plan.json`. Plan type still pending |
 | S1 | 0.1 | inside B1's thread | | done: you accepted all proposed items as recommended, 30 November 18:00 UTC | plan v1.0; D51's status note |
-| B2a | 1.0–1.5 | | | | |
+| B2a | 1.0–1.5 | | | under way (task `tasks/B2a.md`) | |
 | LT, VT | 0.4–0.6 | | | | |
 | G1 | 0.1 | | | | |
 | B2b | 1.0–1.5 | | | | |
@@ -201,6 +201,7 @@ The coordinator's checks after each thread add about 30–60 k each.
 
 ## 11. Change log
 
+- **v1.0, 30 November 2026, tracking update (coordinator, after verifying B1):** §8's B1 row is filled in (verified: hashes and self-tests), S1 stays done, B2a is under way. Plan type still pending. `data/tuning/tasks/B2a.md`, batch B2a's task, is committed with this update; `ledger.csv`'s B1 and S1 rows carry their commits.
 - **v1.0, 30 November 2026 (stop S1):** you accepted every item D51 marked "proposed" as recommended: (a)–(i), (k), (r), the exposed-device rule's ½ probabilities, the eight new routes' step templates, keeping switches, and leaving off-path cards out of the validation sample. §2's statuses and §8 are updated. Next is B2a.
 - **v0.4, 30 November 2026 (batch B1):** D51 is written, with `docs/03-tuning-study.md` and `data/tuning/plan.json`; the header, §1, (o), §3's route note, B2a's acceptance check (the testbed self-test without R06) and §8's B1 row are updated. The plan reaches v1.0 at stop S1, not at B1 as §6's B1 row said, because the items marked "proposed" are decided there.
 - **v0.3, 30 November 2026, tracking update (coordinator, after verifying R):** §8's C0 row names its commit; §8's R row is filled in, with your decision to drop R06. Plan type still pending. `data/tuning/tasks/B1.md`, batch B1's task, is committed with this update.
