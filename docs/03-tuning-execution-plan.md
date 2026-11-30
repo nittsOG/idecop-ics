@@ -1,6 +1,6 @@
 # Testing and tuning: the execution plan
 
-*Version 1.1, 1 December 2026 (v1.0 of 30 November, with your addendum of 1 December: two readings per thread and the VT budget test, §8). The coordinator conversation of the Claude Code project "iDECOP-ICS testing and tuning" keeps this plan; the chat that drafted it handed over at v0.2. It lives on branch `tuning-study`, is changed in place, and every change is logged in §11. Since v0.3, no item in §2 is OPEN; the items marked "proposed" are decided by you at the D51 review (§6, stop S1). Since v0.4, D51 is written (batch B1). Since v1.0, every §2 item is decided: you accepted all of D51's proposed items as recommended at stop S1 (30 November, 18:00 UTC). Batch R, which writes documents only, may run now. No study code is written or run until D51 is committed (§2 (i)), and B2a does not start until you have decided at stop S1.*
+*Version 1.1, 1 December 2026 (v1.0 of 30 November, with the design chat's handover and your addendum, both in `data/tuning/handoffs/M0-close.md`: two readings per thread, the VT budget test, the 10-minute rule for B2b, the Windows task WN). Since v1.1 this project runs the whole study; the design chat is consulted only if you ask. The coordinator conversation of the Claude Code project "iDECOP-ICS testing and tuning" keeps this plan; the chat that drafted it handed over at v0.2. It lives on branch `tuning-study`, is changed in place, and every change is logged in §11. Since v0.3, no item in §2 is OPEN; the items marked "proposed" are decided by you at the D51 review (§6, stop S1). Since v0.4, D51 is written (batch B1). Since v1.0, every §2 item is decided: you accepted all of D51's proposed items as recommended at stop S1 (30 November, 18:00 UTC). Batch R, which writes documents only, may run now. No study code is written or run until D51 is committed (§2 (i)), and B2a does not start until you have decided at stop S1.*
 
 ## 1. Purpose and limits
 
@@ -111,6 +111,12 @@ docs/03-attack-catalogue.md, docs/03-tuning-study.md, docs/03-tuning-study-resul
 5. **Failure:** a missing file, a hash mismatch or a failed test stops the plan. The fix is a new task, recorded as a defect in its own decisions-log entry (D39 item 1). Nothing runs past a failed check.
 6. **Your part:** answer the decisions the coordinator asks; let the laptop-scoring thread run on your computer; give the coordinator the two readings before and after every thread (§8, the two-reading rule).
 
+**The coordinator's standing duties** (from the design chat's handover, item 4):
+- At every stop, explain the question plainly first, with the options and a recommendation, and check that you have understood before recording your decision.
+- Before B3's and B4's results are reported, a separate thread that did not produce them checks them against the manifest, this plan and D51.
+- When the coordinator conversation grows long, close it with a handoff and start a fresh one from this plan and the latest handoff.
+- At MG, give you a table of the claude.ai Project Knowledge docs that changed, for you to sync.
+
 **The handoff template:**
 ```
 # <batch> handoff
@@ -136,12 +142,13 @@ Next batch can start: yes / no, because <…>
 | LT | your computer, through Remote Control | score 5 trial networks with Ollama | every card answered or marked failed; hashes written | under 0.1 M | 3–4 |
 | VT | cloud | validate the 5 trial networks; measure tokens per network | every card decided, with a reason where changed | 0.3–0.5 M | 4 |
 | G1 | coordinator | fix the network count, the validation scope and, if needed, the paths per network, from measured costs; a pre-run amendment to `plan.json` | projected total within your budget | about 0.1 M | 4 |
-| B2b | cloud | measures, runner, logging, freeze tool and their self-tests; run times; D52; then generate the networks and Stage 2 paths and export the packets | self-tests pass; network hashes recorded; no measure computed on any study network | 1.0–1.5 M | 5 |
+| B2b | cloud | measures, runner, logging, freeze tool and their self-tests; run times; D52; then generate the networks and Stage 2 paths and export the packets | self-tests pass; network hashes recorded; no measure computed on any study network; every command timed on generated networks finishes within 10 minutes (your opening brief; D51 by addition), and any that would take longer is split into resumable parts | 1.0–1.5 M | 5 |
 | L | your computer, through Remote Control | score every card, resumable, overnight | every card answered or marked failed; hashes match | under 0.2 M | 5–6 |
 | V1…Vk | cloud, one per block of networks | validate | every card in scope decided | about 2.5 M (sample) or 7 M (every card), for 80 networks | 6–8 |
 | G2 | coordinator, or the last V thread | combine into `candidates.csv`, with the path-rule set beside it; hash it | every network complete | about 0.2 M | 8 |
 | B3 | cloud | freeze; tune; save and hash the choice; test; testbed check; results; D53 | manifest check passes; the test records the choice's hash; run once | 0.8–1.4 M | 9 |
 | B4 | cloud | Stage 2 run, its report, D54 | as for B3 | 0.4–0.8 M | 10 |
+| WN | cloud, outside the study | D50's Windows item: Smart App Control blocks the Node.js launcher (the likely fix is `python -m nodejs_wheel`); and a `.gitattributes` that keeps LF line endings, so Windows clones keep the frozen hashes valid | the fix documented and checked on your computer; hashes unchanged on a fresh Windows clone | about 0.2 M | after B4 |
 | MG | you | merge `tuning-study` into main (`--no-ff`); sync the old Project's Project Knowledge | the merge keeps every tuning commit | about 0.1 M | 10 |
 
 The coordinator's checks after each thread add about 30–60 k each.
@@ -158,11 +165,12 @@ The coordinator's checks after each thread add about 30–60 k each.
 - **Estimated total for 80 networks:** about 16 M effective with every card validated, or about 11 M with the sample. With 60 networks, about 14 M or 10.5 M. These replace earlier figures; the pilot (B1, B2a, VT) replaces them in turn with measured ones.
 - **Measured so far (your addendum, 1 December):** your free $100 credit went from about $95 at the start of the Windows setup to about $82 at the end of LT. C0, R, B1, S1, B2a, LT and their checks therefore cost **about $13 together**, one combined figure (`sessions.csv`); the batches cannot be separated.
 - **The two-reading rule (from 1 December):** before and after every thread, you give the coordinator two readings: (1) the credit balance in dollars, and (2) the usage page's weekly and five-hour percentages. The coordinator records them in `sessions.csv` (`credit_before_usd`, `credit_after_usd`, `usage_before`, `usage_after`, `cost_usd`) and in this table. The thread itself takes no readings it cannot see; it leaves the "after" columns for the coordinator.
+- **The hold (handover item 2) and the test (addendum item 2):** the handover held every heavy thread (VT, B2b, V) until the weekly reset on 2 December at 23:00 UTC, because LT ended at 92% of the weekly limit. Your addendum governs where they differ: VT runs now as the cost test. B2b and V stay held until the test's verdict.
 - **The VT budget test:** VT is run as the test of what the threads draw on.
   - If the credit drops and the weekly percentage barely moves, the threads run on the credit. Then the hold is lifted until the weekly reset, and the budget becomes the credit, capped at **$50 for the whole study**, instead of 65% of the weekly limit.
   - If the weekly percentage rises too, the hold and the 65% rule stay.
   - The coordinator states the verdict in §8's VT row from your readings.
-- **At G1:** the rest of the study is projected in dollars from these readings. Your estimate, scaling the plan's token estimates by the $13 measured: the remaining batches cost roughly **$12–24 with sample validation**, or **$21–38 with every card validated**. G1 checks this against VT's measured cost. If the credit expires, the schedule is set around that date (asked of you, 1 December).
+- **At G1:** the rest of the study is projected in dollars from these readings (or in percent of the weekly limit, if the test shows the threads draw on it). The coordinator explains the options in plain words, with a recommendation: the pre-declared cut to 60 networks, dropping B4, more weeks, or a lighter model for mechanical threads if the plan allows one. You decide. Your estimate, scaling the plan's token estimates by the $13 measured: the remaining batches cost roughly **$12–24 with sample validation**, or **$21–38 with every card validated**. G1 checks this against VT's measured cost. If the credit expires, the schedule is set around that date (asked of you, 1 December).
 - **Rules:**
   - one heavy thread per day unless your share allows more;
   - if a thread runs over, the next waits;
@@ -189,6 +197,7 @@ The coordinator's checks after each thread add about 30–60 k each.
 | G2 | 0.2 | | | | |
 | B3 | 0.8–1.4 | | | | |
 | B4 | 0.4–0.8 | | | | |
+| WN | 0.2 | | | after B4, outside the study | |
 | MG | 0.1 | | | | |
 
 ## 9. Integrity rules
@@ -205,12 +214,13 @@ The coordinator's checks after each thread add about 30–60 k each.
 - **Project threads misbehave (the feature is beta):** fall back to v0.1's process, with new chats and the script run by you. The plan and the repo are unchanged.
 - **Remote Control is unreachable:** the scoring thread waits, and the buffer absorbs it.
 - **The laptop model fails to parse more than a quarter of the trial cards:** G1 decides first, for example on a shorter answer format.
+- **Token use cannot be measured in cloud threads:** `/usage` does not run there, so R, B1 and B2a were never measured. *Fix (v1.1):* the two-reading rule (§8): you give the credit balance and the usage page's weekly and five-hour percentages before and after every thread, and the difference is the cost unit G1 uses.
 - **Validation costs more than measured:** sample validation, or 60 networks, at G1.
 - **A source cannot be read:** R lists it for you with its link, free sources only. A route with no readable free primary source is dropped.
 
 ## 11. Change log
 
-- **v1.1, 1 December 2026 (coordinator, after verifying LT; your addendum of 1 December):** §8 records the combined $13 for C0, R, B1, S1, B2a and LT, and gains the two-reading rule, the VT budget test and the G1 dollar projection; §5 item 6 asks for the two readings; §2 (v) records the plan type (Pro) and the budget test; §8's LT row is filled in (verified) and VT's row added. `sessions.csv` gains the five reading columns; `ledger.csv`'s LT rows carry `ea3dc09`. `data/tuning/tasks/VT.md`, batch VT's task, is committed with this update. The addendum's own text goes into `M0-close.md` once you confirm where that file is; it is not in the repository.
+- **v1.1, 1 December 2026 (coordinator, after verifying LT; your addendum of 1 December):** §8 records the combined $13 for C0, R, B1, S1, B2a and LT, and gains the two-reading rule, the VT budget test and the G1 dollar projection; §5 item 6 asks for the two readings; §2 (v) records the plan type (Pro) and the budget test; §8's LT row is filled in (verified) and VT's row added. `sessions.csv` gains the five reading columns; `ledger.csv`'s LT rows carry `ea3dc09`. `data/tuning/tasks/VT.md`, batch VT's task, is committed with this update. The design chat's handover is saved verbatim as `data/tuning/handoffs/M0-close.md`, with the addendum appended; where they differ, the addendum governs (VT runs now as the cost test). From the handover: §5 gains the coordinator's standing duties; §6's B2b acceptance gains the 10-minute rule (also D51 by addition); §6 and §8 gain WN, the Windows task after B4; §8 gains the hold and G1's options; §10 gains the measurement gap and its fix.
 - **v1.0, 30 November 2026, tracking update (coordinator, after verifying B1):** §8's B1 row is filled in (verified: hashes and self-tests), S1 stays done, B2a is under way. Plan type still pending. `data/tuning/tasks/B2a.md`, batch B2a's task, is committed with this update; `ledger.csv`'s B1 and S1 rows carry their commits.
 - **v1.0, 30 November 2026 (stop S1):** you accepted every item D51 marked "proposed" as recommended: (a)–(i), (k), (r), the exposed-device rule's ½ probabilities, the eight new routes' step templates, keeping switches, and leaving off-path cards out of the validation sample. §2's statuses and §8 are updated. Next is B2a.
 - **v0.4, 30 November 2026 (batch B1):** D51 is written, with `docs/03-tuning-study.md` and `data/tuning/plan.json`; the header, §1, (o), §3's route note, B2a's acceptance check (the testbed self-test without R06) and §8's B1 row are updated. The plan reaches v1.0 at stop S1, not at B1 as §6's B1 row said, because the items marked "proposed" are decided there.
