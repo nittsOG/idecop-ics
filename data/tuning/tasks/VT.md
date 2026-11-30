@@ -17,7 +17,7 @@
    - **rejected, on a path:** Filter 1 fails and `n_paths` > 0. Claude validates every one.
    - **rejected, on no path:** Filter 1 fails and `n_paths` = 0. D51's detail (item 7, accepted at S1) says such a machine fails Interaction by D26 item 4 whatever the model answers, needs no written reason, and that no answer could change it. These cards are decided by the path rule (final = fail, reason "on no path: D26 item 4"), with the laptop's answers kept; Claude does not re-score them. The count is reported.
    - **sample:** of the cards the laptop passes (all on a path), a 20% sample: `random.Random(51020).sample(passed, k)` with `passed` in network then asset order and `k = round(0.2 * len(passed))`. Drawn once, before any card is read.
-   The draw is written to `data/tuning/trial/validation/scope.csv` and committed in the same commit as the decisions; it is not redrawn.
+   The draw is written to `data/tuning/trial/validation/scope.csv` and committed before any card is read (so the commit order proves the draw came first); it is not redrawn.
 2. **Before readings:** wait for the coordinator's message with your readings; record them.
 3. **Validation:** for each card in scope, Claude reads its packet context and the scoring rubric (the laptop's system prompt, `src/plausibility/prompt.py`, and D26), and gives its own four levels, per path where the card is on several, under D26's rules. Then it compares with the laptop's levels. Where Claude differs, Claude's levels are final, with a written reason (D26's reason triggers also apply). Claude's answer is final for every card it decides.
 4. **Measures to report** (handoff and `summary.json`):
