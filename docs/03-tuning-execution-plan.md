@@ -171,8 +171,8 @@ The coordinator's checks after each thread add about 30–60 k each.
 | R | 2–3 | not measured: `/usage` cannot run in a cloud thread; its 16 page-reading subagents reported 0.69 M metered, main thread not counted | | done, verified by the coordinator 30 November | commit `15169e6`, `handoffs/R.md`; the four files match their SHA-256 in `ledger.csv`; all four self-tests pass on Python 3.14.6. 12 routes, 22 incidents. Your decision, 30 November 17:46 UTC: R06 (jump host → switch → PLC, P5's route) is dropped from the catalogue; the testbed's P5 is unchanged |
 | B1 | 0.7–1.2 | not measured: `/usage` cannot run in a cloud thread | | done, verified by the coordinator 30 November | commit `51be3d1`, `handoffs/B1.md`; the 12 hashed files match their SHA-256 in `ledger.csv` at `51be3d1`, and S1's four at `3704806`; all four self-tests pass on Python 3.14.6. D51; `03-tuning-study.md`; `plan.json`. Plan type still pending |
 | S1 | 0.1 | inside B1's thread | | done: you accepted all proposed items as recommended, 30 November 18:00 UTC | plan v1.0; D51's status note |
-| B2a | 1.0–1.5 | | | under way (task `tasks/B2a.md`) | |
-| LT, VT | 0.4–0.6 | | | | |
+| B2a | 1.0–1.5 | not measured: `/usage` cannot run in a cloud thread | | done, verified by the coordinator 30 November | commit `4bc738f`, `handoffs/B2a.md`; the 19 hashed files match their SHA-256 in `ledger.csv` at `4bc738f`; the trial `SHA256SUMS` checks; all five self-tests pass on Python 3.14.10 on your computer (tuning 61 of 61, evaluation, explanations 40, Screen 2 41, structure check), and the regenerated self-test log is byte-identical. Five trial networks, 61 cards, 35 paths |
+| LT, VT | 0.4–0.6 | | | LT under way on your computer (task `tasks/LT.md`) | |
 | G1 | 0.1 | | | | |
 | B2b | 1.0–1.5 | | | | |
 | L | 0.2 | | | | |
