@@ -39,8 +39,8 @@ Current prototype stack. All open source, no paid dependency — the original br
   - Not 3.15 yet: OR-Tools publishes no package for it.
   - Not 3.9: the API's `str | None` annotations fail at run time before 3.10.
   - This line read "Python 3.x" until then.
-  - The development environment pins 3.13 (D29).
-- **Reference environment (D29).** `.python-version` fixes Python 3.13. `requirements.lock` fixes every Python package and Node.js, at exact versions with checksums. A deployment built from the lock runs the configuration the evaluation runs on.
+  - The development environment pins 3.14 (D50; 3.13 under D29 until then).
+- **Reference environment (D29).** `.python-version` fixes Python 3.14 (D50). `requirements.lock` fixes every Python package and Node.js, at exact versions with checksums. A deployment built from the lock runs the configuration the evaluation runs on.
 - NetworkX — graph construction and centrality
 - Google OR-Tools, CP-SAT solver — exact MILP validation
 - FastAPI + an ASGI server (uvicorn) — backend

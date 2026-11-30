@@ -138,7 +138,7 @@ The objective was corrected in D20 after exhaustive structural testing (`scripts
 **Step by step, with checks and fixes:** `docs/04-setup-guide.md`. Below is the short form.
 
 **The environment is pinned (D29).** You need only Git and uv. A setup script builds `.venv` once, holding:
-- Python 3.13 (`.python-version`);
+- Python 3.14 (`.python-version`; D50);
 - every package at the version recorded in `requirements.lock`, with checksums;
 - Node.js.
 

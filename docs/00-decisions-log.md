@@ -600,6 +600,7 @@ On 6 October 2026 the user supplied full texts and printouts that had been out o
 *Status: confirmed, implemented and verified as above. Reference: `data/seed.sql`, `threat-attack-model.md`, `02-data-model.md`, `formal-problem-definition.md` §2 and §5, `research-synthesis-implementation.md`, `03-commercial-prior-art-analysis.md`, `01-thesis-citation-shortlist.md`, `00-glossary.md`, `README.md`, `02-prototype-architecture.md`, `02-ai-role.md`, `testbed-architecture.md`, `02-optimization-formulation.md`, `src/graph_model/__init__.py`, `05-front-matter-pack.md`, `05-thesis-structure.md`, `iteration-4-findings.md`, `iteration-5-findings.md`, `iteration-6-findings.md`, `00-workflow-and-rules.md`, `00-action-items.md` A4, A8, A29, A32, A38, A40, A41 and A42, `00-project-phases.md`, D1, D2, D5, D7, D10, D15, D18, D21 and D25 (pointer notes), `sources.md` #28, #29, #34, #229, #236, #250, #266, #272, #276, #282, #310, #312, #315, #323–#326, #330, #347, #353, #383, #387 and #389 (update notes added to #266, #276, #310, #324, #326 and #383).*
 
 **D29 — The development environment is pinned, and a setup script builds it once. One `.venv`, built by uv, holds Python 3.13, every package at an exact version with checksums, and Node.js. The user's choices, 14 October 2026. No number changes.**
+*[D50, 30 November 2026: superseded in part. The pinned Python is now 3.14; the lock is unchanged.]*
 While setting up a fresh clone, the user asked for two things.
 - **A pinned environment:** "a venv in which we use a different python version", one that "includes all required environment dependency that includes node".
 - **A static, one-time setup:** "I want static one time setup with venv creation and setting up. It would be better if it can done with any script running".
@@ -2168,3 +2169,40 @@ The full report is `03-independent-analysis.md`, new: category Evaluation, 💾 
 2. The testing-and-tuning session, starting from `03-independent-analysis.md` §5.
 
 *Status: the five decisions are the user's (29 November 2026). The challenge round, the corrections and the record-keeping are Claude's. The post-hoc numbers are exploratory and change no result. Not independently reviewed. Reference: `03-independent-analysis.md`, `data/results/phase-d.json`, `data/seed.sql`, `scripts/setup.py`, A28, D37, D39, D41, D45, D47, D48.*
+
+**D50 — Python 3.14 replaces 3.13 as the pinned version (D29, in part). Python 3.13 has been security-only since October 2026 and no longer gets Windows or macOS installers. The frozen `requirements.lock` installs unchanged on 3.14, every checksum verified, and Phase D reproduces byte for byte. No frozen file, input or result changes. 30 November 2026.**
+
+**1. Why.**
+- *3.13's status* (verified on python.org, 30 November 2026):
+  - 3.13.16 (1 October 2026) was the last regular bugfix release with binary installers, and 3.13.17 (21 October) had installers only exceptionally.
+  - 3.13.18 (25 October) is source-only. Security fixes continue, source-only, until October 2029.
+  - The release manager advised anyone with critical uses of 3.13 on Windows or macOS to build it themselves, get binaries elsewhere, or upgrade to 3.14 or 3.15.
+- *The user's Windows machine:* Smart App Control blocks the Python builds that uv downloads, so a signed python.org installer is needed. For 3.13, the last such installer would miss later security fixes.
+- *An oversight, stated plainly.* D29 (14 October) chose 3.13 without weighing its support dates, and the installer window closed a week later. Claude repeated the oversight on 30 November by advising the user to install 3.13 before checking. The user caught it.
+
+**2. Why 3.14 and not 3.15.** The pinned OR-Tools (9.15.6755) has no Windows package for Python 3.15 (checked on PyPI today; D29 found the same, #358). 3.14 has bugfix releases with installers until about October 2027, since 3.13 and later get two years of full support.
+
+**3. What was verified** (30 November 2026, Linux). The run used a fresh clone of `c8a402a`, uv's CPython 3.14.6, and only `.python-version` changed.
+- `scripts/setup.py` completes, and `requirements.lock` installs unchanged, with uv checking every checksum.
+- All three self-tests pass: the evaluation checks, the 40 explanation checks and the 41 Screen 2 checks.
+- `scripts/evaluate.py` runs, since its freeze check is unaffected (`.python-version` is not a frozen file). Its `phase-d.json` is byte-identical to the committed one (SHA-256 `3081026e…`).
+- PyPI: every compiled package in the lock has a Windows build for 3.14.
+- *Windows, the same day* (verified). The run used the user's laptop, python.org's CPython 3.14.10, and a clone made with `core.autocrlf=false`.
+  - `setup.py` built the environment, the database and the frontend packages.
+  - The evaluation self-test passed.
+  - `evaluate.py` ran, so the freeze check passed. Its `phase-d.json` matches the committed file byte for byte once Windows line endings are set aside (SHA-256 `3081026e…`).
+  - Smart App Control blocked OR-Tools' compiled module (`cp_model_helper`) once, at the setup's import check. The self-test and Phase D then ran the MILP, which uses that module, with no block.
+  - The setup's last checks stopped at that block and are confirmed by a re-run (`uv run scripts/setup.py --check`).
+
+**4. What changes** (on branch `tuning-study`): `.python-version` becomes `3.14`. The current instructions that named 3.13 are updated: `scripts/setup.py`'s description, `README.md`, `docs/04-setup-guide.md` (with a Windows note on line endings and Smart App Control) and `docs/04-deployment-requirements.md`. D29 carries a superseded-in-part note.
+
+**5. What stays.**
+- `requirements.lock`, a frozen file, stays. Its header still records that it was resolved with `--python-version 3.13`, which is true.
+- Phase D's results and manifest stay.
+- The records that Phase D and the analysis ran on Python 3.13.18 (`03-phase-d-results.md`, `03-independent-analysis.md`) stay, because they describe those runs. The thesis states both facts: Phase D ran on 3.13.18 and reproduces on 3.14.
+
+**6. Numbering.** The tuning study's design entry becomes D51. Its drafts, titled D50, are superseded by D51. The build becomes D52, the run D53, and Stage 2 D54.
+
+*Stale until batch B1:* `docs/sources.md` has no entries yet for the python.org pages cited here: the 3.13.18 and 3.13.16 release pages, PEP 719, the developer guide's version status and the release discussion. B1 logs them as verified.
+
+*Status: the user's request to recheck, 30 November 2026; checked and verified by Claude the same day; adopted with the handover to the Claude Code project. Reference: D29, `requirements.lock`, `data/freeze/manifest.json`, `data/results/phase-d.json`.*

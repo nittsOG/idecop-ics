@@ -3,7 +3,7 @@
 This guide takes a fresh clone to a working prototype: the database, the backend, and the browser screens you need for the A32 review. It also lets the evaluation scripts run.
 
 The environment is pinned (D29), and one script sets everything up. You install Git and uv, then run `uv run scripts/setup.py` once. It builds `.venv` with:
-- Python 3.13;
+- Python 3.14;
 - every Python package, at the exact version recorded in `requirements.lock`;
 - Node.js.
 
@@ -28,14 +28,14 @@ It then builds the database, installs the frontend's packages, and checks the re
 |---|---|---|
 | uv | One program that builds the environment and runs commands inside it | Installed once per computer (step 1) |
 | Setup script | Builds the environment, the database and the frontend's packages, then checks them | `scripts/setup.py`, run once per clone (step 3) |
-| Environment | Python 3.13, every package at its locked version, and Node.js 24 | `.venv/` in the repository, not tracked by git |
+| Environment | Python 3.14, every package at its locked version, and Node.js 24 | `.venv/` in the repository, not tracked by git |
 | Database | One SQLite file. It holds the network, the five attack paths, the ten candidate cards and your confirmations | `data/deception_placement.db`, not tracked by git |
 | Backend | The FastAPI server. The screens read and write the database only through it | `http://127.0.0.1:8000`, terminal 1 |
 | Frontend | The screens you use in the browser: Dashboard (Screen 1) and Plausibility Review (Screen 3) | `http://localhost:5173`, terminal 2 |
 | Scripts | Command-line checks, the comparison runs, and the review's export and import | `scripts/` |
 
 **Three tracked files define the environment.**
-- `.python-version` says `3.13`.
+- `.python-version` says `3.14`.
 - `requirements.txt` lists the direct dependencies, with minimum versions.
 - `requirements.lock` is generated from `requirements.txt`. It records the exact version and checksums of every package, Node included.
 
@@ -52,7 +52,9 @@ The backend and the frontend are two separate programs that keep running, so the
 
 ## 1. Install Git and uv (once per computer)
 
-You do not need to install Python or Node.js yourself. uv downloads Python 3.13 if your computer lacks it, and Node comes inside the environment.
+You do not need to install Python or Node.js yourself. uv downloads Python 3.14 if your computer lacks it, and Node comes inside the environment.
+
+*On Windows (D50):* clone with `git clone -c core.autocrlf=false <address>`, because the freeze check hashes exact bytes and Git for Windows would otherwise convert line endings. If Smart App Control is on, it blocks the Python that uv downloads: install Python 3.14 from python.org instead, run `[Environment]::SetEnvironmentVariable("UV_PYTHON_PREFERENCE","only-system","User")` once and open a new PowerShell, so that uv uses it. Confirmed on Windows 11 on 30 November 2026: Phase D reproduced exactly. Smart App Control blocked one compiled package file (OR-Tools' `cp_model_helper`) the first time it loaded, and later runs loaded it. If setup stops with "An Application Control policy has blocked this file", run it again, and report the block if it persists.
 
 **Git.** Check it with `git --version`. If it is missing, install Git for Windows, or run `sudo apt install git` on Kali, Debian or Ubuntu.
 
@@ -94,7 +96,7 @@ uv run scripts/setup.py
 ```
 
 It works through four steps and prints `ok` after each check.
-1. **Environment.** It creates `.venv` with Python 3.13, downloading Python first if needed. Then it installs exactly the locked packages, Node included, and checks every file's checksum. A `.venv` with another Python version, such as one made with the earlier instructions, is replaced.
+1. **Environment.** It creates `.venv` with Python 3.14, downloading Python first if needed. Then it installs exactly the locked packages, Node included, and checks every file's checksum. A `.venv` with another Python version, such as one made with the earlier instructions, is replaced.
 2. **Database.** It builds `data/deception_placement.db` if it does not exist.
    - **It never changes an existing database,** because that holds your confirmations.
    - If the existing one no longer matches the current schema and seed, it prints a `WARNING` and leaves it alone. *Your review data* says what to do.
@@ -279,7 +281,7 @@ cd src/frontend
 uv run npm ci
 ```
 
-- **`uv venv`** reads `.python-version` and creates `.venv` with Python 3.13. If a `.venv` already exists, it stops with `A virtual environment already exists at: .venv`; use `uv venv --clear` to replace it.
+- **`uv venv`** reads `.python-version` and creates `.venv` with Python 3.14. If a `.venv` already exists, it stops with `A virtual environment already exists at: .venv`; use `uv venv --clear` to replace it.
 - **`uv pip sync requirements.lock`** installs exactly the locked packages, checks every checksum, and removes anything else.
 - **The database line** prints `Database built`. Run a second time, it stops with `table zones already exists` and changes nothing. `encoding='utf-8'` is needed on Windows; *Notes* explains why.
 - **`npm ci`** installs the exact versions in `package-lock.json`.
@@ -289,18 +291,18 @@ uv run npm ci
 
 ## Without uv
 
-Use this only if uv cannot be installed. First install Python 3.13 yourself from python.org, or with `sudo apt install python3.13` where your system offers it. Then, from the repository root:
+Use this only if uv cannot be installed. First install Python 3.14 yourself from python.org, or with `sudo apt install python3.14` where your system offers it. Then, from the repository root:
 
 **Windows (PowerShell):**
 ```
-py -3.13 -m venv .venv
+py -3.14 -m venv .venv
 .venv\Scripts\python -m pip install -r requirements.lock
 .venv\Scripts\Activate.ps1
 ```
 
 **Linux and macOS:**
 ```
-python3.13 -m venv .venv
+python3.14 -m venv .venv
 .venv/bin/python -m pip install -r requirements.lock
 source .venv/bin/activate
 ```
@@ -318,9 +320,9 @@ source .venv/bin/activate
 | `uv` is not recognised, or `SETUP STOPPED: uv was not found` | uv is not installed, or the terminal was opened before the install | Install uv (step 1), then open a new terminal |
 | `WARNING  The database does not match the current data/schema.sql and data/seed.sql` | The database was built from older files, or read in the wrong encoding | Follow *Your review data*: export, rebuild, restore |
 | `SETUP STOPPED: The packages in .venv do not match requirements.lock` (in `--check` mode) | Something changed `.venv`, or a pull changed the lock | Run `uv run scripts/setup.py` without `--check` |
-| `uv` cannot download Python | No internet, or a network that blocks the download | Install Python 3.13 yourself; uv then uses it |
+| `uv` cannot download Python | No internet, or a network that blocks the download | Install Python 3.14 yourself; uv then uses it |
 | `Hash mismatch` from uv or pip | A download does not match the checksum recorded in the lock | Do not work around it. Delete `.venv` and run the setup script again. If it repeats, stop and report it: the check exists to catch corrupted or substituted packages |
-| `uv run python --version` is not 3.13, or `No module named uvicorn` | `uv run` found no `.venv` and used your computer's own Python | Run the setup script from the repository root |
+| `uv run python --version` is not 3.14, or `No module named uvicorn` | `uv run` found no `.venv` and used your computer's own Python | Run the setup script from the repository root |
 | Screen 3: "Can't reach the backend at http://127.0.0.1:8000" | Either the backend is not running, or the page is open at `127.0.0.1:5173` or on a port other than 5173 | Start the backend (step 4). Open `http://localhost:5173` |
 | `Port 5173 is in use, trying another one...`, then `Local: http://localhost:5174/` | A dev server is already running. The backend accepts only port 5173 | Stop the other one with Ctrl+C in its terminal, then run `uv run npm run dev` again |
 | `/health` shows `"db_exists":false`, or a screen shows `Database not found at ...` | No database in this folder | Run the setup script from the repository root |
@@ -360,7 +362,7 @@ source .venv/bin/activate
   - **What a non-UTF-8 read did.** This was tested by reading the files as cp1252, a common Windows default. Three kinds of value were stored garbled: the Purdue level of the Attacker and of two zones ("—" became "â€”"), and two conduit descriptions.
   - **What it changed in the numbers.** The garbled Purdue level gave the Attacker a placeholder SL of 0.5 instead of 0.3. The comparison and the sweep printed identical output, because the Attacker is never a candidate or a path target. Only the superseded pre-D20 section of `structure_check.py` printed different numbers.
   - **No recorded result is affected.** The recorded results were produced in Claude's sessions, on Linux, which reads the files as UTF-8. The README's command lacked the encoding until 13 October 2026.
-- **`.venv/` in `.gitignore`.** uv, and Python 3.13's own `venv`, write a `.gitignore` inside each new environment, so git ignores it. Python 3.12 and earlier do not, so the repository's `.gitignore` lists `.venv/` too.
+- **`.venv/` in `.gitignore`.** uv, and Python 3.14's own `venv`, write a `.gitignore` inside each new environment, so git ignores it. Python 3.12 and earlier do not, so the repository's `.gitignore` lists `.venv/` too.
 
 ## Keeping this guide true
 

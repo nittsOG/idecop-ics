@@ -11,7 +11,7 @@ One-time setup for iDECOP-ICS (D29). Run it from anywhere inside the repository:
 
 Steps, in order:
 
-1. Environment. Creates .venv with the Python in .python-version (3.13) if it
+1. Environment. Creates .venv with the Python in .python-version (3.14) if it
    is missing or has another version. Then it makes .venv match
    requirements.lock exactly, Node.js included; uv checks every file's checksum.
 2. Database. Builds data/deception_placement.db from data/schema.sql and

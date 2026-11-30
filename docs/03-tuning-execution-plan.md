@@ -1,0 +1,210 @@
+# Testing and tuning: the execution plan
+
+*Version 0.2, 30 November 2026. From this version on, the coordinator conversation of the Claude Code project "iDECOP-ICS testing and tuning" keeps this plan. The chat that drafted it handed over at v0.2. It lives on branch `tuning-study`, is changed in place, and every change is logged in §11. Decisions still open are marked **OPEN** in §2. Nothing in this plan runs until they are answered and D51 is committed.*
+
+## 1. Purpose and limits
+
+- **Purpose:** the tuning study of D37 item 7 and D45 item 2. It asks whether tuned weights, or a declared variant that fills the budget, improve placements on networks the tuning never saw.
+- **Design:** D51, which batch B1 writes. Until then the design is in two drafts on this branch: `data/tuning/design-drafts/D50-draft.md` (v1) and `data/tuning/design-drafts/D50-rev2.md`. Where they disagree with §2 of this plan, **§2 governs**. For example, v1's 200 networks and 125 weightings are superseded.
+- **Unchanged:** Phase D's results, its frozen files and its manifest. The testbed keeps P1–P5.
+- **How progress is checked:** against this document. Every batch has acceptance checks (§6). Its status, its evidence and its measured tokens go into §8.
+
+## 2. Decisions
+
+| ID | Decision | Status | Value |
+|---|---|---|---|
+| a | Data | proposed | Generated networks from the testbed's building blocks: half for tuning, half for testing |
+| b | Weights | proposed | α ∈ {0, 1}; β, γ, δ ∈ {0, 0.5, 1, 2, 3}; ε ∈ {0, 0.1, 0.5}; K = 4. That gives 750 combinations, of which 716 give distinct placements. α and K get few values because changing them only rescales the other weights, except α = 0, which switches the coverage term off |
+| c | Exposure cap | proposed | The chosen weights may not make the decoys more exposed than the default weights; the uncapped choice is reported beside them |
+| d | Budget-filling variant | proposed | Greedy, with unused budget filled by centrality (undirected, no Attacker node) |
+| e | Hidden-path test | proposed | Per-fold candidate set primary, fixed set beside it |
+| f | Margin | proposed | None beyond 10⁻⁹; losses under 0.01 counted |
+| g | Verdict | proposed | Two-sided exact sign test at 0.05 on the test networks, with four outcomes: improves; improves, with more exposure; no difference detected; worsens |
+| h | Freeze | proposed | The study's own manifest; `evaluate.py` and Phase D's files untouched |
+| i | Order | proposed | D51 committed before any study code |
+| j | Per-network candidate inputs | **chosen by you; please confirm** | Your laptop's model scores every machine on the plausibility rubric, and Claude validates. The path-rule set is reported beside it |
+| j1 | Plant profiles | **OPEN** | (A) templates from the testbed's own profile texts by machine type (recommended, no tokens), or (B) written by Claude (about 4 M more) |
+| j2 | Validation scope | **OPEN** | (A) every card the laptop model rejects plus a fixed-seed 20% sample of the rest (recommended, about 2.5 M for 80 networks), or (B) every card (about 7 M) |
+| o | Attack catalogue | **OPEN** | Built once in batch R from documented incidents (at least 20, about 13 distinct routes), then frozen. (A) include the internet-exposed device routes, which need one new connection rule (recommended), or (B) only routes on existing connections (about 11) |
+| q | Paths per network | decided by you (the 7–8 cap) | 7 per network, or 8 for networks of 15 or more machines, spread evenly across the routes each network can hold. A fixed-seed draw picks which routes when there are more than 8; repeats of routes on other machines fill in when there are fewer than 7 |
+| r | Networks | proposed, in line with your direction | 80 (40 tuning, 40 test), at least 60, fixed at gate G1 from measured cost |
+| k | Path stages | proposed | Stage 2 (the route rule, in code) generated and frozen up front, and run after the test; Stage 3 (AI-written paths) dropped |
+| p | Stage 2 candidate set | **OPEN** | (A) the path rule (recommended), or (B) laptop scoring and Claude review again (about 6 M more) |
+| s | Where the work runs | decided by you (30 November) | A Claude Code project: the coordinator conversation keeps this plan, starts a thread for each batch and verifies. Threads run in the cloud, except the laptop-scoring thread, which runs on your computer through Remote Control |
+| u | Branch | decided by you | All work on `tuning-study`; master untouched until the merge |
+| w | Commits by threads | **confirm** | Threads may commit and push to `tuning-study` only, never to master, with no attribution trailers. The merge into master is yours |
+| x | Python version | decided by you (30 November), after Claude checked | 3.14, recorded in D50: Phase D reproduces byte for byte on it, and the frozen lock is unchanged |
+| v | Plan type and budget | **NEEDED** | Your plan type; whether this reading is right: 15 days, 10 working and 5 buffer, at 65% of your allowance |
+
+## 3. What the study will contain
+
+These are expected values. The exact counts are recorded when the networks are generated.
+
+| Item | Count |
+|---|---|
+| Networks | 80 (40 tuning, 40 test), or 60 if gate G1 cuts |
+| Machines per network | 6–17, about 11.5 on average |
+| Attack catalogue | at least 20 documented incidents, giving about 13 distinct routes, the five existing ones included |
+| Written attack paths per network | 7, or 8 for networks of 15 or more machines |
+| Written attack paths in total | about 570 (80 networks) |
+| Stage 2 route-rule paths | about 285, for the test networks |
+| Weight combinations | 750 |
+| Budgets | 1–4 |
+| Cards your laptop scores | about 920 (80 networks) |
+
+- **The first screen of the routes** is from the design chat, from memory, and every row is verified in batch R:
+
+  | Route | Example incidents |
+  |---|---|
+  | workstation → PLC → HMI | Stuxnet |
+  | workstation → PLC | INCONTROLLER 2022 |
+  | jump host → RTU | Industroyer 2016, Industroyer2 2022 |
+  | firewall → exposed workstation | reconnaissance, such as Xenotime 2019 |
+  | workstation → historian → workstation | Havex/Dragonfly 2014 |
+  | jump host → switch → PLC | the backup conduit (P5) |
+  | jump host → HMI → PLC | Oldsmar 2021 (contested) |
+  | jump host → HMI → RTU | Ukraine 2015, Sandworm 2022 |
+  | jump host → workstation → PLC | TRITON 2017's movement |
+  | firewall → exposed PLC | Unitronics 2023, FrostyGoop 2024, Israeli water 2020, Bowman Dam 2013 |
+  | firewall → exposed HMI → PLC | BlackEnergy2 2014 |
+  | jump host → HMI (wiper, ransomware, screen capture) | CaddyWiper 2022, EKANS 2020, Dragonfly 2.0 2017 |
+  | firewall → historian → HMI | candidate, kept only if R finds a documented incident |
+
+- **Out of scope:** IT-only incidents (Colonial, Norsk Hydro, NotPetya), Maroochy (an insider over radio) and Fuxnet (sensor networks).
+
+## 4. Where everything is stored
+
+```
+data/tuning/
+  plan.json                 the frozen plan: grids, seeds, counts, budgets, rules (written in B1)
+  design-drafts/            the two D51 drafts, superseded once B1 commits D51
+  tasks/<batch>.md          the coordinator's task for each thread
+  handoffs/<batch>.md       each thread's closing note (template in §5)
+  sessions.csv              one row per conversation or thread: tokens measured and planned, usage-page %
+  ledger.csv                one row per file produced: batch, path, SHA-256, commit
+  networks/                 the networks, generated once and frozen (networks.jsonl + hashes)
+  paths/stage2.jsonl        the route-rule paths, frozen up front
+  review/
+    packets/                what the scorer saw, one file per network
+    laptop/                 the laptop model's raw output, run metadata and summary
+    validation/             Claude's decision and reason for each card, with thread and date
+    candidates.csv          the final candidate set per network, with the path-rule set beside it
+  runs/<run-id>/            run.json, results.json, log.txt (tune, test, testbed, stage 2)
+  runs/index.csv
+data/freeze/tuning-manifest.json
+docs/03-attack-catalogue.md, docs/03-tuning-study.md, docs/03-tuning-study-results.md
+```
+
+**Branch rules:**
+1. `tuning-study` is created from master at `c8a402a`, and all work commits there.
+2. Never rebase, squash or force-push the branch. The freeze manifest and the order of commits (design before code, choice before test) are proved by commit hashes.
+3. The merge into master happens after the results, with `git merge --no-ff tuning-study`, and is done by you.
+4. Optional tags at the milestones: `tuning-design`, `tuning-frozen`, `tuning-results`.
+5. The old claude.ai Project's Project Knowledge keeps mirroring master, and is synced after the merge.
+
+## 5. The cycle for every batch
+
+1. **Task:** the coordinator writes `data/tuning/tasks/<batch>.md`, holding what to read, the work, the files to produce, the acceptance checks, the token estimate, and when to stop and ask you. It then starts a thread on it.
+2. **Work:** the thread checks out `tuning-study` at the named commit, does the work and runs its acceptance checks.
+3. **Close:** the thread measures its own tokens with `/usage`. It writes `handoffs/<batch>.md` and adds its rows to `sessions.csv` and `ledger.csv`. It commits and pushes to `tuning-study`, if (w) is confirmed.
+4. **Verify:** the coordinator checks out that commit and confirms that every file in the handoff is present with a matching SHA-256. It re-runs the self-tests, and the manifest check once a freeze exists, and compares tokens with the plan. It updates §8, then starts the next task, shrinks it, or holds it for a day.
+5. **Failure:** a missing file, a hash mismatch or a failed test stops the plan. The fix is a new task, recorded as a defect in its own decisions-log entry (D39 item 1). Nothing runs past a failed check.
+6. **Your part:** answer the decisions the coordinator asks; let the laptop-scoring thread run on your computer; tell the coordinator your usage-page percentage when it asks.
+
+**The handoff template:**
+```
+# <batch> handoff
+Started from commit: <hash>     Date: <date>     Thread: <name>
+Done: <one line per task>       Not done / deferred: <…>
+Files: <path — SHA-256> (also in ledger.csv)
+Checks run: <command — pass/fail>
+Tokens: <from /usage>; plan was <x>
+Decisions needed from the user: <none / list>
+Next batch can start: yes / no, because <…>
+```
+
+## 6. The batches, in order
+
+| ID | Thread | Work | Accepted when | Estimated tokens | Day |
+|---|---|---|---|---|---|
+| M0 | the design chat (done) | design, measurements, this plan to v0.2 | handed over | 2.6 M effective, measured over its first 44 requests (13.5 M metered); later turns not measured | 1 |
+| C0 | coordinator | read this plan; ask you the open items in §2; record the answers here (v0.3) | §2 has no OPEN item | about 0.2 M | 1–2 |
+| R | cloud | the attack catalogue: `docs/03-attack-catalogue.md`, `docs/sources.md` entries, screened-out incidents with reasons | every route backed by at least one incident with a free primary source opened and read; ATT&CK IDs checked on attack.mitre.org; unreadable free sources listed for you with links | 2–3 M | 2 |
+| B1 | cloud (pilot, part 1) | the final D51, `docs/03-tuning-study.md`, `plan.json`, `sessions.csv`, `ledger.csv`; index, phases and timeline; this plan to v1.0 | D51 matches §2; `plan.json` parses; registry counts right | 0.7–1.2 M | 3 |
+| B2a | cloud (pilot, part 2) | the generator (catalogue routes, path rule, profile templates), the packet export, the scoring script; generator self-tests on seeds from 90001 | self-tests pass; the generator rebuilds the testbed from the five original routes | 1.0–1.5 M | 3 |
+| LT | your computer, through Remote Control | score 5 trial networks with Ollama | every card answered or marked failed; hashes written | under 0.1 M | 3–4 |
+| VT | cloud | validate the 5 trial networks; measure tokens per network | every card decided, with a reason where changed | 0.3–0.5 M | 4 |
+| G1 | coordinator | fix the network count, the validation scope and, if needed, the paths per network, from measured costs; a pre-run amendment to `plan.json` | projected total within your budget | about 0.1 M | 4 |
+| B2b | cloud | measures, runner, logging, freeze tool and their self-tests; run times; D52; then generate the networks and Stage 2 paths and export the packets | self-tests pass; network hashes recorded; no measure computed on any study network | 1.0–1.5 M | 5 |
+| L | your computer, through Remote Control | score every card, resumable, overnight | every card answered or marked failed; hashes match | under 0.2 M | 5–6 |
+| V1…Vk | cloud, one per block of networks | validate | every card in scope decided | about 2.5 M (sample) or 7 M (every card), for 80 networks | 6–8 |
+| G2 | coordinator, or the last V thread | combine into `candidates.csv`, with the path-rule set beside it; hash it | every network complete | about 0.2 M | 8 |
+| B3 | cloud | freeze; tune; save and hash the choice; test; testbed check; results; D53 | manifest check passes; the test records the choice's hash; run once | 0.8–1.4 M | 9 |
+| B4 | cloud | Stage 2 run, its report, D54 | as for B3 | 0.4–0.8 M | 10 |
+| MG | you | merge `tuning-study` into master (`--no-ff`); sync the old Project's Project Knowledge | the merge keeps every tuning commit | about 0.1 M | 10 |
+
+The coordinator's checks after each thread add about 30–60 k each.
+
+## 7. Laptop scoring
+
+- **Where it runs:** on the machine that can reach Ollama: the Kali VM, at `192.168.115.1:11434`, or Windows directly. Claude Code's Remote Control must be running there when the coordinator starts the scoring thread.
+- **What it does:** the thread runs the scoring script with the model `qwen3:4b-q4_K_M`. The script saves after each network, so it resumes where it stopped. It writes the raw answers, timings, the model tag and SHA-256 sums to `review/laptop/`, then commits and pushes.
+- **Unreadable answers:** a card whose answer cannot be parsed is retried once, then marked failed and left for validation. It is never filled in by guesswork.
+
+## 8. Budget and tracking
+
+- **Assumptions,** to confirm in (v): 15 days from 30 November, 10 working days and 10–14 December as buffer, at 65% of your allowance. Plan limits are usually five-hourly and weekly, so the coordinator applies the 65% to the weekly limit and keeps each thread inside one five-hour window.
+- **Estimated total for 80 networks:** about 16 M effective with every card validated, or about 11 M with the sample. With 60 networks, about 14 M or 10.5 M. These replace earlier figures; the pilot (B1, B2a, VT) replaces them in turn with measured ones.
+- **Rules:**
+  - one heavy thread per day unless your share allows more;
+  - if a thread runs over, the next waits;
+  - G1 may cut to 60 networks, switch to sample validation, or drop B4;
+  - the buffer days are only for failures.
+
+**Tracking** (the coordinator fills it in after each thread):
+
+| Batch | Planned (M) | Measured (M) | Usage page | Status | Evidence |
+|---|---|---|---|---|---|
+| M0 | — | 2.6+ | | done | this file, design drafts |
+| C0 | 0.2 | | | | |
+| R | 2–3 | | | | |
+| B1 | 0.7–1.2 | | | | |
+| B2a | 1.0–1.5 | | | | |
+| LT, VT | 0.4–0.6 | | | | |
+| G1 | 0.1 | | | | |
+| B2b | 1.0–1.5 | | | | |
+| L | 0.2 | | | | |
+| V1…Vk | 2.5–7 | | | | |
+| G2 | 0.2 | | | | |
+| B3 | 0.8–1.4 | | | | |
+| B4 | 0.4–0.8 | | | | |
+| MG | 0.1 | | | | |
+
+## 9. Integrity rules
+
+- No measure is computed on any study network before B3.
+- The networks, Stage 2 paths, reviews and candidate sets are frozen and hashed before anything is scored.
+- The tuning choice is saved and hashed before any test network is scored, and the test run records that hash.
+- Every run records its commit, the manifest, the plan's hash and the hashes of its inputs.
+- Nothing is re-run because of a result.
+- A change after G1 goes in a decisions-log entry, with its effect stated whichever way it falls.
+
+## 10. Risks and what happens then
+
+- **Project threads misbehave (the feature is beta):** fall back to v0.1's process, with new chats and the script run by you. The plan and the repo are unchanged.
+- **Remote Control is unreachable:** the scoring thread waits, and the buffer absorbs it.
+- **The laptop model fails to parse more than a quarter of the trial cards:** G1 decides first, for example on a shorter answer format.
+- **Validation costs more than measured:** sample validation, or 60 networks, at G1.
+- **A source cannot be read:** R lists it for you with its link, free sources only. A route with no readable free primary source is dropped.
+
+## 11. Change log
+
+- **v0.1, 30 November 2026:** first version, written in the design chat.
+- **v0.2, 30 November 2026, revised before its first commit:** the tuning entries are renumbered (design D51, build D52, run D53, Stage 2 D54), because D50 records the switch to Python 3.14. The drafts titled D50 are superseded by D51.
+- **v0.2, 30 November 2026:**
+  - The work moves to a Claude Code project: a coordinator plus threads, with threads pushing to `tuning-study` subject to (w).
+  - The catalogue holds at least 20 documented incidents, about 13 routes.
+  - Paths are capped at 7–8 per network (q, your decision).
+  - Costs are updated.
+  - The design drafts are committed under `data/tuning/design-drafts/`.
+  - `00-project-index.md` has no rows for this file or the drafts until B1 adds them.
