@@ -1,6 +1,6 @@
 # Testing and tuning: the execution plan
 
-*Version 0.2, 30 November 2026. From this version on, the coordinator conversation of the Claude Code project "iDECOP-ICS testing and tuning" keeps this plan. The chat that drafted it handed over at v0.2. It lives on branch `tuning-study`, is changed in place, and every change is logged in §11. Decisions still open are marked **OPEN** in §2. Nothing in this plan runs until they are answered and D51 is committed.*
+*Version 0.3, 30 November 2026. The coordinator conversation of the Claude Code project "iDECOP-ICS testing and tuning" keeps this plan; the chat that drafted it handed over at v0.2. It lives on branch `tuning-study`, is changed in place, and every change is logged in §11. Since v0.3, no item in §2 is OPEN; the items marked "proposed" are decided by you at the D51 review (§6, stop S1). Batch R, which writes documents only, may run now. No study code is written or run until D51 is committed (§2 (i)), and B2a does not start until you have decided at stop S1.*
 
 ## 1. Purpose and limits
 
@@ -22,19 +22,19 @@
 | g | Verdict | proposed | Two-sided exact sign test at 0.05 on the test networks, with four outcomes: improves; improves, with more exposure; no difference detected; worsens |
 | h | Freeze | proposed | The study's own manifest; `evaluate.py` and Phase D's files untouched |
 | i | Order | proposed | D51 committed before any study code |
-| j | Per-network candidate inputs | **chosen by you; please confirm** | Your laptop's model scores every machine on the plausibility rubric, and Claude validates. The path-rule set is reported beside it |
-| j1 | Plant profiles | **OPEN** | (A) templates from the testbed's own profile texts by machine type (recommended, no tokens), or (B) written by Claude (about 4 M more) |
-| j2 | Validation scope | **OPEN** | (A) every card the laptop model rejects plus a fixed-seed 20% sample of the rest (recommended, about 2.5 M for 80 networks), or (B) every card (about 7 M) |
-| o | Attack catalogue | **OPEN** | Built once in batch R from documented incidents (at least 20, about 13 distinct routes), then frozen. (A) include the internet-exposed device routes, which need one new connection rule (recommended), or (B) only routes on existing connections (about 11) |
+| j | Per-network candidate inputs | confirmed by you (30 November) | Your laptop's model scores every machine on the plausibility rubric, and Claude validates. The path-rule set is reported beside it |
+| j1 | Plant profiles | decided by you (30 November): A | Templates from the testbed's own profile texts by machine type; no tokens. (B, written by Claude, about 4 M more, not taken) |
+| j2 | Validation scope | decided by you (30 November): A | Every card the laptop model rejects, plus a fixed-seed 20% sample of the rest (about 2.5 M for 80 networks). The sample's disagreement rate with the laptop model is reported with the results. At G1, VT's overturn rate is weighed as well as its cost when the validation scope is fixed. (B, every card, about 7 M, not taken) |
+| o | Attack catalogue | decided by you (30 November): A | Built once in batch R from documented incidents (at least 20, about 13 distinct routes), then frozen. The internet-exposed device routes are included; they need one new connection rule, which D51 states as an extension of (a). (B, only routes on existing connections, about 11, not taken) |
 | q | Paths per network | decided by you (the 7–8 cap) | 7 per network, or 8 for networks of 15 or more machines, spread evenly across the routes each network can hold. A fixed-seed draw picks which routes when there are more than 8; repeats of routes on other machines fill in when there are fewer than 7 |
 | r | Networks | proposed, in line with your direction | 80 (40 tuning, 40 test), at least 60, fixed at gate G1 from measured cost |
 | k | Path stages | proposed | Stage 2 (the route rule, in code) generated and frozen up front, and run after the test; Stage 3 (AI-written paths) dropped |
-| p | Stage 2 candidate set | **OPEN** | (A) the path rule (recommended), or (B) laptop scoring and Claude review again (about 6 M more) |
+| p | Stage 2 candidate set | decided by you (30 November): A | The path rule. (B, laptop scoring and Claude review again, about 6 M more, not taken) |
 | s | Where the work runs | decided by you (30 November) | A Claude Code project: the coordinator conversation keeps this plan, starts a thread for each batch and verifies. Threads run in the cloud, except the laptop-scoring thread, which runs on your computer through Remote Control |
 | u | Branch | decided by you | All work on `tuning-study`; main untouched until the merge |
-| w | Commits by threads | **confirm** | Threads may commit and push to `tuning-study` only, never to main, with no attribution trailers. The merge into main is yours |
+| w | Commits by threads | confirmed by you (30 November) | Threads commit and push to `tuning-study` only, never to main, with no attribution trailers. Only you merge into main |
 | x | Python version | decided by you (30 November), after Claude checked | 3.14, recorded in D50: Phase D reproduces byte for byte on it, and the frozen lock is unchanged |
-| v | Plan type and budget | **NEEDED** | Your plan type; whether this reading is right: 15 days, 10 working and 5 buffer, at 65% of your allowance |
+| v | Plan type and budget | reading confirmed by you (30 November); plan type pending, to be supplied by you | 30 November–9 December working, 10–14 December buffer, at 65% of each weekly limit, with each thread inside one five-hour window |
 
 ## 3. What the study will contain
 
@@ -128,9 +128,10 @@ Next batch can start: yes / no, because <…>
 | ID | Thread | Work | Accepted when | Estimated tokens | Day |
 |---|---|---|---|---|---|
 | M0 | the design chat (done) | design, measurements, this plan to v0.2 | handed over | 2.6 M effective, measured over its first 44 requests (13.5 M metered); later turns not measured | 1 |
-| C0 | coordinator | read this plan; ask you the open items in §2; record the answers here (v0.3) | §2 has no OPEN item | about 0.2 M | 1–2 |
+| C0 | coordinator | read this plan; ask you the open items in §2; record the answers here (v0.3) | §2 has no OPEN item (done, v0.3) | about 0.2 M | 1–2 |
 | R | cloud | the attack catalogue: `docs/03-attack-catalogue.md`, `docs/sources.md` entries, screened-out incidents with reasons | every route backed by at least one incident with a free primary source opened and read; ATT&CK IDs checked on attack.mitre.org; unreadable free sources listed for you with links | 2–3 M | 2 |
 | B1 | cloud (pilot, part 1) | the final D51, `docs/03-tuning-study.md`, `plan.json`, `sessions.csv`, `ledger.csv`; index, phases and timeline; this plan to v1.0 | D51 matches §2; `plan.json` parses; registry counts right | 0.7–1.2 M | 3 |
+| S1 | coordinator, then you | **stop:** show you D51 explained plainly, and wait for your decision. The items marked "proposed" in §2 are decided here, and §2 is updated | your decision recorded in §2 and §11 | about 0.1 M | 3 |
 | B2a | cloud (pilot, part 2) | the generator (catalogue routes, path rule, profile templates), the packet export, the scoring script; generator self-tests on seeds from 90001 | self-tests pass; the generator rebuilds the testbed from the five original routes | 1.0–1.5 M | 3 |
 | LT | your computer, through Remote Control | score 5 trial networks with Ollama | every card answered or marked failed; hashes written | under 0.1 M | 3–4 |
 | VT | cloud | validate the 5 trial networks; measure tokens per network | every card decided, with a reason where changed | 0.3–0.5 M | 4 |
@@ -153,7 +154,7 @@ The coordinator's checks after each thread add about 30–60 k each.
 
 ## 8. Budget and tracking
 
-- **Assumptions,** to confirm in (v): 15 days from 30 November, 10 working days and 10–14 December as buffer, at 65% of your allowance. Plan limits are usually five-hourly and weekly, so the coordinator applies the 65% to the weekly limit and keeps each thread inside one five-hour window.
+- **Assumptions,** confirmed in (v) on 30 November, plan type still to be supplied: 15 days from 30 November, 10 working days and 10–14 December as buffer, at 65% of each weekly limit. Plan limits are usually five-hourly and weekly, so the coordinator applies the 65% to the weekly limit and keeps each thread inside one five-hour window.
 - **Estimated total for 80 networks:** about 16 M effective with every card validated, or about 11 M with the sample. With 60 networks, about 14 M or 10.5 M. These replace earlier figures; the pilot (B1, B2a, VT) replaces them in turn with measured ones.
 - **Rules:**
   - one heavy thread per day unless your share allows more;
@@ -166,9 +167,10 @@ The coordinator's checks after each thread add about 30–60 k each.
 | Batch | Planned (M) | Measured (M) | Usage page | Status | Evidence |
 |---|---|---|---|---|---|
 | M0 | — | 2.6+ | | done | this file, design drafts (commit `c9860c7`) |
-| C0 | 0.2 | | | | |
+| C0 | 0.2 | | | done | plan v0.3 (this commit) |
 | R | 2–3 | | | | |
 | B1 | 0.7–1.2 | | | | |
+| S1 | 0.1 | | | | |
 | B2a | 1.0–1.5 | | | | |
 | LT, VT | 0.4–0.6 | | | | |
 | G1 | 0.1 | | | | |
@@ -199,6 +201,12 @@ The coordinator's checks after each thread add about 30–60 k each.
 
 ## 11. Change log
 
+- **v0.3, 30 November 2026 (C0):** your answers to §2.
+  - (j) and (w) confirmed; (j1), (j2), (o) and (p) decided as A, with your additions: (j2) reports the sample's disagreement rate with the results, and G1 weighs VT's overturn rate as well as its cost; (o)'s new connection rule is stated in D51 as an extension of (a).
+  - (v): the reading is confirmed. The plan type is pending, to be supplied by you; it was not guessed.
+  - The header's "nothing runs until D51 is committed" was loose wording from v0.2. It now says what (i) says: D51 comes before any study code. Batch R writes documents only and runs before B1, which needs the catalogue for D51.
+  - §6 gains stop S1, after B1 and before B2a: D51 explained plainly to you, and your decision on the items marked "proposed". §8 gains its row.
+  - `data/tuning/tasks/R.md`, batch R's task, is committed with this version.
 - **v0.1, 30 November 2026:** first version, written in the design chat.
 - **v0.2, 30 November 2026, corrected after its first commit (`c9860c7`):** "master" becomes "main", the repository's default branch, throughout; `tuning-study` was made from `main` at `c8a402a`. §8's M0 row now names that commit.
 - **v0.2, 30 November 2026, revised before its first commit:** the tuning entries are renumbered (design D51, build D52, run D53, Stage 2 D54), because D50 records the switch to Python 3.14. The drafts titled D50 are superseded by D51.
