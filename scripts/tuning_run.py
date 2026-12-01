@@ -84,7 +84,9 @@ def session_header(run, stage, set_name, cut60, batch, extra=None) -> tuple[dict
     rec = run.start({"run_id": run.id, "stage": stage, "set": set_name, "cut60": cut60, **(extra or {})})
     sess = {"stage": stage, "set": set_name, "batch": batch, "started": io.now(), "commit": commit, "dirty": dirty,
             "manifest_sha256": fz.manifest_sha256() if fz.MANIFEST.exists() else "",
-            "plan_sha256": sha256_file(PLAN_PATH)}
+            "plan_sha256": sha256_file(PLAN_PATH),
+            "inputs_sha256": io.input_hashes({"networks.jsonl": io.NETWORKS, "candidates.csv": io.CANDIDATES,
+                                              "stage2.jsonl": io.STAGE2})}
     return rec, sess
 
 

@@ -92,6 +92,21 @@ From `03-attack-catalogue.md` §1, frozen in the study's manifest. R06 (jump hos
 
 F firewall, J jump host, W workstation, H HMI, P PLC, R RTU, Hs historian. For R07–R13 and R02 (proposed), one step per machine, tactic labels Initial Access for the first step, Lateral Movement between, and Impact (HMI or historian last) or Impair Process Control (controller last) for the last; technique IDs are left empty, since labels enter neither F nor the evaluation (D49). *[G1, 30 November 2026, by the user's decision (D51's G1 note): from B2b on, each step of these eight routes also carries a technique ID and name that `03-attack-catalogue.md` §2 records for that movement in one of the route's backing incidents, chosen to match the step's tactic label; where none matches, B2b stops and asks. Labels still enter neither F nor the evaluation, but they reach the laptop's scoring through the packets. The code follows in B2b (D52). LT and VT used packets with these IDs empty.]* A *placement* of a route is one assignment of the network's machines to its steps that fits.
 
+*[B2b, 1 December 2026 (D52; the user chose option A at B2b's stop, 1 December 2026, 02:23 UTC): 15 of the 20 steps have a technique that the catalogue records and whose ATT&CK v20.1 tactics include the declared label. The other 5 have none, so their tactic label follows the technique the incident records (marked †). Oldsmar (I11, unconfirmed) is not used. The step's source is the catalogue's incident section and numbered movement (`data/tuning/tasks/B2b-techniques.md` has the reasoning per step).*
+
+| Route | Steps: tactic — technique (source) |
+|---|---|
+| **R02** | Initial Access — T0847 Replication Through Removable Media (I01.1); Impair Process Control — T0836 Modify Parameter (I01.4) |
+| **R07** | Initial Access — T0822 External Remote Services (I10.1); Execution† — T0823 Graphical User Interface (I10.2); Impact† — T0831 Manipulation of Control (I10.3) |
+| **R08** | Initial Access — T0822 External Remote Services (I05.2); Lateral Movement — T0886 Remote Services (I05.3); Impair Process Control — T1692.001 Unauthorized Message: Command Message (I13.3) |
+| **R09** | Initial Access — T1078 Valid Accounts, Enterprise (I07.1); Lateral Movement — T0886 Remote Services (I07.2); Lateral Movement† — T0843 Program Download (I07.3) |
+| **R10** | Initial Access — T0883 Internet Accessible Device (I14.1); Impair Process Control — T1692.001 Unauthorized Message: Command Message (I18.2) |
+| **R11** | Initial Access — T0883 Internet Accessible Device (I17.1); Lateral Movement — T0886 Remote Services (I17.1); Impair Process Control — T0836 Modify Parameter (I17.3) |
+| **R12** | Initial Access — T0883 Internet Accessible Device (I02.1); Collection† — T0801 Monitor Process State (I03.2) |
+| **R13** | Initial Access — T0822 External Remote Services (I05.2); Inhibit Response Function† — T0809 Data Destruction (I05.6) |
+
+*Labels still enter neither F nor any measure. LT and VT used packets with these steps blank, and the trial networks are not re-scored.]*
+
 ## 4. Paths per network
 
 1. n = 8 if the network has 15 or more machines, else 7.
@@ -141,4 +156,4 @@ For each test network, as many paths as it has, each drawn with `random.Random(5
 
 ## 11. Files and freeze
 
-As plan §4. `data/freeze/tuning-manifest.json` holds the SHA-256 of the study's code, `plan.json`, `03-attack-catalogue.md`, `networks/networks.jsonl`, `paths/stage2.jsonl`, `review/candidates.csv`, and every frozen Phase D file the study reads. Every run refuses to start if any differs, and records its commit, the manifest's hash, the plan's hash and its inputs' hashes.
+As plan §4. `data/freeze/tuning-manifest.json` holds the SHA-256 of the study's code, `plan.json`, `03-attack-catalogue.md`, `networks/networks.jsonl`, `paths/stage2.jsonl`, `review/candidates.csv`, and every frozen Phase D file the study reads. Every run refuses to start if any differs, and records its commit, the manifest's hash, the plan's hash and its inputs' hashes. *[B2b (D52): the manifest also holds the packets (`review/packets/`, what the laptop scores) and the two files outside Phase D's manifest that the study reads (Phase D's manifest itself, and D42's Ollama client, used by the scorer's preflight). It is written by `scripts/tuning_freeze.py`, which only ever adds entries: the code first, in its own commit, then the networks, packets and Stage 2's paths, and `candidates.csv` at G2 or B3.]*
