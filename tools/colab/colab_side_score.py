@@ -24,7 +24,8 @@ COMMIT = "745c5ee665356881e08e8d5e40cce02f0b0a3594"   # L's commit (review/lapto
 OLLAMA_VERSION = "0.40.19"                             # the laptop's Ollama for L (run.json)
 MODEL = "qwen3:4b-q4_K_M"
 DIGEST = "2bfd38a7daaf4b1037efe517ccb73d1a3bbd4822cf89f1a82be1569050a114e0"   # the laptop's (run.json)
-DRIVE_OUT = Path("/content/drive/MyDrive/idecop-colab/colab")
+USE_DRIVE = globals().get("USE_DRIVE", True)   # the notebook may set USE_DRIVE = False: no Drive; one zip is downloaded at the end
+DRIVE_OUT = Path("/content/drive/MyDrive/idecop-colab/colab") if USE_DRIVE else Path("/content/colab-keep")
 LOCAL_OUT = Path("/content/colab-out")
 CLONE = Path("/content/idecop-ics")
 CHUNK_MINUTES = 15   # the scorer's own --max-minutes; a 15-card network fits at its first 40 s/card guess
@@ -80,7 +81,7 @@ def plain_stop(msg):
 
 
 # 1. Drive
-if not Path("/content/drive/MyDrive").exists():
+if USE_DRIVE and not Path("/content/drive/MyDrive").exists():
     from google.colab import drive
     try:
         drive.mount("/content/drive")
@@ -88,7 +89,7 @@ if not Path("/content/drive/MyDrive").exists():
         plain_stop(f"Google Drive did not connect ({type(e).__name__}: {e}). Press play again. In the Google "
                    "window, pick the SAME account that is shown at the top right of Colab, and if it lists "
                    "permissions with tick boxes, tick them all (Select all) before Continue.")
-if not Path("/content/drive/MyDrive").exists():
+if USE_DRIVE and not Path("/content/drive/MyDrive").exists():
     plain_stop("Google Drive is not mounted at /content/drive/MyDrive. Press play again and allow Drive access.")
 DRIVE_OUT.mkdir(parents=True, exist_ok=True)
 say("start")
@@ -168,6 +169,11 @@ def _run():
             stop(f"the scorer exited {rc} after {after} networks; see colab.log")
     status("done", gpu=gpu)
     say("done: answers, run.json, summary.json and SHA256SUMS are in " + str(DRIVE_OUT))
+    if not USE_DRIVE:
+        z = shutil.make_archive("/content/idecop-colab-results", "zip", DRIVE_OUT)
+        from google.colab import files
+        files.download(z)
+        print("Downloaded idecop-colab-results.zip to your Downloads folder.", flush=True)
 
 
 try:
