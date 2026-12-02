@@ -124,7 +124,9 @@
   "data/tuning/review/packets/79.json": "53877ffbb8649fec5231bfbe43d608dae0a8ef9dcf2e386bdaacc5be38de1b12",
   "data/tuning/review/packets/80.json": "86bd8d998d5181c0c5826f7cb806b97ee9fa677dda5069157c02b13f10d9e11a",
   "data/tuning/review/candidates.csv": "48a189780343b563ad41dc8c37e55b00a8707c8d5b90457782be066062ad41d3",
-  "scripts/tuning_candidates.py": "30d3fe2e0a6f1634a2dd7aeaa3158e29f30d26bbd32e5544a7f75e3b56b4a86a"
+  "scripts/tuning_candidates.py": "30d3fe2e0a6f1634a2dd7aeaa3158e29f30d26bbd32e5544a7f75e3b56b4a86a",
+  "data/tuning/runs/tune-L/choice.json": "4330dd619460036be6dbc97ba9761fdbf1a494e19de3188aa055ecd5db40cd48",
+  "scripts/tuning_b4_analysis.py": "bba7b6ec74fe466fd674fce542a953f229af69cfddc4938d7e1953ad8f3b4af5"
  },
  "history": [
   {
@@ -276,6 +278,15 @@
    "commit": "f37894e6cb73bffde1de659079de499a7b02efed",
    "added": [
     "scripts/tuning_candidates.py"
+   ]
+  },
+  {
+   "stage": "B4 opening",
+   "at": "2026-12-02T19:26:57Z",
+   "commit": "f120bb96924f321aedca1b1272af596f4c6d0b00",
+   "added": [
+    "data/tuning/runs/tune-L/choice.json",
+    "scripts/tuning_b4_analysis.py"
    ]
   }
  ]
