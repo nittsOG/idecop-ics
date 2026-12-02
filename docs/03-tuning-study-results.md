@@ -24,7 +24,7 @@ Each number gives its file and the commit that holds it. The evidence table in �
 5. **The attack paths decide where the decoys go.** With the same network and weights, switching from written to rule-drawn paths changes greedy's placement on most networks: it stays the same on only 9, 4, 2 and 1 of the 40 networks at one to four decoys. *Verified.*
 6. **The evidence is clean.** Every input was frozen and hashed before any measure; the choice was committed before any test network was scored; B4's analysis was frozen before B4 ran; every stage ran once; two separate check threads recomputed every verdict and reported number and reproduced networks exactly, and the challenge thread recomputed them all again and reproduced every saved per-network result with the frozen code (§14). *Verified.*
 
-**What to do with this document:** read §0, §8, §9 and §11. Use §11's wording for the thesis's tuning chapter, and §11.4's questions to rehearse for 4 January. Reading and approving it is about 0.1 weekend-unit. The merge into main is not a step for now: by your decision (2 December, 20:21 UTC), everything stays on `tuning-study` until it is finalized, and the merge is the very last step, done by you (plan §6, MG). `data/tuning/handoffs/W.md` holds the ready-to-merge checks and the commands for that day.
+**What to do with this document:** read §0, §8, §9 and §11. Use §11's wording for the thesis's tuning chapter, and §11.4's questions to rehearse for 4 January. Reading and approving it is about 0.1 weekend-unit. The merge into main is not a step for now: by your decision (2 December, 20:21 UTC), everything stays on `tuning-study` until it is finalized, and the merge is the very last step, done by you (plan §6, MG). `data/tuning/handoffs/FC.md` holds the final check at the commit to merge and the commands for that day (`data/tuning/handoffs/W.md` the earlier ready-to-merge check).
 
 ---
 
@@ -494,7 +494,7 @@ Because L equals the path rule on all 80 networks (§4), the study's results do 
 - **The risk-blind weights, the variant and the comparators on Stage 2's paths:** outside the frozen design (D52), not run. They could only be added as a labelled exploratory run at your explicit request; they cannot change any verdict, and running them now invites "forking paths" criticism. Not recommended.
 - **Stage 3 (AI-written paths):** dropped at stop S1 (plan §2 (k)).
 - **The 60-network cut:** not used; all 80 networks ran (plan §2 (r)).
-- **WN** (Windows line endings and the Node launcher): outside the study (plan §6); see `handoffs/W.md` for its effect on the merge.
+- **WN** (Windows line endings and the Node launcher): outside the study (plan §6). Its line-ending part is done (`.gitattributes`, D50's addition), so a clone on Windows keeps every frozen hash (checked in `handoffs/FC.md`); its Node launcher fix waits until after 4 January and is not part of the merge.
 - **Re-runs:** none.
 
 ---
@@ -522,6 +522,7 @@ Files and the commit that holds them; SHA-256 from `data/tuning/ledger.csv`, whe
 | `data/tuning/handoffs/B3-check.md`, `B4-check.md` | in `ledger.csv` | `6b94758`, `51744bc` | — |
 | `data/tuning/side-checks/colab/` and `tools/colab/` (outside the study: the Colab re-scoring, §9.4) | in `ledger.csv` | in `ledger.csv` | comparison re-made, identical |
 | `data/tuning/handoffs/X-challenge.md` and `data/tuning/challenge/` (the challenge's log, scripts and outputs, and an archive of the B3 and B4 checks' scripts) | in `ledger.csv` | in `ledger.csv` | — |
+| `data/tuning/handoffs/FC.md` (the final check before the merge) | in `ledger.csv` | in `ledger.csv` | — |
 
 ## 14. What the challenge changed
 

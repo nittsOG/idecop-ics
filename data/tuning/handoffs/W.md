@@ -3,6 +3,8 @@ Started from commit: 25dc3f6 (the B4 check's ledger rows)     Date: 2 December 2
 
 *[Note, 2 December 2026, 20:40 UTC (thread "Challenge and re-verify all tuning results"): by your decision of 20:21 UTC, everything stays on `tuning-study` until it is finalized, and the merge into main is the very last step, done by you when you decide. This handoff's checks stand as of `dba4c46`, and its merge commands are for that day, after the final check (plan §6, FC; §6.1). Nothing has been committed to main. The rest of this file is unchanged.]*
 
+*[Note, 2 December 2026, 23:30 UTC (thread "Run final check before merge"): two passages below are out of date. "Not part of the merge": WN's line-ending part is done (`.gitattributes`, `d95cc22`), and the Colab side check is in, outside the study, by your yes (`tools/colab/` merged from `claude/project-thread-upjybj` at `a7f3b58`; `data/tuning/side-checks/colab/` at `ba52cba`). Check 10's "no merge commits" held at `dba4c46`; since `a7f3b58` the branch has one, the Colab merge. The final check at the commit to merge, and the merge commands to use, are in `handoffs/FC.md`.]*
+
 **Verdict: the branch is ready for you to merge.** Every check below passes on `tuning-study` at `dba4c46` (the results document), and the ledger rows of this thread's commits are checked at their commits in the ledger commit. RP milestones 11 (results) and 12 (ready to merge) are done, 11–13 days ahead of their targets (13–15 December). Only you merge into main.
 
 Done:
