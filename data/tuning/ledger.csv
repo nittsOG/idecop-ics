@@ -102,3 +102,7 @@ L,data/tuning/review/laptop/summary.json,d542ce64e39ed3da4282073cf9aa52d0c9083fc
 L,docs/03-tuning-execution-plan.md,e0b7065cf6e6ada1b4d07f6f055b7726363e63903fd2dd29f2f2eeaae853bd4c,511affd
 L,data/tuning/sessions.csv,4c320d45a45efecc5bfab7a063c1a9bca20ee132b01c223ce37712660a4f9300,511affd
 L,data/tuning/handoffs/L.md,d129a43fec7af21b49dca021113f17c709d547dd02b221de6839e1de03c9c8ac,511affd
+RP,docs/00-decisions-log.md,69505d64a66e25b5885236cea803f8a2d24ba5f8707311b3eb222bc7211b06c8,d30a7c4
+RP,docs/03-tuning-execution-plan.md,02c483a5ae318d9c38d7125914a2716bdbf78dbb17370d8c264a509f0bd0c42d,d30a7c4
+RP,data/tuning/sessions.csv,ad930dd638cd4f28c01357e9cb22e62544d72aabaf1ac6179c78f6c47794a129,d30a7c4
+V,data/tuning/tasks/V.md,91d395a0caf70cca03ce9ce5bbb5912bcc7018a56f3ba3913aa37c06a9859c04,7a995d6
