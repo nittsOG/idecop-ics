@@ -1,0 +1,1508 @@
+{
+ "k": 70,
+ "inputs": {
+  "network_line_sha256": "cb7d22707ed1d3618668868ae3b6ed00ff77435bd9b4bf91ff44d9bbc190a5d5",
+  "candidates": [
+   3,
+   4,
+   5,
+   6,
+   7,
+   9,
+   10,
+   11,
+   12,
+   13
+  ],
+  "choice_sha256": "4330dd619460036be6dbc97ba9761fdbf1a494e19de3188aa055ecd5db40cd48"
+ },
+ "weightings": {
+  "default": [
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   0.1
+  ],
+  "chosen": [
+   1.0,
+   2.0,
+   1.0,
+   1.0,
+   0.5
+  ],
+  "risk_blind": [
+   1.0,
+   1.0,
+   1.0,
+   0.0,
+   0.1
+  ]
+ },
+ "scores": {
+  "default": {
+   "score": 0.554188068049981,
+   "score_fixed": 0.554188068049981,
+   "exposure": 0.25625000000000003,
+   "placed": [
+    1.0,
+    2.0,
+    2.0,
+    2.0
+   ]
+  },
+  "chosen": {
+   "score": 0.5103386900811062,
+   "score_fixed": 0.5103386900811062,
+   "exposure": 0.32625000000000004,
+   "placed": [
+    1.0,
+    2.0,
+    3.0,
+    3.0
+   ]
+  },
+  "risk_blind": {
+   "score": 0.6098504190346591,
+   "score_fixed": 0.6098504190346591,
+   "exposure": 0.385625,
+   "placed": [
+    1.0,
+    2.0,
+    3.0,
+    4.0
+   ]
+  },
+  "variant@default": {
+   "score": 0.6098504190346591,
+   "score_fixed": 0.6098504190346591,
+   "exposure": 0.385625,
+   "placed": [
+    1.0,
+    2.0,
+    3.0,
+    4.0
+   ]
+  },
+  "variant@chosen": {
+   "score": 0.5478716236046057,
+   "score_fixed": 0.5478716236046057,
+   "exposure": 0.369375,
+   "placed": [
+    1.0,
+    2.0,
+    3.0,
+    4.0
+   ]
+  },
+  "centrality_undirected": {
+   "score": 0.5076383600847161,
+   "score_fixed": 0.519543121989478,
+   "exposure": 0.410625
+  },
+  "centrality_directed": {
+   "score": 0.5076383600847161,
+   "score_fixed": 0.519543121989478,
+   "exposure": 0.410625
+  },
+  "random": {
+   "score": 0.3878487924831843,
+   "score_fixed": 0.4273659882503801,
+   "exposure": 0.393125
+  },
+  "coverage_max": {
+   "score": 0.5305027505364126,
+   "score_fixed": 0.5366443970602996,
+   "exposure": 0.3780793128654971
+  }
+ },
+ "cells": [
+  {
+   "key": "greedy@default",
+   "method": "greedy",
+   "budget": 1,
+   "weights": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    0.1
+   ],
+   "n_paths": 7,
+   "hits_per_fold": 4.0,
+   "hits_fixed": 4.0,
+   "caught_per_fold": 0.5714285714285714,
+   "caught_fixed": 0.5714285714285714,
+   "lopo_earliness_per_fold": 0.5,
+   "lopo_earliness_fixed": 0.5,
+   "detection": 0.2661748043546046,
+   "before_objective": 0.2661748043546046,
+   "earliness": 0.18469685861472754,
+   "exposure": 0.14,
+   "placed": 1.0,
+   "n_placements": 1,
+   "placement": [
+    7
+   ],
+   "stops_early": false
+  },
+  {
+   "key": "greedy@chosen",
+   "method": "greedy",
+   "budget": 1,
+   "weights": [
+    1.0,
+    2.0,
+    1.0,
+    1.0,
+    0.5
+   ],
+   "n_paths": 7,
+   "hits_per_fold": 4.0,
+   "hits_fixed": 4.0,
+   "caught_per_fold": 0.5714285714285714,
+   "caught_fixed": 0.5714285714285714,
+   "lopo_earliness_per_fold": 0.5,
+   "lopo_earliness_fixed": 0.5,
+   "detection": 0.2661748043546046,
+   "before_objective": 0.2661748043546046,
+   "earliness": 0.18469685861472754,
+   "exposure": 0.14,
+   "placed": 1.0,
+   "n_placements": 1,
+   "placement": [
+    7
+   ],
+   "stops_early": false
+  },
+  {
+   "key": "greedy@risk_blind",
+   "method": "greedy",
+   "budget": 1,
+   "weights": [
+    1.0,
+    1.0,
+    1.0,
+    0.0,
+    0.1
+   ],
+   "n_paths": 7,
+   "hits_per_fold": 4.0,
+   "hits_fixed": 4.0,
+   "caught_per_fold": 0.5714285714285714,
+   "caught_fixed": 0.5714285714285714,
+   "lopo_earliness_per_fold": 0.5,
+   "lopo_earliness_fixed": 0.5,
+   "detection": 0.2661748043546046,
+   "before_objective": 0.2661748043546046,
+   "earliness": 0.18469685861472754,
+   "exposure": 0.14,
+   "placed": 1.0,
+   "n_placements": 1,
+   "placement": [
+    7
+   ],
+   "stops_early": false
+  },
+  {
+   "key": "variant@default",
+   "method": "variant",
+   "budget": 1,
+   "weights": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    0.1
+   ],
+   "n_paths": 7,
+   "hits_per_fold": 4.0,
+   "hits_fixed": 4.0,
+   "caught_per_fold": 0.5714285714285714,
+   "caught_fixed": 0.5714285714285714,
+   "lopo_earliness_per_fold": 0.5,
+   "lopo_earliness_fixed": 0.5,
+   "detection": 0.2661748043546046,
+   "before_objective": 0.2661748043546046,
+   "earliness": 0.18469685861472754,
+   "exposure": 0.14,
+   "placed": 1.0,
+   "n_placements": 1,
+   "placement": [
+    7
+   ],
+   "stops_early": null
+  },
+  {
+   "key": "variant@chosen",
+   "method": "variant",
+   "budget": 1,
+   "weights": [
+    1.0,
+    2.0,
+    1.0,
+    1.0,
+    0.5
+   ],
+   "n_paths": 7,
+   "hits_per_fold": 4.0,
+   "hits_fixed": 4.0,
+   "caught_per_fold": 0.5714285714285714,
+   "caught_fixed": 0.5714285714285714,
+   "lopo_earliness_per_fold": 0.5,
+   "lopo_earliness_fixed": 0.5,
+   "detection": 0.2661748043546046,
+   "before_objective": 0.2661748043546046,
+   "earliness": 0.18469685861472754,
+   "exposure": 0.14,
+   "placed": 1.0,
+   "n_placements": 1,
+   "placement": [
+    7
+   ],
+   "stops_early": null
+  },
+  {
+   "key": "centrality_undirected",
+   "method": "centrality_undirected",
+   "budget": 1,
+   "weights": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    0.1
+   ],
+   "n_paths": 7,
+   "hits_per_fold": 2.0,
+   "hits_fixed": 2.0,
+   "caught_per_fold": 0.2857142857142857,
+   "caught_fixed": 0.2857142857142857,
+   "lopo_earliness_per_fold": 0.2857142857142857,
+   "lopo_earliness_fixed": 0.2857142857142857,
+   "detection": 0.24832150215058094,
+   "before_objective": 0.24832150215058094,
+   "earliness": 0.18648430329895355,
+   "exposure": 0.1725,
+   "placed": 1.0,
+   "n_placements": 1,
+   "placement": [
+    3
+   ],
+   "stops_early": null
+  },
+  {
+   "key": "centrality_directed",
+   "method": "centrality_directed",
+   "budget": 1,
+   "weights": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    0.1
+   ],
+   "n_paths": 7,
+   "hits_per_fold": 2.0,
+   "hits_fixed": 2.0,
+   "caught_per_fold": 0.2857142857142857,
+   "caught_fixed": 0.2857142857142857,
+   "lopo_earliness_per_fold": 0.2857142857142857,
+   "lopo_earliness_fixed": 0.2857142857142857,
+   "detection": 0.24832150215058094,
+   "before_objective": 0.24832150215058094,
+   "earliness": 0.18648430329895355,
+   "exposure": 0.1725,
+   "placed": 1.0,
+   "n_placements": 1,
+   "placement": [
+    3
+   ],
+   "stops_early": null
+  },
+  {
+   "key": "random",
+   "method": "random",
+   "budget": 1,
+   "weights": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    0.1
+   ],
+   "n_paths": 7,
+   "hits_per_fold": 1.2916666666666665,
+   "hits_fixed": 1.8,
+   "caught_per_fold": 0.1845238095238095,
+   "caught_fixed": 0.2571428571428572,
+   "lopo_earliness_per_fold": 0.0992063492063492,
+   "lopo_earliness_fixed": 0.1357142857142857,
+   "detection": 0.2475596403842797,
+   "before_objective": 0.14755964038427968,
+   "earliness": 0.10685257830096892,
+   "exposure": 0.15725,
+   "placed": 1.0,
+   "n_placements": 10,
+   "placement": null,
+   "stops_early": null
+  },
+  {
+   "key": "coverage_max",
+   "method": "coverage_max",
+   "budget": 1,
+   "weights": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    0.1
+   ],
+   "n_paths": 7,
+   "hits_per_fold": 1.8333333333333333,
+   "hits_fixed": 1.8333333333333333,
+   "caught_per_fold": 0.2619047619047619,
+   "caught_fixed": 0.2619047619047619,
+   "lopo_earliness_per_fold": 0.2261904761904762,
+   "lopo_earliness_fixed": 0.2261904761904762,
+   "detection": 0.2661748043546046,
+   "before_objective": 0.2661748043546046,
+   "earliness": 0.18469685861472754,
+   "exposure": 0.14,
+   "placed": 1.0,
+   "n_placements": 1,
+   "placement": [
+    7
+   ],
+   "stops_early": null
+  },
+  {
+   "key": "greedy@default",
+   "method": "greedy",
+   "budget": 2,
+   "weights": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    0.1
+   ],
+   "n_paths": 7,
+   "hits_per_fold": 7.0,
+   "hits_fixed": 7.0,
+   "caught_per_fold": 1.0,
+   "caught_fixed": 1.0,
+   "lopo_earliness_per_fold": 0.5714285714285714,
+   "lopo_earliness_fixed": 0.5714285714285714,
+   "detection": 0.5784827331997151,
+   "before_objective": 0.4287971986085193,
+   "earliness": 0.2975027942009078,
+   "exposure": 0.29500000000000004,
+   "placed": 2.0,
+   "n_placements": 1,
+   "placement": [
+    7,
+    10
+   ],
+   "stops_early": false
+  },
+  {
+   "key": "greedy@chosen",
+   "method": "greedy",
+   "budget": 2,
+   "weights": [
+    1.0,
+    2.0,
+    1.0,
+    1.0,
+    0.5
+   ],
+   "n_paths": 7,
+   "hits_per_fold": 5.0,
+   "hits_fixed": 5.0,
+   "caught_per_fold": 0.7142857142857143,
+   "caught_fixed": 0.7142857142857143,
+   "lopo_earliness_per_fold": 0.5,
+   "lopo_earliness_fixed": 0.5,
+   "detection": 0.5784827331997151,
+   "before_objective": 0.4287971986085193,
+   "earliness": 0.2975027942009078,
+   "exposure": 0.29500000000000004,
+   "placed": 2.0,
+   "n_placements": 1,
+   "placement": [
+    7,
+    10
+   ],
+   "stops_early": false
+  },
+  {
+   "key": "greedy@risk_blind",
+   "method": "greedy",
+   "budget": 2,
+   "weights": [
+    1.0,
+    1.0,
+    1.0,
+    0.0,
+    0.1
+   ],
+   "n_paths": 7,
+   "hits_per_fold": 7.0,
+   "hits_fixed": 7.0,
+   "caught_per_fold": 1.0,
+   "caught_fixed": 1.0,
+   "lopo_earliness_per_fold": 0.5714285714285714,
+   "lopo_earliness_fixed": 0.5714285714285714,
+   "detection": 0.5784827331997151,
+   "before_objective": 0.4287971986085193,
+   "earliness": 0.2975027942009078,
+   "exposure": 0.29500000000000004,
+   "placed": 2.0,
+   "n_placements": 1,
+   "placement": [
+    7,
+    10
+   ],
+   "stops_early": false
+  },
+  {
+   "key": "variant@default",
+   "method": "variant",
+   "budget": 2,
+   "weights": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    0.1
+   ],
+   "n_paths": 7,
+   "hits_per_fold": 7.0,
+   "hits_fixed": 7.0,
+   "caught_per_fold": 1.0,
+   "caught_fixed": 1.0,
+   "lopo_earliness_per_fold": 0.5714285714285714,
+   "lopo_earliness_fixed": 0.5714285714285714,
+   "detection": 0.5784827331997151,
+   "before_objective": 0.4287971986085193,
+   "earliness": 0.2975027942009078,
+   "exposure": 0.29500000000000004,
+   "placed": 2.0,
+   "n_placements": 1,
+   "placement": [
+    7,
+    10
+   ],
+   "stops_early": null
+  },
+  {
+   "key": "variant@chosen",
+   "method": "variant",
+   "budget": 2,
+   "weights": [
+    1.0,
+    2.0,
+    1.0,
+    1.0,
+    0.5
+   ],
+   "n_paths": 7,
+   "hits_per_fold": 5.0,
+   "hits_fixed": 5.0,
+   "caught_per_fold": 0.7142857142857143,
+   "caught_fixed": 0.7142857142857143,
+   "lopo_earliness_per_fold": 0.5,
+   "lopo_earliness_fixed": 0.5,
+   "detection": 0.5784827331997151,
+   "before_objective": 0.4287971986085193,
+   "earliness": 0.2975027942009078,
+   "exposure": 0.29500000000000004,
+   "placed": 2.0,
+   "n_placements": 1,
+   "placement": [
+    7,
+    10
+   ],
+   "stops_early": null
+  },
+  {
+   "key": "centrality_undirected",
+   "method": "centrality_undirected",
+   "budget": 2,
+   "weights": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    0.1
+   ],
+   "n_paths": 7,
+   "hits_per_fold": 2.0,
+   "hits_fixed": 3.0,
+   "caught_per_fold": 0.2857142857142857,
+   "caught_fixed": 0.42857142857142855,
+   "lopo_earliness_per_fold": 0.2857142857142857,
+   "lopo_earliness_fixed": 0.42857142857142855,
+   "detection": 0.45409364343881564,
+   "before_objective": 0.45409364343881564,
+   "earliness": 0.349792144797694,
+   "exposure": 0.345,
+   "placed": 2.0,
+   "n_placements": 1,
+   "placement": [
+    3,
+    4
+   ],
+   "stops_early": null
+  },
+  {
+   "key": "centrality_directed",
+   "method": "centrality_directed",
+   "budget": 2,
+   "weights": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    0.1
+   ],
+   "n_paths": 7,
+   "hits_per_fold": 2.0,
+   "hits_fixed": 3.0,
+   "caught_per_fold": 0.2857142857142857,
+   "caught_fixed": 0.42857142857142855,
+   "lopo_earliness_per_fold": 0.2857142857142857,
+   "lopo_earliness_fixed": 0.42857142857142855,
+   "detection": 0.45409364343881564,
+   "before_objective": 0.45409364343881564,
+   "earliness": 0.349792144797694,
+   "exposure": 0.345,
+   "placed": 2.0,
+   "n_placements": 1,
+   "placement": [
+    3,
+    4
+   ],
+   "stops_early": null
+  },
+  {
+   "key": "random",
+   "method": "random",
+   "budget": 2,
+   "weights": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    0.1
+   ],
+   "n_paths": 7,
+   "hits_per_fold": 2.438888888888889,
+   "hits_fixed": 3.2666666666666666,
+   "caught_per_fold": 0.34841269841269845,
+   "caught_fixed": 0.4666666666666667,
+   "lopo_earliness_per_fold": 0.19285714285714284,
+   "lopo_earliness_fixed": 0.2634920634920635,
+   "detection": 0.44517444080152213,
+   "before_objective": 0.2779654719980285,
+   "earliness": 0.2060815753034275,
+   "exposure": 0.3145,
+   "placed": 2.0,
+   "n_placements": 45,
+   "placement": null,
+   "stops_early": null
+  },
+  {
+   "key": "coverage_max",
+   "method": "coverage_max",
+   "budget": 2,
+   "weights": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    0.1
+   ],
+   "n_paths": 7,
+   "hits_per_fold": 6.5,
+   "hits_fixed": 6.5,
+   "caught_per_fold": 0.9285714285714286,
+   "caught_fixed": 0.9285714285714286,
+   "lopo_earliness_per_fold": 0.5,
+   "lopo_earliness_fixed": 0.5,
+   "detection": 0.5784827331997151,
+   "before_objective": 0.4287971986085193,
+   "earliness": 0.2975027942009078,
+   "exposure": 0.29500000000000004,
+   "placed": 2.0,
+   "n_placements": 1,
+   "placement": [
+    7,
+    10
+   ],
+   "stops_early": null
+  },
+  {
+   "key": "greedy@default",
+   "method": "greedy",
+   "budget": 3,
+   "weights": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    0.1
+   ],
+   "n_paths": 7,
+   "hits_per_fold": 7.0,
+   "hits_fixed": 7.0,
+   "caught_per_fold": 1.0,
+   "caught_fixed": 1.0,
+   "lopo_earliness_per_fold": 0.5714285714285714,
+   "lopo_earliness_fixed": 0.5714285714285714,
+   "detection": 0.5784827331997151,
+   "before_objective": 0.4287971986085193,
+   "earliness": 0.2975027942009078,
+   "exposure": 0.29500000000000004,
+   "placed": 2.0,
+   "n_placements": 1,
+   "placement": [
+    7,
+    10
+   ],
+   "stops_early": true
+  },
+  {
+   "key": "greedy@chosen",
+   "method": "greedy",
+   "budget": 3,
+   "weights": [
+    1.0,
+    2.0,
+    1.0,
+    1.0,
+    0.5
+   ],
+   "n_paths": 7,
+   "hits_per_fold": 5.0,
+   "hits_fixed": 5.0,
+   "caught_per_fold": 0.7142857142857143,
+   "caught_fixed": 0.7142857142857143,
+   "lopo_earliness_per_fold": 0.5,
+   "lopo_earliness_fixed": 0.5,
+   "detection": 0.6505079825834544,
+   "before_objective": 0.512143202709241,
+   "earliness": 0.3909527055753478,
+   "exposure": 0.43500000000000005,
+   "placed": 3.0,
+   "n_placements": 1,
+   "placement": [
+    6,
+    7,
+    10
+   ],
+   "stops_early": false
+  },
+  {
+   "key": "greedy@risk_blind",
+   "method": "greedy",
+   "budget": 3,
+   "weights": [
+    1.0,
+    1.0,
+    1.0,
+    0.0,
+    0.1
+   ],
+   "n_paths": 7,
+   "hits_per_fold": 7.0,
+   "hits_fixed": 7.0,
+   "caught_per_fold": 1.0,
+   "caught_fixed": 1.0,
+   "lopo_earliness_per_fold": 0.5714285714285714,
+   "lopo_earliness_fixed": 0.5714285714285714,
+   "detection": 0.6618785826332997,
+   "before_objective": 0.5568471360924196,
+   "earliness": 0.42643333256540833,
+   "exposure": 0.4675,
+   "placed": 3.0,
+   "n_placements": 1,
+   "placement": [
+    3,
+    7,
+    10
+   ],
+   "stops_early": false
+  },
+  {
+   "key": "variant@default",
+   "method": "variant",
+   "budget": 3,
+   "weights": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    0.1
+   ],
+   "n_paths": 7,
+   "hits_per_fold": 7.0,
+   "hits_fixed": 7.0,
+   "caught_per_fold": 1.0,
+   "caught_fixed": 1.0,
+   "lopo_earliness_per_fold": 0.5714285714285714,
+   "lopo_earliness_fixed": 0.5714285714285714,
+   "detection": 0.6618785826332997,
+   "before_objective": 0.5568471360924196,
+   "earliness": 0.42643333256540833,
+   "exposure": 0.4675,
+   "placed": 3.0,
+   "n_placements": 1,
+   "placement": [
+    3,
+    7,
+    10
+   ],
+   "stops_early": null
+  },
+  {
+   "key": "variant@chosen",
+   "method": "variant",
+   "budget": 3,
+   "weights": [
+    1.0,
+    2.0,
+    1.0,
+    1.0,
+    0.5
+   ],
+   "n_paths": 7,
+   "hits_per_fold": 5.0,
+   "hits_fixed": 5.0,
+   "caught_per_fold": 0.7142857142857143,
+   "caught_fixed": 0.7142857142857143,
+   "lopo_earliness_per_fold": 0.5,
+   "lopo_earliness_fixed": 0.5,
+   "detection": 0.6505079825834544,
+   "before_objective": 0.512143202709241,
+   "earliness": 0.3909527055753478,
+   "exposure": 0.43500000000000005,
+   "placed": 3.0,
+   "n_placements": 1,
+   "placement": [
+    6,
+    7,
+    10
+   ],
+   "stops_early": null
+  },
+  {
+   "key": "centrality_undirected",
+   "method": "centrality_undirected",
+   "budget": 3,
+   "weights": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    0.1
+   ],
+   "n_paths": 7,
+   "hits_per_fold": 6.0,
+   "hits_fixed": 6.0,
+   "caught_per_fold": 0.8571428571428571,
+   "caught_fixed": 0.8571428571428571,
+   "lopo_earliness_per_fold": 0.7142857142857143,
+   "lopo_earliness_fixed": 0.8571428571428571,
+   "detection": 0.6086152717673244,
+   "before_objective": 0.6086152717673244,
+   "earliness": 0.48417467557312194,
+   "exposure": 0.485,
+   "placed": 3.0,
+   "n_placements": 1,
+   "placement": [
+    3,
+    4,
+    7
+   ],
+   "stops_early": null
+  },
+  {
+   "key": "centrality_directed",
+   "method": "centrality_directed",
+   "budget": 3,
+   "weights": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    0.1
+   ],
+   "n_paths": 7,
+   "hits_per_fold": 6.0,
+   "hits_fixed": 6.0,
+   "caught_per_fold": 0.8571428571428571,
+   "caught_fixed": 0.8571428571428571,
+   "lopo_earliness_per_fold": 0.7142857142857143,
+   "lopo_earliness_fixed": 0.8571428571428571,
+   "detection": 0.6086152717673244,
+   "before_objective": 0.6086152717673244,
+   "earliness": 0.48417467557312194,
+   "exposure": 0.485,
+   "placed": 3.0,
+   "n_placements": 1,
+   "placement": [
+    3,
+    4,
+    7
+   ],
+   "stops_early": null
+  },
+  {
+   "key": "random",
+   "method": "random",
+   "budget": 3,
+   "weights": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    0.1
+   ],
+   "n_paths": 7,
+   "hits_per_fold": 3.45,
+   "hits_fixed": 4.433333333333334,
+   "caught_per_fold": 0.4928571428571429,
+   "caught_fixed": 0.6333333333333334,
+   "lopo_earliness_per_fold": 0.28095238095238095,
+   "lopo_earliness_fixed": 0.38333333333333336,
+   "detection": 0.60074614142178,
+   "before_objective": 0.39268655672235053,
+   "earliness": 0.2981487276169112,
+   "exposure": 0.47175,
+   "placed": 3.0,
+   "n_placements": 120,
+   "placement": null,
+   "stops_early": null
+  },
+  {
+   "key": "coverage_max",
+   "method": "coverage_max",
+   "budget": 3,
+   "weights": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    0.1
+   ],
+   "n_paths": 7,
+   "hits_per_fold": 5.782905982905983,
+   "hits_fixed": 5.928671328671329,
+   "caught_per_fold": 0.8261294261294261,
+   "caught_fixed": 0.846953046953047,
+   "lopo_earliness_per_fold": 0.47355006105006103,
+   "lopo_earliness_fixed": 0.5096903096903097,
+   "detection": 0.6887445422036618,
+   "before_objective": 0.47952715814351055,
+   "earliness": 0.3525138693901801,
+   "exposure": 0.4577777777777778,
+   "placed": 3.0,
+   "n_placements": 9,
+   "placement": null,
+   "stops_early": null
+  },
+  {
+   "key": "greedy@default",
+   "method": "greedy",
+   "budget": 4,
+   "weights": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    0.1
+   ],
+   "n_paths": 7,
+   "hits_per_fold": 7.0,
+   "hits_fixed": 7.0,
+   "caught_per_fold": 1.0,
+   "caught_fixed": 1.0,
+   "lopo_earliness_per_fold": 0.5714285714285714,
+   "lopo_earliness_fixed": 0.5714285714285714,
+   "detection": 0.5784827331997151,
+   "before_objective": 0.4287971986085193,
+   "earliness": 0.2975027942009078,
+   "exposure": 0.29500000000000004,
+   "placed": 2.0,
+   "n_placements": 1,
+   "placement": [
+    7,
+    10
+   ],
+   "stops_early": true
+  },
+  {
+   "key": "greedy@chosen",
+   "method": "greedy",
+   "budget": 4,
+   "weights": [
+    1.0,
+    2.0,
+    1.0,
+    1.0,
+    0.5
+   ],
+   "n_paths": 7,
+   "hits_per_fold": 5.0,
+   "hits_fixed": 5.0,
+   "caught_per_fold": 0.7142857142857143,
+   "caught_fixed": 0.7142857142857143,
+   "lopo_earliness_per_fold": 0.5,
+   "lopo_earliness_fixed": 0.5,
+   "detection": 0.6505079825834544,
+   "before_objective": 0.512143202709241,
+   "earliness": 0.3909527055753478,
+   "exposure": 0.43500000000000005,
+   "placed": 3.0,
+   "n_placements": 1,
+   "placement": [
+    6,
+    7,
+    10
+   ],
+   "stops_early": true
+  },
+  {
+   "key": "greedy@risk_blind",
+   "method": "greedy",
+   "budget": 4,
+   "weights": [
+    1.0,
+    1.0,
+    1.0,
+    0.0,
+    0.1
+   ],
+   "n_paths": 7,
+   "hits_per_fold": 7.0,
+   "hits_fixed": 7.0,
+   "caught_per_fold": 1.0,
+   "caught_fixed": 1.0,
+   "lopo_earliness_per_fold": 0.5714285714285714,
+   "lopo_earliness_fixed": 0.5714285714285714,
+   "detection": 0.7645966193136015,
+   "before_objective": 0.7067349840934747,
+   "earliness": 0.5670107321050731,
+   "exposure": 0.64,
+   "placed": 4.0,
+   "n_placements": 1,
+   "placement": [
+    3,
+    4,
+    7,
+    10
+   ],
+   "stops_early": false
+  },
+  {
+   "key": "variant@default",
+   "method": "variant",
+   "budget": 4,
+   "weights": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    0.1
+   ],
+   "n_paths": 7,
+   "hits_per_fold": 7.0,
+   "hits_fixed": 7.0,
+   "caught_per_fold": 1.0,
+   "caught_fixed": 1.0,
+   "lopo_earliness_per_fold": 0.7142857142857143,
+   "lopo_earliness_fixed": 0.7142857142857143,
+   "detection": 0.7645966193136015,
+   "before_objective": 0.7067349840934747,
+   "earliness": 0.5670107321050731,
+   "exposure": 0.64,
+   "placed": 4.0,
+   "n_placements": 1,
+   "placement": [
+    3,
+    4,
+    7,
+    10
+   ],
+   "stops_early": null
+  },
+  {
+   "key": "variant@chosen",
+   "method": "variant",
+   "budget": 4,
+   "weights": [
+    1.0,
+    2.0,
+    1.0,
+    1.0,
+    0.5
+   ],
+   "n_paths": 7,
+   "hits_per_fold": 7.0,
+   "hits_fixed": 7.0,
+   "caught_per_fold": 1.0,
+   "caught_fixed": 1.0,
+   "lopo_earliness_per_fold": 0.6428571428571429,
+   "lopo_earliness_fixed": 0.6428571428571429,
+   "detection": 0.7080001759247044,
+   "before_objective": 0.6105158991951449,
+   "earliness": 0.4981414288018068,
+   "exposure": 0.6075,
+   "placed": 4.0,
+   "n_placements": 1,
+   "placement": [
+    3,
+    6,
+    7,
+    10
+   ],
+   "stops_early": null
+  },
+  {
+   "key": "centrality_undirected",
+   "method": "centrality_undirected",
+   "budget": 4,
+   "weights": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    0.1
+   ],
+   "n_paths": 7,
+   "hits_per_fold": 7.0,
+   "hits_fixed": 7.0,
+   "caught_per_fold": 1.0,
+   "caught_fixed": 1.0,
+   "lopo_earliness_per_fold": 0.7142857142857143,
+   "lopo_earliness_fixed": 0.8571428571428571,
+   "detection": 0.7645966193136015,
+   "before_objective": 0.7067349840934747,
+   "earliness": 0.5670107321050731,
+   "exposure": 0.64,
+   "placed": 4.0,
+   "n_placements": 1,
+   "placement": [
+    3,
+    4,
+    7,
+    10
+   ],
+   "stops_early": null
+  },
+  {
+   "key": "centrality_directed",
+   "method": "centrality_directed",
+   "budget": 4,
+   "weights": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    0.1
+   ],
+   "n_paths": 7,
+   "hits_per_fold": 7.0,
+   "hits_fixed": 7.0,
+   "caught_per_fold": 1.0,
+   "caught_fixed": 1.0,
+   "lopo_earliness_per_fold": 0.7142857142857143,
+   "lopo_earliness_fixed": 0.8571428571428571,
+   "detection": 0.7645966193136015,
+   "before_objective": 0.7067349840934747,
+   "earliness": 0.5670107321050731,
+   "exposure": 0.64,
+   "placed": 4.0,
+   "n_placements": 1,
+   "placement": [
+    3,
+    4,
+    7,
+    10
+   ],
+   "stops_early": null
+  },
+  {
+   "key": "random",
+   "method": "random",
+   "budget": 4,
+   "weights": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    0.1
+   ],
+   "n_paths": 7,
+   "hits_per_fold": 4.333333333333333,
+   "hits_fixed": 5.333333333333333,
+   "caught_per_fold": 0.619047619047619,
+   "caught_fixed": 0.7619047619047619,
+   "lopo_earliness_per_fold": 0.3634920634920635,
+   "lopo_earliness_fixed": 0.49523809523809526,
+   "detection": 0.721279695118287,
+   "before_objective": 0.4931346330735901,
+   "earliness": 0.38350144100976535,
+   "exposure": 0.629,
+   "placed": 4.0,
+   "n_placements": 210,
+   "placement": null,
+   "stops_early": null
+  },
+  {
+   "key": "coverage_max",
+   "method": "coverage_max",
+   "budget": 4,
+   "weights": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    0.1
+   ],
+   "n_paths": 7,
+   "hits_per_fold": 5.543086369173325,
+   "hits_fixed": 5.9132193314144885,
+   "caught_per_fold": 0.7918694813104751,
+   "caught_fixed": 0.8447456187734984,
+   "lopo_earliness_per_fold": 0.48159296843507365,
+   "lopo_earliness_fixed": 0.5608798436635638,
+   "detection": 0.7681969420198874,
+   "before_objective": 0.547355177583287,
+   "earliness": 0.42124536453717537,
+   "exposure": 0.6195394736842106,
+   "placed": 4.0,
+   "n_placements": 38,
+   "placement": null,
+   "stops_early": null
+  }
+ ],
+ "exhaustive_f": [
+  {
+   "budget": 1,
+   "weights": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    0.1
+   ],
+   "optimum_f": 1.4741316707768624,
+   "greedy_f": 1.4741316707768624,
+   "greedy_optimal": true,
+   "gap": 0.0,
+   "weighting": "default"
+  },
+  {
+   "budget": 2,
+   "weights": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    0.1
+   ],
+   "optimum_f": 2.2264285714285714,
+   "greedy_f": 2.2264285714285714,
+   "greedy_optimal": true,
+   "gap": 0.0,
+   "weighting": "default"
+  },
+  {
+   "budget": 3,
+   "weights": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    0.1
+   ],
+   "optimum_f": 2.2264285714285714,
+   "greedy_f": 2.2264285714285714,
+   "greedy_optimal": true,
+   "gap": 0.0,
+   "weighting": "default"
+  },
+  {
+   "budget": 4,
+   "weights": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    0.1
+   ],
+   "optimum_f": 2.275,
+   "greedy_f": 2.2264285714285714,
+   "greedy_optimal": false,
+   "gap": 0.04857142857142849,
+   "weighting": "default"
+  },
+  {
+   "budget": 1,
+   "weights": [
+    1.0,
+    2.0,
+    1.0,
+    1.0,
+    0.5
+   ],
+   "optimum_f": 1.8741316707768623,
+   "greedy_f": 1.8741316707768623,
+   "greedy_optimal": true,
+   "gap": 0.0,
+   "weighting": "chosen"
+  },
+  {
+   "budget": 2,
+   "weights": [
+    1.0,
+    2.0,
+    1.0,
+    1.0,
+    0.5
+   ],
+   "optimum_f": 2.597857142857143,
+   "greedy_f": 2.597857142857143,
+   "greedy_optimal": true,
+   "gap": 0.0,
+   "weighting": "chosen"
+  },
+  {
+   "budget": 3,
+   "weights": [
+    1.0,
+    2.0,
+    1.0,
+    1.0,
+    0.5
+   ],
+   "optimum_f": 2.623098761966355,
+   "greedy_f": 2.6185714285714288,
+   "greedy_optimal": false,
+   "gap": 0.004527333394926281,
+   "weighting": "chosen"
+  },
+  {
+   "budget": 4,
+   "weights": [
+    1.0,
+    2.0,
+    1.0,
+    1.0,
+    0.5
+   ],
+   "optimum_f": 2.875,
+   "greedy_f": 2.6185714285714288,
+   "greedy_optimal": false,
+   "gap": 0.25642857142857123,
+   "weighting": "chosen"
+  },
+  {
+   "budget": 1,
+   "weights": [
+    1.0,
+    1.0,
+    1.0,
+    0.0,
+    0.1
+   ],
+   "optimum_f": 1.6141316707768625,
+   "greedy_f": 1.6141316707768625,
+   "greedy_optimal": true,
+   "gap": 0.0,
+   "weighting": "risk_blind"
+  },
+  {
+   "budget": 2,
+   "weights": [
+    1.0,
+    1.0,
+    1.0,
+    0.0,
+    0.1
+   ],
+   "optimum_f": 2.5214285714285714,
+   "greedy_f": 2.5214285714285714,
+   "greedy_optimal": true,
+   "gap": 0.0,
+   "weighting": "risk_blind"
+  },
+  {
+   "budget": 3,
+   "weights": [
+    1.0,
+    1.0,
+    1.0,
+    0.0,
+    0.1
+   ],
+   "optimum_f": 2.6392857142857142,
+   "greedy_f": 2.6392857142857142,
+   "greedy_optimal": true,
+   "gap": 0.0,
+   "weighting": "risk_blind"
+  },
+  {
+   "budget": 4,
+   "weights": [
+    1.0,
+    1.0,
+    1.0,
+    0.0,
+    0.1
+   ],
+   "optimum_f": 2.9,
+   "greedy_f": 2.757142857142857,
+   "greedy_optimal": false,
+   "gap": 0.1428571428571428,
+   "weighting": "risk_blind"
+  }
+ ],
+ "greedy_rank": {
+  "default": {
+   "1": {
+    "detection": {
+     "above": 2,
+     "equal": 1,
+     "below": 7
+    },
+    "earliness": {
+     "above": 1,
+     "equal": 1,
+     "below": 8
+    }
+   },
+   "2": {
+    "detection": {
+     "above": 1,
+     "equal": 1,
+     "below": 43
+    },
+    "earliness": {
+     "above": 5,
+     "equal": 1,
+     "below": 39
+    }
+   },
+   "3": {
+    "detection": {
+     "above": 75,
+     "equal": 0,
+     "below": 45
+    },
+    "earliness": {
+     "above": 62,
+     "equal": 0,
+     "below": 58
+    }
+   },
+   "4": {
+    "detection": {
+     "above": 209,
+     "equal": 0,
+     "below": 1
+    },
+    "earliness": {
+     "above": 179,
+     "equal": 0,
+     "below": 31
+    }
+   }
+  },
+  "chosen": {
+   "1": {
+    "detection": {
+     "above": 2,
+     "equal": 1,
+     "below": 7
+    },
+    "earliness": {
+     "above": 1,
+     "equal": 1,
+     "below": 8
+    }
+   },
+   "2": {
+    "detection": {
+     "above": 1,
+     "equal": 1,
+     "below": 43
+    },
+    "earliness": {
+     "above": 5,
+     "equal": 1,
+     "below": 39
+    }
+   },
+   "3": {
+    "detection": {
+     "above": 27,
+     "equal": 1,
+     "below": 92
+    },
+    "earliness": {
+     "above": 18,
+     "equal": 1,
+     "below": 101
+    }
+   },
+   "4": {
+    "detection": {
+     "above": 177,
+     "equal": 0,
+     "below": 33
+    },
+    "earliness": {
+     "above": 105,
+     "equal": 0,
+     "below": 105
+    }
+   }
+  }
+ },
+ "hypotheses": {
+  "H1": {
+   "holds_at": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "outcome": "supported"
+  },
+  "H2": {
+   "holds_at": [],
+   "outcome": "not supported"
+  },
+  "H3": {
+   "holds_at": [
+    1,
+    2
+   ],
+   "outcome": "mixed"
+  }
+ },
+ "stats": {
+  "machines": 14,
+  "edges": 32,
+  "paths": 7,
+  "candidates": 10,
+  "routes": 253,
+  "pairs": 53,
+  "exposed": 0
+ },
+ "seconds": 0.308
+}

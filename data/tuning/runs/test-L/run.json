@@ -1,0 +1,28 @@
+{
+ "run_id": "test-L",
+ "stage": "test",
+ "set": "L",
+ "cut60": false,
+ "choice_sha256": "4330dd619460036be6dbc97ba9761fdbf1a494e19de3188aa055ecd5db40cd48",
+ "sessions": [
+  {
+   "stage": "test",
+   "set": "L",
+   "batch": "B3",
+   "started": "2026-12-02T17:01:09Z",
+   "commit": "63bc55d4a4d3d9037bda1d446723a2be0ffdb954",
+   "dirty": false,
+   "manifest_sha256": "f16bc89f3f11c0750ec87c7d9d0fe60bd41ee0804e7aefe244677b50a03a1564",
+   "plan_sha256": "853e04f50f514e1765893b39146a773c230da80a54c96ed1f83bb6ad7b64b58a",
+   "inputs_sha256": {
+    "networks.jsonl": "690cb6c178c73348aebf4b8aa212e70000c6e8b7a66b43824a7c257f2b014846",
+    "candidates.csv": "48a189780343b563ad41dc8c37e55b00a8707c8d5b90457782be066062ad41d3",
+    "stage2.jsonl": "e9b3c7faa07640a722966c4d3e41b3a47abfccf6e1b0a0e062bbae5282d96c56"
+   },
+   "finished": "2026-12-02T17:01:17Z",
+   "networks_done": 40,
+   "networks_total": 40,
+   "status": "complete"
+  }
+ ]
+}
