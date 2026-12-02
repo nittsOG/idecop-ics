@@ -1,0 +1,2 @@
+run_id,stage,set,batch,started,finished,commit,dirty,manifest_sha256,plan_sha256,networks_done,networks_total,status,results_sha256
+tune-L,tune,L,B3,2026-12-02T16:55:39Z,2026-12-02T17:00:32Z,f1084b025f9ecc5e8b22460a66fb8adf6af74faf,False,f16bc89f3f11c0750ec87c7d9d0fe60bd41ee0804e7aefe244677b50a03a1564,853e04f50f514e1765893b39146a773c230da80a54c96ed1f83bb6ad7b64b58a,40,40,complete,
