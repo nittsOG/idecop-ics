@@ -141,3 +141,5 @@ B3,docs/00-decisions-log.md,8ec55bf8962cf23168f7b957b994d123e8813da05234e83c1861
 B3,data/tuning/handoffs/B3.md,4fcf4bbc3b4ff24bfa15f2893311f6367488c595d28b9e17636985bac08e7ea9,c1d2fa2
 B3,data/tuning/sessions.csv,160a03445f0a67a1aa68194a34edb70a471c1389c2110f4ac65a8a78e121a195,c1d2fa2
 B3,docs/03-tuning-execution-plan.md,ad5fc1aba68545662986fa8038b08f998690d129079e993d3df2b633cf6b2c79,c1d2fa2
+B3 check,data/tuning/handoffs/B3-check.md,75695c0893be9b6f50b17c7c76f1b997ef56021d0ed49542caff6188301e0fc3,6b94758
+B3 check,data/tuning/sessions.csv,7eacb5b8e0a7d5f78666c6a9c0b3fbe5b82ff74d6e26b9c0031eb901ae0580d6,6b94758
