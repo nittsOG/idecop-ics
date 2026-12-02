@@ -415,6 +415,8 @@ The flip side of the first row is the method's main dependency: if the declared 
 
 Because L equals the path rule on all 80 networks (§4), the study's results do not depend on the AI plausibility review. The same fact means the review did no filtering on these networks, so the study gives no evidence for or against Filter 1's value. *Verified.*
 
+*Outside the study (added 2 December 2026, at your request, after every result existed):* the same 918 cards were scored a second time on a free Colab GPU with the same frozen scorer, model digest, Ollama version and settings. The Filter 1 outcome was the same on 912 of 918 cards (99.3%); all six differences turn on the Interaction answer, and 838 cards (91.3%) got all four answers the same. Suggested wording: "Re-scoring on a second GPU changed the Filter 1 outcome of 6 of 918 cards (0.7%)." It is not study input and changes nothing above (`data/tuning/side-checks/colab/`; D53's addition). *Verified* (the comparison re-made from the saved files).
+
 ---
 
 ## 10. Limitations
@@ -518,6 +520,7 @@ Files and the commit that holds them; SHA-256 from `data/tuning/ledger.csv`, whe
 | `data/freeze/tuning-manifest.json` (125 files) | `7454b784…3322` | `ecd90db` | both checks |
 | `docs/00-decisions-log.md`: D51, D52, D53, D54 | in `ledger.csv` | D53 `c1d2fa2`, D54 `8a0a145`; checked statuses `ecd90db`, `51744bc` | both checks |
 | `data/tuning/handoffs/B3-check.md`, `B4-check.md` | in `ledger.csv` | `6b94758`, `51744bc` | — |
+| `data/tuning/side-checks/colab/` and `tools/colab/` (outside the study: the Colab re-scoring, §9.4) | in `ledger.csv` | in `ledger.csv` | comparison re-made, identical |
 | `data/tuning/handoffs/X-challenge.md` and `data/tuning/challenge/` (the challenge's log, scripts and outputs, and an archive of the B3 and B4 checks' scripts) | in `ledger.csv` | in `ledger.csv` | — |
 
 ## 14. What the challenge changed

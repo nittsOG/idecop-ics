@@ -1,0 +1,120 @@
+{
+ "networks_compared": 80,
+ "networks_only_laptop": [],
+ "networks_only_colab": [],
+ "packet_hash_mismatch": [],
+ "context_hash_mismatch": 0,
+ "cards": 918,
+ "both_parsed": 918,
+ "laptop_failed": 0,
+ "colab_failed": 0,
+ "all_four_same": 838,
+ "filter1_same": 912,
+ "same_answer_and_reasoning_text": 174,
+ "per_criterion_same": {
+  "decoy_exists": 878,
+  "attacker_reach": 860,
+  "useful_signal": 881,
+  "reliable_indicator": 868
+ },
+ "filter1_flips": [
+  {
+   "network": 1,
+   "asset_id": 8,
+   "laptop": [
+    "yes",
+    "yes",
+    "yes",
+    "yes"
+   ],
+   "colab": [
+    "yes",
+    "no",
+    null,
+    null
+   ]
+  },
+  {
+   "network": 16,
+   "asset_id": 9,
+   "laptop": [
+    "yes",
+    "yes",
+    "yes",
+    "yes"
+   ],
+   "colab": [
+    "yes",
+    "no",
+    null,
+    null
+   ]
+  },
+  {
+   "network": 42,
+   "asset_id": 8,
+   "laptop": [
+    "yes",
+    "no",
+    null,
+    null
+   ],
+   "colab": [
+    "yes",
+    "mostly_yes",
+    "yes",
+    "yes"
+   ]
+  },
+  {
+   "network": 54,
+   "asset_id": 10,
+   "laptop": [
+    "yes",
+    "yes",
+    "yes",
+    "yes"
+   ],
+   "colab": [
+    "yes",
+    "no",
+    null,
+    null
+   ]
+  },
+  {
+   "network": 60,
+   "asset_id": 8,
+   "laptop": [
+    "yes",
+    "yes",
+    "yes",
+    "yes"
+   ],
+   "colab": [
+    "yes",
+    "no",
+    null,
+    null
+   ]
+  },
+  {
+   "network": 71,
+   "asset_id": 8,
+   "laptop": [
+    "yes",
+    "no",
+    null,
+    null
+   ],
+   "colab": [
+    "mostly_yes",
+    "mostly_no",
+    "mostly_yes",
+    "mostly_yes"
+   ]
+  }
+ ],
+ "laptop_s_per_card": 22.8,
+ "colab_s_per_card": 5.7
+}
