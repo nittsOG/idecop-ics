@@ -1,0 +1,17 @@
+{
+ "networks_regenerate": [],
+ "stage2_paths_regenerate": [],
+ "tune": [],
+ "test": [],
+ "stage2": [],
+ "mismatches_total": 0,
+ "checked": {
+  "networks": 80,
+  "stage2_paths": 40,
+  "tune": 40,
+  "test": 40,
+  "stage2": 40
+ },
+ "seconds": 176.4,
+ "scratch": "/tmp/x-repro-60_dhtbr"
+}

@@ -1,0 +1,65 @@
+{
+ "ledger": {
+  "rows": 169,
+  "mismatch_at_commit": [],
+  "latest_row_differs_from_tree": []
+ },
+ "manifest": {
+  "files": 125,
+  "mismatch": [],
+  "history": [
+   [
+    "code (B2b)",
+    "2026-12-01T02:26:10Z",
+    "843a1f0",
+    37
+   ],
+   [
+    "networks, packets and Stage 2 (B2b)",
+    "2026-12-01T02:26:45Z",
+    "f8c98f9",
+    84
+   ],
+   [
+    "G2",
+    "2026-12-02T15:29:38Z",
+    "603ea77",
+    1
+   ],
+   [
+    "B3 opening",
+    "2026-12-02T16:55:06Z",
+    "f37894e",
+    1
+   ],
+   [
+    "B4 opening",
+    "2026-12-02T19:26:57Z",
+    "f120bb9",
+    2
+   ]
+  ]
+ },
+ "phase_d": {
+  "main": "c8a402a",
+  "manifest_equal_main": true,
+  "code_diff_vs_main": []
+ },
+ "push_log": {
+  "events": 71,
+  "types": [
+   "branch_creation",
+   "push"
+  ],
+  "first": [
+   "2026-11-30T16:49:01Z",
+   "branch_creation"
+  ],
+  "last": [
+   "2026-12-02T20:14:21Z",
+   "c3280fd"
+  ],
+  "chain_gaps": [],
+  "non_fast_forward": []
+ }
+}

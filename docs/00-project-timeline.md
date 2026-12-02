@@ -46,6 +46,8 @@ Where the September plan had an estimate, it is kept; that plan called its estim
 
 *2 December 2026 (branch `tuning-study`): T1 is done. B3 and B4 ran and were independently checked, and the results are written up in `03-tuning-study-results.md` (RP milestone 11): the default weights stand. The branch's ready-to-merge check (RP milestone 12, planned for 15 December) follows in `data/tuning/handoffs/W.md`. After it, what is left of T1 is your merge into main. T2 and T3 are still undecided.*
 
+*2 December 2026, later (branch `tuning-study`): the study was challenged and re-verified by a separate thread (`data/tuning/handoffs/X-challenge.md`); every verdict holds. By your decision the merge into main is the very last step, done by you when everything is finalized; the steps before it are in `03-tuning-execution-plan.md` §6.1. Nothing in T1 runs after 19 December.*
+
 ### 2.2 Testing and tuning — about 2.5 to 6.5 WU
 
 | # | Task | WU | Notes |

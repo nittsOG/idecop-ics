@@ -81,6 +81,10 @@ Guide review cycles, viva preparation, formatting to NFSU's submission requireme
 
 ## Where we are right now
 
+**Update, the challenge and the plan's completed state (2 December 2026, branch `tuning-study`).**
+- *At your request,* a separate thread challenged and re-verified the whole study (`data/tuning/handoffs/X-challenge.md`): every number recomputed with its own code, every saved per-network result reproduced by the frozen code. Every verdict holds; one rounding slip was corrected and some sentences of `03-tuning-study-results.md` were made more exact (its §14).
+- *The merge waits:* by your decision (20:21 UTC), everything stays on `tuning-study` until it is finalized, and the merge into main is the very last step, done by you. The steps before it are in `03-tuning-execution-plan.md` §6.1. The "Next" line of the update below is superseded by this.
+
 **Update, the tuning study's results (2 December 2026, branch `tuning-study`).**
 - *Testing and tuning (T1) is done,* about ten days ahead of the re-plan: the build (D52), the laptop scoring and its validation, the run (B3, D53) and the robustness run (B4, D54), each independently checked.
 - *The answer:* re-tuning the five weights did not beat the defaults on 40 unseen networks (no difference detected, 20/9/11, p = 0.15), and the same held with rule-drawn paths (15/15/10, p = 0.42). The default weights stand.

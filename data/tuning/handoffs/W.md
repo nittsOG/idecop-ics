@@ -1,6 +1,8 @@
 # W handoff: results document and ready-to-merge check
 Started from commit: 25dc3f6 (the B4 check's ledger rows)     Date: 2 December 2026 (from 19:58 UTC; 01:28 IST on 3 December)     Thread: Write tuning study results document
 
+*[Note, 2 December 2026, 20:40 UTC (thread "Challenge and re-verify all tuning results"): by your decision of 20:21 UTC, everything stays on `tuning-study` until it is finalized, and the merge into main is the very last step, done by you when you decide. This handoff's checks stand as of `dba4c46`, and its merge commands are for that day, after the final check (plan §6, FC; §6.1). Nothing has been committed to main. The rest of this file is unchanged.]*
+
 **Verdict: the branch is ready for you to merge.** Every check below passes on `tuning-study` at `dba4c46` (the results document), and the ledger rows of this thread's commits are checked at their commits in the ledger commit. RP milestones 11 (results) and 12 (ready to merge) are done, 11–13 days ahead of their targets (13–15 December). Only you merge into main.
 
 Done:

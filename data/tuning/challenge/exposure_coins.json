@@ -1,0 +1,18 @@
+{
+ "study_80": {
+  "Engineering workstation": 40,
+  "PLC": 40,
+  "HMI": 40
+ },
+ "p_exactly_40_each_of_three": 0.0007032565717220457,
+ "selftest_90101_90180": {
+  "PLC": 41,
+  "HMI": 28,
+  "Engineering workstation": 44
+ },
+ "selftest_90101_92100": {
+  "PLC": 976,
+  "HMI": 994,
+  "Engineering workstation": 1005
+ }
+}

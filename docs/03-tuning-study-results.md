@@ -2,10 +2,12 @@
 
 *Written 2 December 2026 (3 December, IST) on branch `tuning-study` by the thread "Write tuning study results document", as RP milestone 11 (`data/tuning/tasks/RP.md` §6; plan §4 names this file). It reports what batches B3 and B4 found, in plain words, with the networks, paths, candidates and checks behind them. It is written from D51–D54 in `00-decisions-log.md`, the batch handoffs (`data/tuning/handoffs/`), the two independent checks (`handoffs/B3-check.md`, `handoffs/B4-check.md`) and the run files under `data/tuning/runs/`. No stage was run for it. The after-the-fact counts in §8 were made from the saved files, at the user's approval (2 December, 19:57 UTC), by `scripts/tuning_posthoc.py` (commit `285dc4d`).*
 
+*Challenged and re-verified on 2 December 2026 (3 December, IST) by the thread "Challenge and re-verify all tuning results", which produced none of it (`data/tuning/handoffs/X-challenge.md`): every number recomputed with separate code, every saved per-network result reproduced by the frozen code, and each claim tested for weak points. No verdict changed. The corrections and additions it made are listed in §14.*
+
 *Phase D's results (D41, D44, `03-phase-d-results.md`) are the project's pre-registered answer and stay unchanged. This study is reported separately (D37 item 7, D45 item 2).*
 
 **How to read the confidence marks.**
-- **Verified**: recomputed with separate code by a thread that did not produce it (the B3 or B4 independent check), or by the coordinator's check of that batch.
+- **Verified**: recomputed with separate code by a thread that did not produce it (the B3 or B4 independent check), or by the coordinator's check of that batch. Every verified number was recomputed once more by the challenge thread with its own code (`data/tuning/challenge/`).
 - **Post hoc**: counted from the saved files after the results were known. Descriptive only: no test was declared for it, and it changes no verdict. All post-hoc numbers are in `data/tuning/analysis/posthoc-counts.json`, written by `scripts/tuning_posthoc.py` (`285dc4d`). The headline ones were also counted by separate code by the B4 check thread (project files, `tuning/B3-B4-thesis-analysis.md` and `tuning/B4-check/`), and the two counts agree; §8 says which. The counts in D54 item 6 were also recounted by the B4 check.
 - **Likely / unconfirmed**: an interpretation, not a number.
 
@@ -17,12 +19,12 @@ Each number gives its file and the commit that holds it. The evidence table in �
 
 1. **The default weights stand.** The objective's five weights were re-tuned over 750 combinations on 40 generated networks, under a rule that the tuned decoys may be no more exposed than the defaults'. The choice, (1, 2, 1, 1, 0.5), was then tested once on 40 networks the tuning never saw. Result: **no difference detected** (better on 20, equal on 9, worse on 11; p = 0.150). *Verified.*
 2. **The answer does not depend on how the attack paths were made.** B4 repeated the test with paths drawn by a rule in code instead of written from documented incidents. Again **no difference detected** (15 / 15 / 10; p = 0.424). *Verified.*
-3. **Any gain the study missed is small and not consistent.** The typical (median) gain from tuning is at most 0.024 on a 0–1 score in B3 and 0.012 in B4 (95% bounds), against a default score of about 0.55. The networks where the tuned weights won in B3 are not the ones where they won in B4: the signs agree on 12 of 40 networks, about what chance gives (13.6). Where the tuned weights actually change which decoys are deployed, they lose more often than they win (17 losses to 11 wins over both stages). *Bounds verified; the rest post hoc.*
+3. **Any gain the study missed is small and not consistent.** The typical (median) gain from tuning is at most 0.024 on a 0–1 score in B3 and 0.012 in B4 (95% bounds), against a default score of about 0.55. The networks where the tuned weights won in B3 are not the ones where they won in B4: the signs agree on 12 of 40 networks, about what chance gives (13.6). Where the tuned weights actually change which decoys are deployed, they lose more often than they win (17 losses to 11 wins over both stages, a split that chance alone could easily give). Tests that weigh the size of each difference agree (§8.6). *Bounds verified; the rest post hoc.*
 4. **The largest finding is about the baselines, not the weights.** On these generated networks, plain betweenness-centrality placement scores higher than the optimiser on 38 of 40 test networks, by a median 0.080, and it does so even at one and two decoys, where both place the same number of decoys at about the same exposure. The optimiser scores higher than random placement on 32 of 40. *Post hoc, descriptive, no test.* This agrees with Phase D's testbed (D41, mixed) and D49. The thesis must report it, and §9 explains it and what the optimiser offers that centrality does not.
-5. **The attack paths decide where the decoys go.** With the same network and weights, switching from written to rule-drawn paths changes greedy's placement on almost every network. *Verified.*
-6. **The evidence is clean.** Every input was frozen and hashed before any measure; the choice was committed before any test network was scored; B4's analysis was frozen before B4 ran; every stage ran once; two separate threads recomputed everything and reproduced networks exactly. *Verified.*
+5. **The attack paths decide where the decoys go.** With the same network and weights, switching from written to rule-drawn paths changes greedy's placement on most networks: it stays the same on only 9, 4, 2 and 1 of the 40 networks at one to four decoys. *Verified.*
+6. **The evidence is clean.** Every input was frozen and hashed before any measure; the choice was committed before any test network was scored; B4's analysis was frozen before B4 ran; every stage ran once; two separate check threads recomputed every verdict and reported number and reproduced networks exactly, and the challenge thread recomputed them all again and reproduced every saved per-network result with the frozen code (§14). *Verified.*
 
-**What to do with this document:** read §0, §8, §9 and §11. Use §11's wording for the thesis's tuning chapter, and §11.4's questions to rehearse for 4 January. Reading and approving it is about 0.1 weekend-unit. The ready-to-merge check, written after this file in `data/tuning/handoffs/W.md`, says whether the branch is ready for you to merge and how.
+**What to do with this document:** read §0, §8, §9 and §11. Use §11's wording for the thesis's tuning chapter, and §11.4's questions to rehearse for 4 January. Reading and approving it is about 0.1 weekend-unit. The merge into main is not a step for now: by your decision (2 December, 20:21 UTC), everything stays on `tuning-study` until it is finalized, and the merge is the very last step, done by you (plan §6, MG). `data/tuning/handoffs/W.md` holds the ready-to-merge checks and the commands for that day.
 
 ---
 
@@ -71,7 +73,7 @@ Network k is drawn with `random.Random(50000 + k)` under the pinned Python 3.14.
 | Connections | — | 13–38, mean 22.8 |
 | Written attack paths | 565 (283 tuning, 282 test), no shortfall | 7–8 per network, mean 7.05 |
 | Candidates per network (L) | 5–12 | 5–11, mean 8.4 |
-| Internet-exposed devices | a workstation, an HMI and a PLC each on exactly 40 of 80 (chance: each is a ½ coin) | 0–3, mean 1.5 |
+| Internet-exposed devices | a workstation, an HMI and a PLC each on exactly 40 of 80 (each is a plain ½ coin in the frozen code; the exact 40/40/40 split is a coincidence of the fixed seeds, about 1 in 1,400, and 2,000 self-test networks give 50%, 50% and 49%: §14) | 0–3, mean 1.5 |
 | Simulated routes per network | — | 53–488, mean 183 |
 
 Test-network figures: `runs/test-L/results.json` `network_stats` (`068fbca`), also in D53 item 4.
@@ -113,18 +115,20 @@ The written paths' HMIs (50) and workstations (15) are declared targets, not las
 
 | | Count |
 |---|---|
-| Cards read by Claude | 147 (14 rejected on a path, 133 sampled) |
-| Sample disagreement with the laptop on the Filter 1 outcome (the j2 figure) | **0 of 133** (the stop rule was more than a quarter) |
+| Cards decided by Claude's validation | 147 (14 rejected on a path, 133 sampled) |
+| Sample disagreement with the laptop on the Filter 1 outcome (the j2 figure) | **0 of 133** (95% upper bound 2.7%; the stop rule was more than a quarter) |
 | Sample cards where some level differed | 127 of 133 (none flips Filter 1) |
 | Rejections overturned | 14 of 14 (each time the laptop said No on a path where the machine is itself a step) |
 | Decided by the path rule (machines on no path fail by D26 item 4) | 238 |
 | Final passes | 680 of 918 |
 
+**What 0 of 133 shows, and what it does not** (the challenge, §14). Filter 1 fails a card only on a hard No; Mostly No passes (D26). So the j2 figure counts only the sampled cards where Claude would have given a hard No to a card the laptop passed. It never did, though it moved 35 of the 133 to Mostly No on Malice fidelity (22 jump hosts and 13 historians, as the testbed's confirmed cards have it; the laptop had Mostly No on 6). The figure is sound: the sample was drawn with the declared seed before any card was read (a separate re-draw gives the same 133 cards, and GitHub's push log shows the draw pushed at 15:09 UTC, before the first decision at 15:12). But it is weak evidence about the laptop's levels, which differed from Claude's on 127 of 133 cards; it shows only that the two rarely disagree about a hard rejection.
+
 **The candidate set equals the path rule.** After validation, every machine on a written path passes Filter 1 and every machine on no path fails it, so the candidate set L is exactly "every machine on a path" on all 80 networks (680 machines; `review/candidates.csv` `48a18978…41d3`, built at `603ea77`, frozen at `6d0b802`; the coordinator recomputed it without G2's script). *Verified.* Two consequences:
-- The AI-assisted review had no effect on the results: they would be the same with the simple path rule. B3's planned second run on the path-rule set would have repeated the first run on identical inputs, so you chose to skip it (decision card, 2 December 16:49 UTC; D52's addition of that date). Every B3 result is also the path-rule result.
+- The final candidate set is the simple path rule, so the results would be the same with that rule alone. That does not mean the review did nothing: the laptop model alone would have left out 14 machines that are on a path (on 14 networks, 8 of them test networks: 42, 48, 55, 56, 63, 71, 75 and 79), each rejected on Interaction. Claude's validation put all 14 back, each time because the machine is itself a step on that path (the two firewalls are step 1 of every path they are on, each PLC is the declared target of all its paths, each HMI the target of one). The validation read every rejected card but only a fifth of the passed ones, so it could add candidates for certain but remove them only by sampling; the sample found none to remove, which bounds the wrongly passed machines at about 2.7% of the 666 passes (about 18) at 95% (the challenge, §14). B3's planned second run on the path-rule set would have repeated the first run on identical inputs, so you chose to skip it (decision card, 2 December 16:49 UTC; D52's addition of that date). Every B3 result is also the path-rule result.
 - The plausibility filter removed nothing beyond what the path rule removes, so the study gives no evidence on what Filter 1 adds.
 
-**Disclosures.** The candidate sets were scored by a 4B laptop model and validated by an AI agent; the thesis may not present them as human-reviewed (D51 item 7). V is best described as a per-type calibration applied card by card and checked against each card's paths, not as 147 independent readings (plan §8 V row, the coordinator's observation). V ran at a higher reasoning effort than its task asked; that changes no file or check.
+**Disclosures.** The candidate sets were scored by a 4B laptop model and validated by an AI agent; the thesis may not present them as human-reviewed (D51 item 7). V is best described as a per-type calibration applied card by card and checked against each card's paths, not as 147 independent readings (plan §8 V row, the coordinator's observation). V ran at a higher reasoning effort than its task asked; that changes no file or check. The decisions for all 147 cards were pushed within about 6 minutes of the scope's push (V1, 76 cards) and 4 minutes of the check of V1 (V2, 71 cards), by GitHub's push log, which fits that description; how each card was read is unconfirmed, and no result depends on it, since L equals the path rule.
 
 ---
 
@@ -216,7 +220,9 @@ Doubling β pulls decoys to the first step of the paths: with every path known, 
 | Greedy, risk-blind weights | 0.570 | 0.423 |
 | Greedy, chosen weights | 0.550 | 0.399 |
 | **Greedy, default weights** | **0.549** | **0.394** |
-| Coverage-only optimiser | 0.544 | 0.438 |
+| Coverage-only optimiser | 0.544 | 0.437* |
+
+*D53 item 4 gave 0.438: the mean, 0.43748, was rounded twice (0.4375, then 0.438). D53's addition of 2 December corrects it; found by the challenge (§14). No other figure in the table changes.*
 | Random placement (exact expectation) | 0.485 | 0.426 |
 
 ### 6.5 The testbed check, as seen data (D53 item 4; `runs/testbed/results.json` `27318d83…c161`, `fe78f4b`; *verified*)
@@ -278,13 +284,15 @@ The fixed hold-out form gives the same verdict, and equal catches in every cell.
 | Greedy stops early at B = 4 on many networks (likely) | as expected: 36 and 35 of 40 |
 | Whether a network's D keeps its sign between B3 and Stage 2 (open) | mostly not: 12 of 40 |
 
+*These expectations were written after B3's results were known (B4 opened after B3's check), though before Stage 2 ran. Their "as expected" is therefore weaker support than B3's expectations (§6.6), which were written on 30 November, before any run (the challenge, §14).*
+
 **The reading fixed before the run:** "no difference detected" means B3's conclusion, that the default weights stand, also holds when the paths are drawn by the rule instead of written from the incident catalogue (D54 item 7).
 
 ---
 
 ## 8. Observations made after the results ⚠ POST HOC
 
-> **Every number in this section was counted after B3 and B4 had run and been checked.** None was declared in advance, none carries a test, and none changes a verdict. All are in `data/tuning/analysis/posthoc-counts.json`, written by `scripts/tuning_posthoc.py` (`285dc4d`), which reads only the saved run files and imports nothing from the runner. **Counted twice**, by that script and by the B4 check thread's separate code (project files, `tuning/B4-check/`, and `tuning/B3-B4-thesis-analysis.md`), with equal results: centrality's 38 of 40 against greedy at the default weights and its median gap; greedy's 32 of 40 against random; the budget-by-budget scores, exposures and decoy counts in 8.1; the B = 2 hidden-path counts; all of 8.3 and 8.4 (also in D54 item 6, recounted by the B4 check); and the power table in 8.5. **Counted once**, by the script: everything else in 8.1 and 8.2 (the other rows of the first table, the per-network counts, hidden-path figures at B = 1, 3 and 4 and same-decoy counts in the second, and the comparisons at the chosen weights and of centrality against random). You approved including them, labelled, on 2 December at 19:57 UTC. In the thesis, keep the label.
+> **Every number in this section was counted after B3 and B4 had run and been checked.** None was declared in advance, none carries a test, and none changes a verdict. All are in `data/tuning/analysis/posthoc-counts.json`, written by `scripts/tuning_posthoc.py` (`285dc4d`), which reads only the saved run files and imports nothing from the runner. **Counted twice**, by that script and by the B4 check thread's separate code (project files, `tuning/B4-check/`, and `tuning/B3-B4-thesis-analysis.md`), with equal results: centrality's 38 of 40 against greedy at the default weights and its median gap; greedy's 32 of 40 against random; the budget-by-budget scores, exposures and decoy counts in 8.1; the B = 2 hidden-path counts; all of 8.3 and 8.4 (also in D54 item 6, recounted by the B4 check); and the power table in 8.5. **Counted a second time by the challenge thread** (`data/tuning/challenge/`), with equal results: everything else in 8.1 and 8.2 (the other rows of the first table, the per-network counts, hidden-path figures at B = 1, 3 and 4 and same-decoy counts in the second, and the comparisons at the chosen weights and of centrality against random), which only the script had counted before; the challenge also recounted all of 8.3–8.5. So every number in 8.1–8.5 has been counted by at least two separate pieces of code. §8.6 and §8.7 were added by the challenge and are counted once, by its code (`data/tuning/challenge/recompute.json`). You approved including them, labelled, on 2 December at 19:57 UTC. In the thesis, keep the label.
 
 ### 8.1 Centrality scores higher than the optimiser on 38 of 40 networks
 
@@ -332,7 +340,7 @@ On a network where the chosen weights place exactly the default's decoys at ever
 | Full placement changes, Stage 2 | 12 | 5 | 0 | 7 |
 | **Full placement changes, both stages** | **28** | **11** | **0** | **17** |
 
-The 28 cases are 16 networks in B3 and 12 in Stage 2 (the same 40 test networks appear in both stages). Most of the tuned weights' wins come from how greedy behaves when one path is hidden, not from a different real deployment. Where the real deployment changes, it gets worse more often than better (17 to 11). For a practitioner: re-tuning mostly leaves the deployment as it was, and when it changes it, the change is more often for the worse.
+The 28 cases are 16 networks in B3 and 12 in Stage 2 (the same 40 test networks appear in both stages). Most of the tuned weights' wins come from how greedy behaves when one path is hidden, not from a different real deployment. Where the real deployment changes, it gets worse more often than better (17 to 11). That split is within what chance gives: a sign test on it, for description only, gives p = 0.34, and the 28 cases are 22 distinct networks, 6 of which changed in both stages, so they are not independent (the challenge, §14). For a practitioner: re-tuning mostly leaves the deployment as it was, and when it does change it, there is no sign that the change helps.
 
 The largest single loss (network 63 in Stage 2, D = −0.143) is all in the folds: both weightings place the historian at B = 1 with every path known, but with one path hidden the chosen weights catch 1 of 7 hidden paths where the default's catch 6 of 7 (D54 item 6; which machines the folds took is not saved, so the cause is unconfirmed).
 
@@ -349,6 +357,24 @@ The pre-declared sign test has modest power with 25–31 untied networks. If the
 
 So the sign test alone could miss a moderate, consistent advantage. Three other facts narrow it down: the median gain is bounded at 0.024 (B3) and 0.012 (Stage 2), about 4% and 2% of the default's score (*verified*); the wins do not recur on the same networks (8.3); and where the deployment changes the tuned weights mostly lose (8.4). Centrality's lead (about 0.08, 8.1) is three to seven times larger than either bound.
 
+### 8.6 Would another test have given a different answer? (added by the challenge)
+
+The sign test was fixed before any run (D51 item 12). It asks whether the tuned weights win more often than they lose, and needs no assumption about the shape of the differences, but it ignores how large each win or loss is. As a check made after the results, three tests that use the sizes, on the same 40 differences D (`data/tuning/challenge/recompute.json`):
+
+| | B3 (written paths) | Stage 2 (rule-drawn paths) |
+|---|---|---|
+| Sign test (the declared one) | p = 0.150 (20 / 11) | p = 0.424 (15 / 10) |
+| Wilcoxon signed-rank, exact, zero differences dropped | p = 0.84 | p = 0.39 |
+| Sign-flip permutation test on the mean D (200,000 draws, fixed seed) | p = 0.90 | p = 0.72 |
+| Mean D, with a 95% t-interval | 0.0009 [−0.013, 0.015] | 0.0021 [−0.009, 0.013] |
+| Mean size of a win / of a loss | 0.034 / −0.058 | 0.031 / −0.038 |
+
+All agree: no difference. In B3 the tuned weights won more often but lost by more, so the declared sign test, which counts only wins and losses, was the test most favourable to them. In B3 the 95% interval for the mean gain (at most about 0.015) is also tighter than the one for the median (0.024); in Stage 2 the two are about the same (0.013 and 0.012). The ties are clean: every D counted as tied is exactly 0, and the smallest D counted as a win or a loss is 0.0010 (B3) and 0.0039 (Stage 2), far above the 10⁻⁹ tolerance, so rounding noise decided nothing. *Post hoc; no verdict changes.*
+
+### 8.7 How much of the chosen weights' edge on the tuning networks was selection? (added by the challenge)
+
+Picking the best of many weightings on the same networks that score them flatters the winner. On the 40 tuning networks the chosen weights beat the defaults by 0.0053 (better on 18 networks, equal on 16, worse on 6); on the test networks the gain was 0.0009. Only 13 of the 416 weightings allowed by the exposure cap scored above the defaults on the tuning networks at all, and the runner-up, (1, 3, 2, 2, 0.5), was 0.002 below the chosen one. The risk-blind weights behave differently: their gain of 0.0148 on the tuning networks held on the test networks (0.0203). That fits the reading in §6.4 that the Risk term does real work, while fine-tuning the other weights does not carry over to new networks. *Post hoc, descriptive (`data/tuning/challenge/recompute.json`).*
+
 ---
 
 ## 9. What the results mean
@@ -361,7 +387,7 @@ A systematic, pre-registered search over 750 weightings found nothing better tha
 
 The thesis should state the centrality result plainly and explain it. Four reasons, from most to least important in our reading:
 
-1. **Fitting the known paths.** Greedy maximises F over the 6–7 training paths in each fold. A central chokepoint lies on many routes, including the hidden one. The gap is largest in hidden paths caught (B = 2: 0.671 against 0.502, 8.1), which fits this. It is a generalisation gap, not a search failure: greedy is F-optimal in 391 of 480 cells (D53 item 4).
+1. **Fitting the known paths.** Greedy maximises F over the 6–7 training paths in each fold. A central chokepoint lies on many routes, including the hidden one. The gap is largest in hidden paths caught (B = 2: 0.671 against 0.502, 8.1), which fits this. It is most likely a generalisation gap rather than a search failure: greedy is F-optimal in 391 of 480 cells (D53 item 4), though how the exact F-optimum would score was not computed for the other 89 (*likely*, not verified).
 2. **The simulation favours undirected centrality by construction.** Simulated attacks walk the connections without direction and without the Attacker node (`src/evaluation/simulation.py`, `route_graph`, read by the B4 check), which is exactly the graph undirected betweenness is computed on. Two of the score's three parts are therefore aligned with that comparator. Phase D's directed centrality, without that alignment, leads by less (28 of 40, mean gap 0.042, 8.1).
 3. **The score charges nothing for decoys or detectability.** At B = 3–4 greedy stops early because a further decoy would add risk and cost to F without catching a known path (26 of 40 networks at B = 4), while centrality always fills the budget. The score counts only what the extra decoy catches. At B = 4 centrality places 4 decoys against 3.25 and is more exposed (0.691 against 0.554).
 4. **The study chose the strongest comparator on purpose.** D49 made undirected centrality the primary comparator because it was the strongest definition tried, so that the choice could not flatter F.
@@ -374,7 +400,7 @@ These are properties of the method, verified in its definition and code. The stu
 
 | Property | Optimiser (F with greedy) | Centrality |
 |---|---|---|
-| Uses a declared threat model | yes: decoys are placed against ATT&CK-built attack paths; the placement follows the paths (A6: same decoys under the two path models on only 9, 4, 2, 1 of 40 networks) | no: depends on the network's shape only |
+| Uses a declared threat model | yes: decoys are placed against ATT&CK-built attack paths; the placement follows the paths (A6: same decoys under the two path models on only 9, 4, 2, 1 of 40 networks) | only through the candidates: in this study it ranks the same candidates as greedy (the machines on the known paths, or on the training paths in each fold) by network shape alone, so it is not path-blind, but it ignores what the paths say (their steps, techniques and targets) |
 | IEC 62443 zones and conduits, criticality and damage as numeric inputs | yes, through CritProt (security level by zone, conduit security by the edge rule, damage; `formal-problem-definition.md`) | no |
 | Prices detectability and cost | yes: the Risk and Cost terms; the cap and the risk-blind result show the Risk term changes placements (6.4) | no: picks the most central candidates whatever their detectability |
 | Stops when a further decoy adds risk without catching a known path | yes (B = 4: 3.25 decoys on average, 26 of 40 networks) | no: always fills the budget |
@@ -402,6 +428,9 @@ Because L equals the path rule on all 80 networks (§4), the study's results do 
 | The score weighs three measures equally and charges nothing for exposure or decoys | Methods that place more, or more detectable, decoys are not penalised; this favours centrality at B = 3–4 | verified (definition) |
 | The simulation routes on undirected connections, the graph undirected centrality is computed on | Two of the score's parts are aligned with that comparator | verified (code, B4 check) |
 | The exposure cap is enforced on the tuning networks only | The chosen weights are slightly more exposed out of sample, in both stages | verified |
+| The j2 sample can show only hard-No disagreements, since Mostly No passes Filter 1 | 0 of 133 bounds the hard rejections the laptop missed (at most 2.7% at 95%), not its levels, which differed on 127 of 133 | verified (the challenge) |
+| The validation read every rejected card but a fifth of the passed ones | It could add candidates for certain and remove them only by sampling; the sample found none to remove | verified (the challenge) |
+| B4's expectations were written after B3's results were known | Their "as expected" is weaker support than B3's, written before any run | verified (the challenge) |
 | The comparators, the variant and §8's counts are descriptive, with no test | Not to be presented as tested findings | verified (D51 item 12) |
 | The risk-blind weights, the variant and the comparators were not run on Stage 2 | No robustness evidence for those results | verified (D52; D54 item 9) |
 | Candidates scored by a 4B laptop model and validated by an AI agent, not a human; V was a per-type calibration | Disclosed; no effect on these results (L equals the path rule) | verified (D51 item 7; plan §8) |
@@ -430,6 +459,7 @@ Because L equals the path rule on all 80 networks (§4), the study's results do 
 - That the defaults are optimal, or equivalent to the tuned weights. No difference was detected; equality was not shown.
 - That the variant is better than greedy (it cannot score lower by construction; D51 item 17).
 - That the candidate sets were reviewed by a human (D51 item 7).
+- That the laptop model alone gives the same candidates: it would have left out 14 on-path machines, which the validation put back (§4).
 - That the risk-blind weights improve the score "only by" placing more exposed decoys: use the label "improves, with more exposure" (D53's addition).
 - Anything about real attack paths beyond these two path sources and this generator.
 - Any of §8 as a tested finding.
@@ -445,7 +475,8 @@ Because L equals the path rule on all 80 networks (§4), the study's results do 
 
 | Question | Answer, with where the evidence is |
 |---|---|
-| Isn't "no difference" just low power? | Partly possible for a moderate effect (8.5), but the median gain is bounded at 0.012–0.024 (6.2, 7.2), the wins did not recur across path models (8.3), and where the deployment changed the tuned weights mostly lost (8.4). |
+| Isn't "no difference" just low power? | Partly possible for a moderate effect (8.5), but the median gain is bounded at 0.012–0.024 (6.2, 7.2), the wins did not recur across path models (8.3), and where the deployment changed the tuned weights mostly lost (8.4). Tests that weigh the size of each difference also find nothing (Wilcoxon p = 0.84 and 0.39; the 95% interval for the mean gain tops out at 0.015), and in B3 the declared sign test was the one most favourable to the tuned weights (8.6). |
+| Why a sign test, not a t-test or Wilcoxon? | It was fixed before any run (D51 item 12) and assumes nothing about the shape of the differences. After the results, the other tests were run on the saved differences for comparison, and all agree (8.6). |
 | Why not just use centrality? | On interception of unseen attacks in our synthetic networks, centrality does better, and we report it (8.1). The optimiser adds a declared threat model, zones and conduits, risk and cost pricing, a stopping rule and checked explanations (9.3), which the score does not value. Whether that is worth the gap is an operator's choice. Since D41 the claim says "evaluated against" the baselines, not "validated against" or "beats". |
 | Why does centrality win? | Greedy fits the known paths, while chokepoints also lie on unseen routes; the simulation's routes are undirected, as undirected betweenness is; the score does not charge for decoys or detectability; and we picked the strongest centrality on purpose (9.2). |
 | Were the results cherry-picked? | No: inputs frozen and hashed first, the choice committed before testing, Stage 2's analysis frozen before it ran, nothing re-run, two independent recomputations (§5). |
@@ -487,5 +518,15 @@ Files and the commit that holds them; SHA-256 from `data/tuning/ledger.csv`, whe
 | `data/freeze/tuning-manifest.json` (125 files) | `7454b784…3322` | `ecd90db` | both checks |
 | `docs/00-decisions-log.md`: D51, D52, D53, D54 | in `ledger.csv` | D53 `c1d2fa2`, D54 `8a0a145`; checked statuses `ecd90db`, `51744bc` | both checks |
 | `data/tuning/handoffs/B3-check.md`, `B4-check.md` | in `ledger.csv` | `6b94758`, `51744bc` | — |
+| `data/tuning/handoffs/X-challenge.md` and `data/tuning/challenge/` (the challenge's log, scripts and outputs, and an archive of the B3 and B4 checks' scripts) | in `ledger.csv` | in `ledger.csv` | — |
 
-*Status: written on 2 December 2026 from checked files; no stage run, no frozen file changed. The B3 and B4 numbers are verified; §8 is post hoc and labelled; interpretations are marked likely. Reference: D26, D33, D37, D41, D45, D49, D51–D54, plan §2, §4, §9, `03-tuning-study.md`, `data/tuning/tasks/RP.md` §6.*
+## 14. What the challenge changed
+
+The thread "Challenge and re-verify all tuning results" (2 December 2026) tried to break every claim here; its log, with each challenge, its verdict and its evidence, is `data/tuning/handoffs/X-challenge.md`, and its code and outputs are in `data/tuning/challenge/`. It ran no study stage and changed no frozen file or result. What it found:
+
+- **Held:** every verdict and every number of B3, B4 and §8, recomputed from the saved cells with separate code (one exception below); every saved per-network result (tuning 40, test 40, Stage 2 40), all 80 networks and all 40 Stage 2 path sets reproduced exactly by the frozen code, in a scratch folder; all 169 ledger rows and all 125 frozen files; the order of commits and pushes (GitHub's log shows 70 pushes in one unbroken fast-forward chain since the branch was made, with no force-push); the exposure cap, the tie rule and the fairness of the centrality comparison (same candidates, same budget).
+- **Corrected:** the coverage-only optimiser's mean exposure, 0.437, not 0.438 (§6.4; D53's addition).
+- **Reworded, so that no sentence claims more than the data show:** §0 items 3, 5 and 6; the validation's effect and the meaning of 0 of 133 (§4); the 40/40/40 split of exposed devices (§2); the 17-to-11 split (§8.4); "not a search failure" (§9.2); centrality's use of the paths (§9.3); the merge's timing (§0).
+- **Added:** §8.6 (other tests), §8.7 (selection), the note on B4's expectations (§7.4), three rows of §10, one of §11.2 and one of §11.4.
+
+*Status: written on 2 December 2026 from checked files; no stage run, no frozen file changed. The B3 and B4 numbers are verified; §8 is post hoc and labelled; interpretations are marked likely. Challenged and re-verified the same day (§14). Reference: D26, D33, D37, D41, D45, D49, D51–D54, plan §2, §4, §9, `03-tuning-study.md`, `data/tuning/tasks/RP.md` §6.*
