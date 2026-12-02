@@ -122,7 +122,8 @@
   "data/tuning/review/packets/77.json": "ee0288da749e0fb76e3f747b1b8fd8f9e5cc6483a5c408896be9e13d7f5a9e5e",
   "data/tuning/review/packets/78.json": "6ca01db8fc8c6b08bd3d75af6fcb08a5700737491e1562e149e47452edfa5cbe",
   "data/tuning/review/packets/79.json": "53877ffbb8649fec5231bfbe43d608dae0a8ef9dcf2e386bdaacc5be38de1b12",
-  "data/tuning/review/packets/80.json": "86bd8d998d5181c0c5826f7cb806b97ee9fa677dda5069157c02b13f10d9e11a"
+  "data/tuning/review/packets/80.json": "86bd8d998d5181c0c5826f7cb806b97ee9fa677dda5069157c02b13f10d9e11a",
+  "data/tuning/review/candidates.csv": "48a189780343b563ad41dc8c37e55b00a8707c8d5b90457782be066062ad41d3"
  },
  "history": [
   {
@@ -258,6 +259,14 @@
     "data/tuning/review/packets/80.json",
     "data/tuning/review/packets/9.json",
     "data/tuning/review/packets/SHA256SUMS"
+   ]
+  },
+  {
+   "stage": "G2",
+   "at": "2026-12-02T15:29:38Z",
+   "commit": "603ea773f5eee4b9a9b54685c6e02aebcb1a0f33",
+   "added": [
+    "data/tuning/review/candidates.csv"
    ]
   }
  ]
