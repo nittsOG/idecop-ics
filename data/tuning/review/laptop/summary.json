@@ -1,0 +1,487 @@
+{
+ "networks": [
+  {
+   "network": 1,
+   "cards": 10,
+   "failed": 0,
+   "seconds": 254.3
+  },
+  {
+   "network": 2,
+   "cards": 12,
+   "failed": 0,
+   "seconds": 253.8
+  },
+  {
+   "network": 3,
+   "cards": 12,
+   "failed": 0,
+   "seconds": 259.2
+  },
+  {
+   "network": 4,
+   "cards": 13,
+   "failed": 0,
+   "seconds": 291.6
+  },
+  {
+   "network": 5,
+   "cards": 12,
+   "failed": 0,
+   "seconds": 269.3
+  },
+  {
+   "network": 6,
+   "cards": 14,
+   "failed": 0,
+   "seconds": 260.6
+  },
+  {
+   "network": 7,
+   "cards": 13,
+   "failed": 0,
+   "seconds": 265.3
+  },
+  {
+   "network": 8,
+   "cards": 12,
+   "failed": 0,
+   "seconds": 247.4
+  },
+  {
+   "network": 9,
+   "cards": 11,
+   "failed": 0,
+   "seconds": 217.5
+  },
+  {
+   "network": 10,
+   "cards": 13,
+   "failed": 0,
+   "seconds": 272.9
+  },
+  {
+   "network": 11,
+   "cards": 13,
+   "failed": 0,
+   "seconds": 278.6
+  },
+  {
+   "network": 12,
+   "cards": 10,
+   "failed": 0,
+   "seconds": 242.7
+  },
+  {
+   "network": 13,
+   "cards": 11,
+   "failed": 0,
+   "seconds": 255.0
+  },
+  {
+   "network": 14,
+   "cards": 10,
+   "failed": 0,
+   "seconds": 267.9
+  },
+  {
+   "network": 15,
+   "cards": 13,
+   "failed": 0,
+   "seconds": 264.3
+  },
+  {
+   "network": 16,
+   "cards": 9,
+   "failed": 0,
+   "seconds": 252.6
+  },
+  {
+   "network": 17,
+   "cards": 15,
+   "failed": 0,
+   "seconds": 324.1
+  },
+  {
+   "network": 18,
+   "cards": 15,
+   "failed": 0,
+   "seconds": 348.4
+  },
+  {
+   "network": 19,
+   "cards": 14,
+   "failed": 0,
+   "seconds": 290.7
+  },
+  {
+   "network": 20,
+   "cards": 9,
+   "failed": 0,
+   "seconds": 237.6
+  },
+  {
+   "network": 21,
+   "cards": 15,
+   "failed": 0,
+   "seconds": 339.4
+  },
+  {
+   "network": 22,
+   "cards": 11,
+   "failed": 0,
+   "seconds": 258.3
+  },
+  {
+   "network": 23,
+   "cards": 10,
+   "failed": 0,
+   "seconds": 232.3
+  },
+  {
+   "network": 24,
+   "cards": 13,
+   "failed": 0,
+   "seconds": 280.8
+  },
+  {
+   "network": 25,
+   "cards": 11,
+   "failed": 0,
+   "seconds": 253.0
+  },
+  {
+   "network": 26,
+   "cards": 12,
+   "failed": 0,
+   "seconds": 294.6
+  },
+  {
+   "network": 27,
+   "cards": 13,
+   "failed": 0,
+   "seconds": 262.4
+  },
+  {
+   "network": 28,
+   "cards": 12,
+   "failed": 0,
+   "seconds": 281.3
+  },
+  {
+   "network": 29,
+   "cards": 11,
+   "failed": 0,
+   "seconds": 262.1
+  },
+  {
+   "network": 30,
+   "cards": 11,
+   "failed": 0,
+   "seconds": 268.2
+  },
+  {
+   "network": 31,
+   "cards": 10,
+   "failed": 0,
+   "seconds": 249.7
+  },
+  {
+   "network": 32,
+   "cards": 13,
+   "failed": 0,
+   "seconds": 281.9
+  },
+  {
+   "network": 33,
+   "cards": 14,
+   "failed": 0,
+   "seconds": 287.9
+  },
+  {
+   "network": 34,
+   "cards": 8,
+   "failed": 0,
+   "seconds": 212.1
+  },
+  {
+   "network": 35,
+   "cards": 10,
+   "failed": 0,
+   "seconds": 220.4
+  },
+  {
+   "network": 36,
+   "cards": 9,
+   "failed": 0,
+   "seconds": 229.8
+  },
+  {
+   "network": 37,
+   "cards": 11,
+   "failed": 0,
+   "seconds": 308.2
+  },
+  {
+   "network": 38,
+   "cards": 13,
+   "failed": 0,
+   "seconds": 266.0
+  },
+  {
+   "network": 39,
+   "cards": 13,
+   "failed": 0,
+   "seconds": 282.2
+  },
+  {
+   "network": 40,
+   "cards": 10,
+   "failed": 0,
+   "seconds": 251.5
+  },
+  {
+   "network": 41,
+   "cards": 7,
+   "failed": 0,
+   "seconds": 191.6
+  },
+  {
+   "network": 42,
+   "cards": 9,
+   "failed": 0,
+   "seconds": 232.1
+  },
+  {
+   "network": 43,
+   "cards": 12,
+   "failed": 0,
+   "seconds": 275.6
+  },
+  {
+   "network": 44,
+   "cards": 9,
+   "failed": 0,
+   "seconds": 253.9
+  },
+  {
+   "network": 45,
+   "cards": 11,
+   "failed": 0,
+   "seconds": 280.6
+  },
+  {
+   "network": 46,
+   "cards": 11,
+   "failed": 0,
+   "seconds": 248.4
+  },
+  {
+   "network": 47,
+   "cards": 9,
+   "failed": 0,
+   "seconds": 248.6
+  },
+  {
+   "network": 48,
+   "cards": 11,
+   "failed": 0,
+   "seconds": 258.7
+  },
+  {
+   "network": 49,
+   "cards": 10,
+   "failed": 0,
+   "seconds": 254.0
+  },
+  {
+   "network": 50,
+   "cards": 12,
+   "failed": 0,
+   "seconds": 272.6
+  },
+  {
+   "network": 51,
+   "cards": 12,
+   "failed": 0,
+   "seconds": 294.6
+  },
+  {
+   "network": 52,
+   "cards": 10,
+   "failed": 0,
+   "seconds": 246.0
+  },
+  {
+   "network": 53,
+   "cards": 11,
+   "failed": 0,
+   "seconds": 261.8
+  },
+  {
+   "network": 54,
+   "cards": 10,
+   "failed": 0,
+   "seconds": 249.2
+  },
+  {
+   "network": 55,
+   "cards": 12,
+   "failed": 0,
+   "seconds": 265.5
+  },
+  {
+   "network": 56,
+   "cards": 13,
+   "failed": 0,
+   "seconds": 293.6
+  },
+  {
+   "network": 57,
+   "cards": 11,
+   "failed": 0,
+   "seconds": 282.3
+  },
+  {
+   "network": 58,
+   "cards": 13,
+   "failed": 0,
+   "seconds": 287.7
+  },
+  {
+   "network": 59,
+   "cards": 12,
+   "failed": 0,
+   "seconds": 261.1
+  },
+  {
+   "network": 60,
+   "cards": 10,
+   "failed": 0,
+   "seconds": 252.4
+  },
+  {
+   "network": 61,
+   "cards": 11,
+   "failed": 0,
+   "seconds": 252.6
+  },
+  {
+   "network": 62,
+   "cards": 11,
+   "failed": 0,
+   "seconds": 250.9
+  },
+  {
+   "network": 63,
+   "cards": 10,
+   "failed": 0,
+   "seconds": 244.8
+  },
+  {
+   "network": 64,
+   "cards": 11,
+   "failed": 0,
+   "seconds": 229.0
+  },
+  {
+   "network": 65,
+   "cards": 13,
+   "failed": 0,
+   "seconds": 276.4
+  },
+  {
+   "network": 66,
+   "cards": 15,
+   "failed": 0,
+   "seconds": 304.3
+  },
+  {
+   "network": 67,
+   "cards": 9,
+   "failed": 0,
+   "seconds": 214.3
+  },
+  {
+   "network": 68,
+   "cards": 8,
+   "failed": 0,
+   "seconds": 247.9
+  },
+  {
+   "network": 69,
+   "cards": 11,
+   "failed": 0,
+   "seconds": 253.4
+  },
+  {
+   "network": 70,
+   "cards": 14,
+   "failed": 0,
+   "seconds": 296.4
+  },
+  {
+   "network": 71,
+   "cards": 11,
+   "failed": 0,
+   "seconds": 219.7
+  },
+  {
+   "network": 72,
+   "cards": 10,
+   "failed": 0,
+   "seconds": 222.0
+  },
+  {
+   "network": 73,
+   "cards": 15,
+   "failed": 0,
+   "seconds": 298.7
+  },
+  {
+   "network": 74,
+   "cards": 14,
+   "failed": 0,
+   "seconds": 293.7
+  },
+  {
+   "network": 75,
+   "cards": 13,
+   "failed": 0,
+   "seconds": 278.5
+  },
+  {
+   "network": 76,
+   "cards": 10,
+   "failed": 0,
+   "seconds": 236.2
+  },
+  {
+   "network": 77,
+   "cards": 10,
+   "failed": 0,
+   "seconds": 219.6
+  },
+  {
+   "network": 78,
+   "cards": 11,
+   "failed": 0,
+   "seconds": 237.3
+  },
+  {
+   "network": 79,
+   "cards": 11,
+   "failed": 0,
+   "seconds": 235.1
+  },
+  {
+   "network": 80,
+   "cards": 14,
+   "failed": 0,
+   "seconds": 278.7
+  }
+ ],
+ "cards": 918,
+ "failed": 0,
+ "seconds": 20975.8
+}
