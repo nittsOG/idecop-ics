@@ -44,6 +44,8 @@ Where the September plan had an estimate, it is kept; that plan called its estim
 
 *1 December 2026: T1 finishes by 19 December 2026 (your deadline). T2 and T3 are not part of the tuning study's plan and have no slot before that date; whether either is done is not decided.*
 
+*2 December 2026 (branch `tuning-study`): T1 is done. B3 and B4 ran and were independently checked, and the results are written up in `03-tuning-study-results.md` (RP milestone 11): the default weights stand. The branch's ready-to-merge check (RP milestone 12, planned for 15 December) follows in `data/tuning/handoffs/W.md`. After it, what is left of T1 is your merge into main. T2 and T3 are still undecided.*
+
 ### 2.2 Testing and tuning — about 2.5 to 6.5 WU
 
 | # | Task | WU | Notes |

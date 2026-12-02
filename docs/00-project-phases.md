@@ -81,6 +81,13 @@ Guide review cycles, viva preparation, formatting to NFSU's submission requireme
 
 ## Where we are right now
 
+**Update, the tuning study's results (2 December 2026, branch `tuning-study`).**
+- *Testing and tuning (T1) is done,* about ten days ahead of the re-plan: the build (D52), the laptop scoring and its validation, the run (B3, D53) and the robustness run (B4, D54), each independently checked.
+- *The answer:* re-tuning the five weights did not beat the defaults on 40 unseen networks (no difference detected, 20/9/11, p = 0.15), and the same held with rule-drawn paths (15/15/10, p = 0.42). The default weights stand.
+- *After the fact, labelled post hoc:* undirected centrality scored higher than the optimiser on 38 of 40 test networks, and the optimiser higher than random on 32 of 40. The thesis reports it with the framing in `03-tuning-study-results.md` §9 and §11.
+- *Written:* `03-tuning-study-results.md` (RP milestone 11). The ready-to-merge check (milestone 12) follows in `data/tuning/handoffs/W.md`.
+- *Next:* you merge `tuning-study` into main (`--no-ff`) and sync the three Project Knowledge files that changed (`00-project-index.md`, `00-project-phases.md`, `00-decisions-log.md`); then the thesis (Phase E).
+
 **Update, D51 (30 November 2026, branch `tuning-study`).**
 - *Testing and tuning (T1) is under way* as a Claude Code project, run from `03-tuning-execution-plan.md`. Python 3.14 replaces 3.13 (D50).
 - *Batch R* built the attack catalogue (`03-attack-catalogue.md`): 22 documented incidents, 12 routes. P5's route has no documented incident and is dropped from the catalogue by your decision; the testbed keeps P5.
