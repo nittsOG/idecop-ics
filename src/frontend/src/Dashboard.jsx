@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import "./Dashboard.css";
+import PlantGraph from "./PlantGraph.jsx";
 
 // Screen 1 — the single-run dashboard, per 02-prototype-architecture.md §3.
 // Real graph + real optimizer results, via the tested /graph, /optimize,
@@ -13,15 +14,10 @@ const METHODS = [
   { key: "proposed_greedy", label: "Proposed" },
 ];
 
-// Fixed positions for the 11-node testbed graph — mirrors the zone layout
-// in testbed-architecture.md (external → DMZ → supervisory → control).
-const LAYOUT = {
-  "Attacker": [190, 20], "OT Firewall": [190, 80],
-  "DMZ Jump Host": [110, 150], "Historian": [270, 150],
-  "Engineering WS": [60, 230], "Engineering WS-2": [160, 230], "HMI": [260, 230],
-  "PLC-01": [60, 310], "PLC-02": [160, 310], "PLC-03 (RTU)": [260, 310],
-  "Backup Control Switch": [330, 270],
-};
+// D55 (§7 (e)): the graph is drawn by PlantGraph, which keeps the testbed's fixed
+// positions (testbed-architecture.md's zone layout) and lays any other plant out
+// by zone bands. The budget is chosen here per run (§3); it was fixed at 2.
+const BUDGETS = [1, 2, 3, 4, 5, 6];
 
 function MetricCard({ label, value }) {
   return (
@@ -35,6 +31,7 @@ function MetricCard({ label, value }) {
 export default function Dashboard() {
   const [graph, setGraph] = useState(null);
   const [method, setMethod] = useState("proposed_greedy");
+  const [budget, setBudget] = useState(2);
   const [run, setRun] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
@@ -68,7 +65,7 @@ export default function Dashboard() {
       const optRes = await fetch(`${API}/optimize`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ method, budget: 2 }),
+        body: JSON.stringify({ method, budget }),
       });
       // D26: the API explains why it refuses (empty or unreviewed candidate set), so show that text.
       if (!optRes.ok) {
@@ -105,6 +102,11 @@ export default function Dashboard() {
   if (!graph) return <div className="dash"><p>Loading graph…</p></div>;
 
   const placedIds = new Set((run?.placements ?? []).map((p) => p.asset_id));
+  const nameOf = new Map(graph.assets.map((a) => [a.asset_id, a.name]));
+  const placedNames = new Set([...placedIds].map((id) => nameOf.get(id)));
+  const graphEdges = graph.edges.map((e) => ({ from: nameOf.get(e.source_asset_id), to: nameOf.get(e.target_asset_id) }));
+  const graphAssets = graph.assets.map((a) => ({ name: a.name, zone: a.zone, type: a.asset_type }));
+  const db = graph.database;
 
   return (
     <div className="dash">
@@ -118,6 +120,12 @@ export default function Dashboard() {
             {m.label}
           </button>
         ))}
+        <label className="budget">
+          Budget{" "}
+          <select value={budget} onChange={(e) => setBudget(Number(e.target.value))} aria-label="Budget">
+            {BUDGETS.map((b) => <option key={b} value={b}>{b}</option>)}
+          </select>
+        </label>
         <button className="btn btn-run" onClick={runOptimize} disabled={loading}>
           {loading ? "Running…" : "Run"}
         </button>
@@ -125,28 +133,9 @@ export default function Dashboard() {
 
       <div className="dash-grid">
         <div className="panel graph-panel">
-          <svg width="100%" viewBox="0 0 400 350" role="img" aria-label="Network graph">
-            {graph.edges.map((e, i) => {
-              const src = graph.assets.find((a) => a.asset_id === e.source_asset_id);
-              const tgt = graph.assets.find((a) => a.asset_id === e.target_asset_id);
-              if (!src || !tgt || !LAYOUT[src.name] || !LAYOUT[tgt.name]) return null;
-              const [x1, y1] = LAYOUT[src.name];
-              const [x2, y2] = LAYOUT[tgt.name];
-              return <line key={i} x1={x1} y1={y1} x2={x2} y2={y2} stroke="#d0d0d0" strokeWidth="1" />;
-            })}
-            {graph.assets.map((a) => {
-              const pos = LAYOUT[a.name];
-              if (!pos) return null;
-              const [x, y] = pos;
-              const placed = placedIds.has(a.asset_id);
-              return (
-                <g key={a.asset_id}>
-                  <circle cx={x} cy={y} r={placed ? 12 : 9} fill={placed ? "#1D9E75" : "#b9b9b9"} />
-                  <text x={x} y={y + 22} textAnchor="middle" fontSize="9" fill="#555">{a.name}</text>
-                </g>
-              );
-            })}
-          </svg>
+          <PlantGraph zones={graph.zones ?? []} assets={graphAssets} edges={graphEdges} placed={placedNames}
+                      testbedLayout width={400} />
+          {db && !db.testbed && <p className="hint db-note">Plant: {db.plant ?? db.path}</p>}
         </div>
 
         <div className="panel side-panel">

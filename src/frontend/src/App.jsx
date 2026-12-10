@@ -2,13 +2,16 @@ import { useState } from "react";
 import Dashboard from "./Dashboard.jsx";
 import PlausibilityReview from "./PlausibilityReview.jsx";
 import SensitivitySweep from "./SensitivitySweep.jsx";
+import PlantInput from "./PlantInput.jsx";
 
 // The three screens of 02-prototype-architecture.md §3: the Dashboard (Screen 1),
-// the sensitivity sweep (Screen 2, D46) and the Plausibility Review (Screen 3).
+// the sensitivity sweep (Screen 2, D46) and the Plausibility Review (Screen 3),
+// and the Plant input screen (D55, docs/04-plant-data-input.md §12).
 const SCREENS = {
   dashboard: { label: "Dashboard", element: <Dashboard /> },
   sweep: { label: "Sensitivity Sweep", element: <SensitivitySweep /> },
   review: { label: "Plausibility Review", element: <PlausibilityReview /> },
+  plant: { label: "Plant input", element: <PlantInput /> },
 };
 
 export default function App() {

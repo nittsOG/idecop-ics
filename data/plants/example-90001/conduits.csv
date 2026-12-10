@@ -1,0 +1,5 @@
+﻿zone_a,zone_b,description
+External,OT DMZ,Firewall rules
+OT DMZ,Supervisory,DMZ to Supervisory rules
+Supervisory,Control,Supervisory to Control rules
+OT DMZ,Control,Vendor maintenance and failover route

@@ -23,3 +23,6 @@
 
 .hint, .error { color: #666; font-size: 14px; }
 .error { color: #b3261e; }
+.budget { font-size: 13px; display: flex; align-items: center; gap: 4px; margin-left: auto; }
+.budget + .btn-run { margin-left: 0; }
+.db-note { font-size: 12px; margin: 8px 0 0; }

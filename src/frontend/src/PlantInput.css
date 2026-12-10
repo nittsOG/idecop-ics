@@ -1,0 +1,36 @@
+/* The Plant input screen (D55, docs/04-plant-data-input.md §12). */
+.pi { max-width: 1240px; margin: 0 auto; padding: 20px 16px; font-family: -apple-system, "Segoe UI", sans-serif; font-size: 13px; text-align: left; }
+.pi-toolbar { align-items: center; }
+.pi-toolbar select { padding: 5px 8px; border-radius: 8px; border: 1px solid #c9c9c9; }
+.pi-file { display: inline-flex; align-items: center; line-height: 1.2; padding: 6px 14px; }
+.pi-grid { display: grid; grid-template-columns: 2.2fr 1fr; gap: 14px; align-items: start; }
+.pi-side { max-height: 640px; overflow: auto; }
+.pi-form h3 { margin: 0 0 8px; font-size: 14px; }
+.pi-field { display: flex; flex-direction: column; gap: 2px; margin-bottom: 8px; font-size: 12px; color: #555; }
+.pi-field input, .pi-field select, .pi-field textarea, .pi-row input, .pi-row select, .pi-table td input, .pi-table td select {
+  font: inherit; padding: 4px 6px; border: 1px solid #ccc; border-radius: 6px; color: #1a1a1a; background: #fff; }
+.pi-field textarea, .pi-row textarea { font: inherit; width: 100%; box-sizing: border-box; }
+.pi-fr { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px 8px; }
+.pi-fr input { width: 100%; box-sizing: border-box; }
+.pi-check { display: flex; gap: 6px; align-items: flex-start; font-size: 12px; margin: 6px 0 10px; }
+.pi-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 8px 0; }
+.pi-actions input[type="number"] { width: 64px; margin-left: 4px; }
+.pi-box { border: 1px solid #e2e2e2; border-radius: 10px; padding: 10px; margin: 10px 0; background: #fcfcfc; }
+.pi-build p { margin: 6px 0; }
+.pi-row { display: flex; gap: 8px; align-items: center; justify-content: space-between; margin: 6px 0; }
+.pi-row-wide textarea { flex: 1; }
+.pi-hint { color: #777; font-size: 12px; }
+.pi-message { color: #0F6E56; font-size: 13px; }
+.pi-db { font-size: 12px; color: #555; display: flex; gap: 8px; align-items: center; }
+.pi-small { padding: 2px 8px; font-size: 11px; }
+.pi-issues { margin-top: 14px; }
+.pi-issues ul { margin: 6px 0 0; padding-left: 18px; max-height: 220px; overflow: auto; }
+.pi-issues li { cursor: pointer; margin: 2px 0; font-size: 12px; }
+.pi-warn { color: #8a5300; }
+.pi-ok { color: #0F6E56; }
+.pi-table { display: flex; flex-direction: column; gap: 10px; }
+.pi-table table { border-collapse: collapse; width: 100%; }
+.pi-table th { text-align: left; font-weight: 600; font-size: 11px; color: #666; padding: 2px 4px; }
+.pi-table td { padding: 2px 4px; }
+.pi-table td input { width: 100%; box-sizing: border-box; }
+.pi-profile, .pi-path { border: 1px solid #e2e2e2; border-radius: 10px; padding: 10px; background: #fff; }

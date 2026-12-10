@@ -1,0 +1,5 @@
+﻿zone,kind,purdue_level,FR1,FR2,FR3,FR4,FR5,FR6,FR7
+External,external,—,,,,,,,
+OT DMZ,dmz,3.5,,,,,,,
+Supervisory,supervisory,3,,,,,,,
+Control,control,1-2,,,,,,,

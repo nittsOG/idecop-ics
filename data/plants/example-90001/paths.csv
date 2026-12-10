@@ -1,0 +1,79 @@
+﻿path,description,target,step,asset,tactic,technique_id,technique_name
+T1,Stuxnet-class: engineering-workflow-mediated physical sabotage,PLC-01,1,Engineering WS,Initial Access,T1091,Replication Through Removable Media
+T1,Stuxnet-class: engineering-workflow-mediated physical sabotage,PLC-01,2,Engineering WS,Execution,T1203,Exploitation for Client Execution
+T1,Stuxnet-class: engineering-workflow-mediated physical sabotage,PLC-01,3,PLC-01,Lateral Movement,,Program download to PLC
+T1,Stuxnet-class: engineering-workflow-mediated physical sabotage,PLC-01,4,PLC-01,Impair Process Control,T0836,Modify Parameter
+T1,Stuxnet-class: engineering-workflow-mediated physical sabotage,PLC-01,5,HMI,Impact,T0832,Manipulation of View
+T2,Stuxnet-class: engineering-workflow-mediated physical sabotage,PLC-02,1,Engineering WS,Initial Access,T1091,Replication Through Removable Media
+T2,Stuxnet-class: engineering-workflow-mediated physical sabotage,PLC-02,2,Engineering WS,Execution,T1203,Exploitation for Client Execution
+T2,Stuxnet-class: engineering-workflow-mediated physical sabotage,PLC-02,3,PLC-02,Lateral Movement,,Program download to PLC
+T2,Stuxnet-class: engineering-workflow-mediated physical sabotage,PLC-02,4,PLC-02,Impair Process Control,T0836,Modify Parameter
+T2,Stuxnet-class: engineering-workflow-mediated physical sabotage,PLC-02,5,HMI,Impact,T0832,Manipulation of View
+T3,Workstation to PLC: a program download from an engineering workstation (Stuxnet 2010),PLC-01,1,Engineering WS,Initial Access,T0847,Replication Through Removable Media
+T3,Workstation to PLC: a program download from an engineering workstation (Stuxnet 2010),PLC-01,2,PLC-01,Impair Process Control,T0836,Modify Parameter
+T4,Workstation to PLC: a program download from an engineering workstation (Stuxnet 2010),PLC-02,1,Engineering WS,Initial Access,T0847,Replication Through Removable Media
+T4,Workstation to PLC: a program download from an engineering workstation (Stuxnet 2010),PLC-02,2,PLC-02,Impair Process Control,T0836,Modify Parameter
+T5,Industroyer2-class: protocol-specific direct grid impact,PLC-03 (RTU),1,DMZ Jump Host,Initial Access,T0822,External Remote Services
+T5,Industroyer2-class: protocol-specific direct grid impact,PLC-03 (RTU),2,PLC-03 (RTU),Execution,,IEC-104 protocol-specific module
+T5,Industroyer2-class: protocol-specific direct grid impact,PLC-03 (RTU),3,PLC-03 (RTU),Impair Process Control,T0836,Modify Parameter
+T5,Industroyer2-class: protocol-specific direct grid impact,PLC-03 (RTU),4,PLC-03 (RTU),Impair Process Control,T0806,Brute Force I/O
+T6,Industroyer2-class: protocol-specific direct grid impact,PLC-04 (RTU),1,DMZ Jump Host,Initial Access,T0822,External Remote Services
+T6,Industroyer2-class: protocol-specific direct grid impact,PLC-04 (RTU),2,PLC-04 (RTU),Execution,,IEC-104 protocol-specific module
+T6,Industroyer2-class: protocol-specific direct grid impact,PLC-04 (RTU),3,PLC-04 (RTU),Impair Process Control,T0836,Modify Parameter
+T6,Industroyer2-class: protocol-specific direct grid impact,PLC-04 (RTU),4,PLC-04 (RTU),Impair Process Control,T0806,Brute Force I/O
+T7,Industroyer2-class: protocol-specific direct grid impact,PLC-03 (RTU),1,DMZ Jump Host-2,Initial Access,T0822,External Remote Services
+T7,Industroyer2-class: protocol-specific direct grid impact,PLC-03 (RTU),2,PLC-03 (RTU),Execution,,IEC-104 protocol-specific module
+T7,Industroyer2-class: protocol-specific direct grid impact,PLC-03 (RTU),3,PLC-03 (RTU),Impair Process Control,T0836,Modify Parameter
+T7,Industroyer2-class: protocol-specific direct grid impact,PLC-03 (RTU),4,PLC-03 (RTU),Impair Process Control,T0806,Brute Force I/O
+T8,Industroyer2-class: protocol-specific direct grid impact,PLC-04 (RTU),1,DMZ Jump Host-2,Initial Access,T0822,External Remote Services
+T8,Industroyer2-class: protocol-specific direct grid impact,PLC-04 (RTU),2,PLC-04 (RTU),Execution,,IEC-104 protocol-specific module
+T8,Industroyer2-class: protocol-specific direct grid impact,PLC-04 (RTU),3,PLC-04 (RTU),Impair Process Control,T0836,Modify Parameter
+T8,Industroyer2-class: protocol-specific direct grid impact,PLC-04 (RTU),4,PLC-04 (RTU),Impair Process Control,T0806,Brute Force I/O
+T9,Reconnaissance-only: early-detection stress test,Engineering WS-2,1,OT Firewall,Initial Access,,External scan / perimeter probe
+T9,Reconnaissance-only: early-detection stress test,Engineering WS-2,2,Engineering WS-2,Discovery,,Network and remote system enumeration
+T10,Dragonfly-class: ICS data collection for later operations,Historian-2,1,Engineering WS,Initial Access,T0862,Supply Chain Compromise
+T10,Dragonfly-class: ICS data collection for later operations,Historian-2,2,Historian-2,Collection,T0811,Data from Information Repositories
+T10,Dragonfly-class: ICS data collection for later operations,Historian-2,3,Engineering WS,Collection,T0811,Data from Information Repositories
+T11,Dragonfly-class: ICS data collection for later operations,Historian,1,Engineering WS-2,Initial Access,T0862,Supply Chain Compromise
+T11,Dragonfly-class: ICS data collection for later operations,Historian,2,Historian,Collection,T0811,Data from Information Repositories
+T11,Dragonfly-class: ICS data collection for later operations,Historian,3,Engineering WS-2,Collection,T0811,Data from Information Repositories
+T12,"Jump host to HMI to PLC: remote access to an HMI, then process changes (Post Rock 2019; Oldsmar 2021)",PLC-01,1,DMZ Jump Host,Initial Access,T0822,External Remote Services
+T12,"Jump host to HMI to PLC: remote access to an HMI, then process changes (Post Rock 2019; Oldsmar 2021)",PLC-01,2,HMI,Execution,T0823,Graphical User Interface
+T12,"Jump host to HMI to PLC: remote access to an HMI, then process changes (Post Rock 2019; Oldsmar 2021)",PLC-01,3,PLC-01,Impact,T0831,Manipulation of Control
+T13,"Jump host to HMI to PLC: remote access to an HMI, then process changes (Post Rock 2019; Oldsmar 2021)",PLC-02,1,DMZ Jump Host,Initial Access,T0822,External Remote Services
+T13,"Jump host to HMI to PLC: remote access to an HMI, then process changes (Post Rock 2019; Oldsmar 2021)",PLC-02,2,HMI,Execution,T0823,Graphical User Interface
+T13,"Jump host to HMI to PLC: remote access to an HMI, then process changes (Post Rock 2019; Oldsmar 2021)",PLC-02,3,PLC-02,Impact,T0831,Manipulation of Control
+T14,"Jump host to HMI to PLC: remote access to an HMI, then process changes (Post Rock 2019; Oldsmar 2021)",PLC-01,1,DMZ Jump Host-2,Initial Access,T0822,External Remote Services
+T14,"Jump host to HMI to PLC: remote access to an HMI, then process changes (Post Rock 2019; Oldsmar 2021)",PLC-01,2,HMI,Execution,T0823,Graphical User Interface
+T14,"Jump host to HMI to PLC: remote access to an HMI, then process changes (Post Rock 2019; Oldsmar 2021)",PLC-01,3,PLC-01,Impact,T0831,Manipulation of Control
+T15,"Jump host to HMI to PLC: remote access to an HMI, then process changes (Post Rock 2019; Oldsmar 2021)",PLC-02,1,DMZ Jump Host-2,Initial Access,T0822,External Remote Services
+T15,"Jump host to HMI to PLC: remote access to an HMI, then process changes (Post Rock 2019; Oldsmar 2021)",PLC-02,2,HMI,Execution,T0823,Graphical User Interface
+T15,"Jump host to HMI to PLC: remote access to an HMI, then process changes (Post Rock 2019; Oldsmar 2021)",PLC-02,3,PLC-02,Impact,T0831,Manipulation of Control
+T16,"Jump host to HMI to RTU: remote access to an HMI, then commands to field devices (Ukraine 2015; Ukraine 2022)",PLC-03 (RTU),1,DMZ Jump Host,Initial Access,T0822,External Remote Services
+T16,"Jump host to HMI to RTU: remote access to an HMI, then commands to field devices (Ukraine 2015; Ukraine 2022)",PLC-03 (RTU),2,HMI,Lateral Movement,T0886,Remote Services
+T16,"Jump host to HMI to RTU: remote access to an HMI, then commands to field devices (Ukraine 2015; Ukraine 2022)",PLC-03 (RTU),3,PLC-03 (RTU),Impair Process Control,T1692.001,Unauthorized Message: Command Message
+T17,"Jump host to HMI to RTU: remote access to an HMI, then commands to field devices (Ukraine 2015; Ukraine 2022)",PLC-04 (RTU),1,DMZ Jump Host,Initial Access,T0822,External Remote Services
+T17,"Jump host to HMI to RTU: remote access to an HMI, then commands to field devices (Ukraine 2015; Ukraine 2022)",PLC-04 (RTU),2,HMI,Lateral Movement,T0886,Remote Services
+T17,"Jump host to HMI to RTU: remote access to an HMI, then commands to field devices (Ukraine 2015; Ukraine 2022)",PLC-04 (RTU),3,PLC-04 (RTU),Impair Process Control,T1692.001,Unauthorized Message: Command Message
+T18,"Jump host to HMI to RTU: remote access to an HMI, then commands to field devices (Ukraine 2015; Ukraine 2022)",PLC-03 (RTU),1,DMZ Jump Host-2,Initial Access,T0822,External Remote Services
+T18,"Jump host to HMI to RTU: remote access to an HMI, then commands to field devices (Ukraine 2015; Ukraine 2022)",PLC-03 (RTU),2,HMI,Lateral Movement,T0886,Remote Services
+T18,"Jump host to HMI to RTU: remote access to an HMI, then commands to field devices (Ukraine 2015; Ukraine 2022)",PLC-03 (RTU),3,PLC-03 (RTU),Impair Process Control,T1692.001,Unauthorized Message: Command Message
+T19,"Jump host to HMI to RTU: remote access to an HMI, then commands to field devices (Ukraine 2015; Ukraine 2022)",PLC-04 (RTU),1,DMZ Jump Host-2,Initial Access,T0822,External Remote Services
+T19,"Jump host to HMI to RTU: remote access to an HMI, then commands to field devices (Ukraine 2015; Ukraine 2022)",PLC-04 (RTU),2,HMI,Lateral Movement,T0886,Remote Services
+T19,"Jump host to HMI to RTU: remote access to an HMI, then commands to field devices (Ukraine 2015; Ukraine 2022)",PLC-04 (RTU),3,PLC-04 (RTU),Impair Process Control,T1692.001,Unauthorized Message: Command Message
+T20,Jump host to workstation to PLC: through an engineering workstation to a controller (TRITON 2017),PLC-01,1,DMZ Jump Host,Initial Access,T1078,Valid Accounts
+T20,Jump host to workstation to PLC: through an engineering workstation to a controller (TRITON 2017),PLC-01,2,Engineering WS,Lateral Movement,T0886,Remote Services
+T20,Jump host to workstation to PLC: through an engineering workstation to a controller (TRITON 2017),PLC-01,3,PLC-01,Lateral Movement,T0843,Program Download
+T21,Jump host to workstation to PLC: through an engineering workstation to a controller (TRITON 2017),PLC-02,1,DMZ Jump Host,Initial Access,T1078,Valid Accounts
+T21,Jump host to workstation to PLC: through an engineering workstation to a controller (TRITON 2017),PLC-02,2,Engineering WS,Lateral Movement,T0886,Remote Services
+T21,Jump host to workstation to PLC: through an engineering workstation to a controller (TRITON 2017),PLC-02,3,PLC-02,Lateral Movement,T0843,Program Download
+T22,Internet-exposed PLC: direct access through the perimeter (Unitronics 2023; FrostyGoop 2024),PLC-02,1,OT Firewall,Initial Access,T0883,Internet Accessible Device
+T22,Internet-exposed PLC: direct access through the perimeter (Unitronics 2023; FrostyGoop 2024),PLC-02,2,PLC-02,Impair Process Control,T1692.001,Unauthorized Message: Command Message
+T23,Jump host to HMI: wiper or screen capture on an HMI (Ukraine 2015; Industroyer2 2022; Dragonfly 2.0 2017),HMI,1,DMZ Jump Host,Initial Access,T0822,External Remote Services
+T23,Jump host to HMI: wiper or screen capture on an HMI (Ukraine 2015; Industroyer2 2022; Dragonfly 2.0 2017),HMI,2,HMI,Inhibit Response Function,T0809,Data Destruction
+T24,Jump host to HMI: wiper or screen capture on an HMI (Ukraine 2015; Industroyer2 2022; Dragonfly 2.0 2017),HMI-2,1,DMZ Jump Host,Initial Access,T0822,External Remote Services
+T24,Jump host to HMI: wiper or screen capture on an HMI (Ukraine 2015; Industroyer2 2022; Dragonfly 2.0 2017),HMI-2,2,HMI-2,Inhibit Response Function,T0809,Data Destruction
+T25,Jump host to HMI: wiper or screen capture on an HMI (Ukraine 2015; Industroyer2 2022; Dragonfly 2.0 2017),HMI,1,DMZ Jump Host-2,Initial Access,T0822,External Remote Services
+T25,Jump host to HMI: wiper or screen capture on an HMI (Ukraine 2015; Industroyer2 2022; Dragonfly 2.0 2017),HMI,2,HMI,Inhibit Response Function,T0809,Data Destruction
+T26,Jump host to HMI: wiper or screen capture on an HMI (Ukraine 2015; Industroyer2 2022; Dragonfly 2.0 2017),HMI-2,1,DMZ Jump Host-2,Initial Access,T0822,External Remote Services
+T26,Jump host to HMI: wiper or screen capture on an HMI (Ukraine 2015; Industroyer2 2022; Dragonfly 2.0 2017),HMI-2,2,HMI-2,Inhibit Response Function,T0809,Data Destruction

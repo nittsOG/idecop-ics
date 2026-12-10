@@ -355,7 +355,8 @@ export default function PlausibilityReview() {
         </div>
       )}
 
-      <h2>Blind cards — score these first</h2>
+      {/* D55: a plant's database has no blind cards (they are the testbed's study instrument, D26). */}
+      {blind.length > 0 && <h2>Blind cards — score these first</h2>}
       {blind.map((c) => (
         <CandidateCard key={`${c.asset_id}-${c.confirmed_at ?? ""}-${c.ai_model ?? ""}`} candidate={c} onSaved={load} />
       ))}
