@@ -1,0 +1,919 @@
+network,asset_id,asset_name,n_paths,parse_status,laptop_decoy_exists,laptop_attacker_reach,laptop_useful_signal,laptop_reliable_indicator,laptop_outcome,category,in_scope,drawn
+1,2,OT Firewall,2,ok,yes,yes,yes,yes,pass,passed,n,n
+1,3,DMZ Jump Host,4,ok,yes,yes,yes,yes,pass,passed,y,y
+1,4,Historian,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,y,y
+1,5,Engineering WS,3,ok,yes,yes,yes,yes,pass,passed,n,n
+1,6,HMI,1,ok,yes,yes,yes,yes,pass,passed,n,n
+1,7,HMI-2,1,ok,yes,yes,yes,yes,pass,passed,n,n
+1,8,PLC-01,3,ok,yes,yes,yes,yes,pass,passed,n,n
+1,9,PLC-02,0,ok,no,,,,fail,offpath,path-rule,n
+1,10,PLC-03 (RTU),0,ok,no,,,,fail,offpath,path-rule,n
+1,11,PLC-04 (RTU),2,ok,yes,yes,yes,yes,pass,passed,n,n
+2,2,OT Firewall,4,ok,yes,yes,yes,yes,pass,passed,n,n
+2,3,DMZ Jump Host,2,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+2,4,Historian,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+2,5,Historian-2,0,ok,no,,,,fail,offpath,path-rule,n
+2,6,Engineering WS,2,ok,mostly_yes,mostly_no,mostly_yes,mostly_yes,pass,passed,n,n
+2,7,Engineering WS-2,0,ok,yes,no,,,fail,offpath,path-rule,n
+2,8,HMI,3,ok,yes,yes,yes,yes,pass,passed,n,n
+2,9,HMI-2,1,ok,mostly_yes,yes,mostly_yes,mostly_yes,pass,passed,y,y
+2,10,PLC-01,2,ok,mostly_yes,mostly_no,mostly_yes,mostly_yes,pass,passed,n,n
+2,11,PLC-02,0,ok,no,,,,fail,offpath,path-rule,n
+2,12,PLC-03,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+2,13,Backup Control Switch,0,ok,no,,,,fail,offpath,path-rule,n
+3,2,OT Firewall,3,ok,yes,no,,,fail,rejected,y,n
+3,3,DMZ Jump Host,2,ok,yes,yes,yes,yes,pass,passed,y,y
+3,4,Historian,0,ok,no,,,,fail,offpath,path-rule,n
+3,5,Historian-2,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+3,6,Engineering WS,0,ok,no,,,,fail,offpath,path-rule,n
+3,7,Engineering WS-2,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+3,8,Engineering WS-3,3,ok,yes,yes,yes,yes,pass,passed,n,n
+3,9,HMI,2,ok,mostly_yes,mostly_no,mostly_yes,mostly_yes,pass,passed,n,n
+3,10,HMI-2,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,y,y
+3,11,PLC-01,3,ok,mostly_yes,mostly_no,mostly_yes,mostly_yes,pass,passed,n,n
+3,12,PLC-02 (RTU),0,ok,no,,,,fail,offpath,path-rule,n
+3,13,Backup Control Switch,0,ok,no,,,,fail,offpath,path-rule,n
+4,2,OT Firewall,2,ok,yes,yes,yes,yes,pass,passed,n,n
+4,3,DMZ Jump Host,3,ok,yes,yes,yes,yes,pass,passed,n,n
+4,4,Historian,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+4,5,Engineering WS,2,ok,yes,yes,yes,yes,pass,passed,n,n
+4,6,Engineering WS-2,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+4,7,HMI,3,ok,yes,yes,yes,yes,pass,passed,n,n
+4,8,HMI-2,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+4,9,PLC-01,2,ok,yes,yes,yes,yes,pass,passed,y,y
+4,10,PLC-02,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+4,11,PLC-03,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,y,y
+4,12,PLC-04 (RTU),1,ok,yes,yes,yes,yes,pass,passed,n,n
+4,13,PLC-05 (RTU),0,ok,no,,,,fail,offpath,path-rule,n
+4,14,Backup Control Switch,0,ok,no,,,,fail,offpath,path-rule,n
+5,2,OT Firewall,0,ok,yes,no,,,fail,offpath,path-rule,n
+5,3,DMZ Jump Host,4,ok,yes,yes,yes,yes,pass,passed,n,n
+5,4,Historian,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+5,5,Engineering WS,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+5,6,Engineering WS-2,3,ok,yes,yes,yes,yes,pass,passed,n,n
+5,7,HMI,3,ok,mostly_yes,mostly_no,mostly_yes,yes,pass,passed,n,n
+5,8,HMI-2,0,ok,no,,,,fail,offpath,path-rule,n
+5,9,PLC-01,1,ok,yes,yes,yes,yes,pass,passed,n,n
+5,10,PLC-02,3,ok,yes,yes,yes,yes,pass,passed,n,n
+5,11,PLC-03 (RTU),2,ok,mostly_yes,mostly_no,mostly_yes,yes,pass,passed,n,n
+5,12,PLC-04 (RTU),0,ok,no,,,,fail,offpath,path-rule,n
+5,13,Backup Control Switch,0,ok,no,,,,fail,offpath,path-rule,n
+6,2,OT Firewall,1,ok,yes,yes,yes,yes,pass,passed,n,n
+6,3,DMZ Jump Host,4,ok,yes,yes,yes,yes,pass,passed,n,n
+6,4,Historian,0,ok,no,,,,fail,offpath,path-rule,n
+6,5,Historian-2,0,ok,no,,,,fail,offpath,path-rule,n
+6,6,Engineering WS,0,ok,no,,,,fail,offpath,path-rule,n
+6,7,Engineering WS-2,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+6,8,Engineering WS-3,2,ok,mostly_yes,mostly_no,mostly_yes,mostly_yes,pass,passed,n,n
+6,9,HMI,4,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,y,y
+6,10,PLC-01,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+6,11,PLC-02,2,ok,yes,yes,yes,yes,pass,passed,y,y
+6,12,PLC-03 (RTU),1,ok,yes,yes,yes,yes,pass,passed,n,n
+6,13,PLC-04 (RTU),1,ok,yes,yes,yes,yes,pass,passed,n,n
+6,14,Backup Control Switch,0,ok,no,,,,fail,offpath,path-rule,n
+6,15,Backup Control Switch-2,0,ok,no,,,,fail,offpath,path-rule,n
+7,2,OT Firewall,3,ok,yes,yes,yes,yes,pass,passed,n,n
+7,3,DMZ Jump Host,2,ok,yes,yes,yes,yes,pass,passed,n,n
+7,4,Historian,0,ok,no,,,,fail,offpath,path-rule,n
+7,5,Engineering WS,2,ok,mostly_yes,mostly_no,mostly_yes,mostly_yes,pass,passed,y,y
+7,6,HMI,4,ok,yes,yes,yes,yes,pass,passed,n,n
+7,7,HMI-2,0,ok,no,,,,fail,offpath,path-rule,n
+7,8,PLC-01,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,y,y
+7,9,PLC-02,2,ok,mostly_yes,mostly_no,mostly_yes,mostly_yes,pass,passed,n,n
+7,10,PLC-03,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,y,y
+7,11,PLC-04 (RTU),1,ok,yes,yes,yes,yes,pass,passed,y,y
+7,12,PLC-05 (RTU),1,ok,yes,yes,yes,yes,pass,passed,n,n
+7,13,Backup Control Switch,0,ok,no,,,,fail,offpath,path-rule,n
+7,14,Backup Control Switch-2,0,ok,no,,,,fail,offpath,path-rule,n
+8,2,OT Firewall,1,ok,yes,yes,yes,yes,pass,passed,n,n
+8,3,DMZ Jump Host,4,ok,yes,yes,yes,yes,pass,passed,y,y
+8,4,Historian,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+8,5,Historian-2,0,ok,no,,,,fail,offpath,path-rule,n
+8,6,Engineering WS,3,ok,yes,yes,yes,yes,pass,passed,y,y
+8,7,HMI,4,ok,yes,yes,yes,yes,pass,passed,n,n
+8,8,PLC-01,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+8,9,PLC-02,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,y,y
+8,10,PLC-03 (RTU),1,ok,yes,yes,yes,yes,pass,passed,n,n
+8,11,PLC-04 (RTU),1,ok,yes,yes,yes,yes,pass,passed,n,n
+8,12,Backup Control Switch,0,ok,no,,,,fail,offpath,path-rule,n
+8,13,Backup Control Switch-2,0,ok,no,,,,fail,offpath,path-rule,n
+9,2,OT Firewall,2,ok,yes,yes,yes,yes,pass,passed,n,n
+9,3,DMZ Jump Host,4,ok,yes,yes,yes,yes,pass,passed,n,n
+9,4,Historian,0,ok,no,,,,fail,offpath,path-rule,n
+9,5,Engineering WS,2,ok,yes,yes,yes,yes,pass,passed,y,y
+9,6,Engineering WS-2,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,y,y
+9,7,HMI,3,ok,yes,yes,yes,yes,pass,passed,n,n
+9,8,HMI-2,0,ok,no,,,,fail,offpath,path-rule,n
+9,9,PLC-01,4,ok,yes,yes,yes,yes,pass,passed,n,n
+9,10,PLC-02 (RTU),1,ok,yes,yes,yes,yes,pass,passed,n,n
+9,11,PLC-03 (RTU),0,ok,no,,,,fail,offpath,path-rule,n
+9,12,Backup Control Switch,0,ok,no,,,,fail,offpath,path-rule,n
+10,2,OT Firewall,0,ok,yes,no,,,fail,offpath,path-rule,n
+10,3,DMZ Jump Host,2,ok,yes,yes,yes,yes,pass,passed,n,n
+10,4,DMZ Jump Host-2,2,ok,yes,yes,yes,yes,pass,passed,n,n
+10,5,Historian,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+10,6,Historian-2,0,ok,no,,,,fail,offpath,path-rule,n
+10,7,Engineering WS,3,ok,yes,yes,yes,yes,pass,passed,n,n
+10,8,Engineering WS-2,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,y,y
+10,9,HMI,2,ok,mostly_yes,mostly_no,mostly_yes,mostly_yes,pass,passed,n,n
+10,10,HMI-2,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+10,11,PLC-01,3,ok,mostly_yes,mostly_no,mostly_yes,yes,pass,passed,n,n
+10,12,PLC-02,0,ok,no,,,,fail,offpath,path-rule,n
+10,13,PLC-03 (RTU),1,ok,yes,yes,yes,yes,pass,passed,n,n
+10,14,PLC-04 (RTU),1,ok,yes,yes,yes,yes,pass,passed,n,n
+11,2,OT Firewall,0,ok,yes,no,,,fail,offpath,path-rule,n
+11,3,DMZ Jump Host,4,ok,yes,yes,yes,yes,pass,passed,n,n
+11,4,Historian,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+11,5,Historian-2,0,ok,no,,,,fail,offpath,path-rule,n
+11,6,Engineering WS,4,ok,yes,yes,yes,yes,pass,passed,y,y
+11,7,HMI,0,ok,no,,,,fail,offpath,path-rule,n
+11,8,HMI-2,3,ok,mostly_yes,no,,,fail,rejected,y,n
+11,9,PLC-01,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+11,10,PLC-02,2,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,y,y
+11,11,PLC-03 (RTU),1,ok,yes,yes,yes,yes,pass,passed,y,y
+11,12,PLC-04 (RTU),1,ok,yes,yes,yes,yes,pass,passed,n,n
+11,13,Backup Control Switch,0,ok,no,,,,fail,offpath,path-rule,n
+11,14,Backup Control Switch-2,0,ok,no,,,,fail,offpath,path-rule,n
+12,2,OT Firewall,3,ok,yes,yes,yes,yes,pass,passed,n,n
+12,3,DMZ Jump Host,2,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+12,4,Historian,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+12,5,Historian-2,0,ok,no,,,,fail,offpath,path-rule,n
+12,6,Engineering WS,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+12,7,Engineering WS-2,2,ok,mostly_yes,mostly_no,mostly_yes,mostly_yes,pass,passed,n,n
+12,8,HMI,4,ok,mostly_yes,mostly_no,mostly_no,mostly_yes,pass,passed,n,n
+12,9,PLC-01,4,ok,yes,yes,yes,yes,pass,passed,n,n
+12,10,Backup Control Switch,0,ok,no,,,,fail,offpath,path-rule,n
+12,11,Backup Control Switch-2,0,ok,no,,,,fail,offpath,path-rule,n
+13,2,OT Firewall,2,ok,yes,yes,yes,yes,pass,passed,y,y
+13,3,DMZ Jump Host,2,ok,yes,yes,yes,yes,pass,passed,n,n
+13,4,DMZ Jump Host-2,2,ok,yes,yes,yes,yes,pass,passed,n,n
+13,5,Historian,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+13,6,Engineering WS,3,ok,yes,yes,yes,yes,pass,passed,n,n
+13,7,Engineering WS-2,0,ok,mostly_yes,no,,,fail,offpath,path-rule,n
+13,8,HMI,2,ok,yes,yes,yes,yes,pass,passed,n,n
+13,9,PLC-01,0,ok,no,,,,fail,offpath,path-rule,n
+13,10,PLC-02,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,y,y
+13,11,PLC-03,2,ok,mostly_yes,mostly_no,mostly_yes,mostly_yes,pass,passed,n,n
+13,12,PLC-04 (RTU),2,ok,yes,yes,yes,yes,pass,passed,n,n
+14,2,OT Firewall,1,ok,yes,yes,yes,yes,pass,passed,n,n
+14,3,DMZ Jump Host,4,ok,yes,yes,yes,yes,pass,passed,y,y
+14,4,Historian,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,y,y
+14,5,Historian-2,0,ok,no,,,,fail,offpath,path-rule,n
+14,6,Engineering WS,3,ok,yes,yes,yes,yes,pass,passed,n,n
+14,7,HMI,2,ok,yes,yes,yes,yes,pass,passed,y,y
+14,8,PLC-01,1,ok,yes,yes,yes,yes,pass,passed,n,n
+14,9,PLC-02,1,ok,yes,yes,yes,yes,pass,passed,n,n
+14,10,PLC-03,2,ok,yes,yes,yes,yes,pass,passed,n,n
+14,11,PLC-04 (RTU),2,ok,yes,yes,yes,yes,pass,passed,y,y
+15,2,OT Firewall,1,ok,yes,yes,yes,yes,pass,passed,y,y
+15,3,DMZ Jump Host,0,ok,no,,,,fail,offpath,path-rule,n
+15,4,DMZ Jump Host-2,5,ok,yes,yes,yes,yes,pass,passed,n,n
+15,5,Historian,0,ok,no,,,,fail,offpath,path-rule,n
+15,6,Engineering WS,3,ok,yes,yes,yes,yes,pass,passed,n,n
+15,7,Engineering WS-2,0,ok,yes,no,,,fail,offpath,path-rule,n
+15,8,HMI,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+15,9,HMI-2,2,ok,mostly_yes,mostly_no,mostly_yes,yes,pass,passed,y,y
+15,10,PLC-01,3,ok,yes,yes,yes,yes,pass,passed,n,n
+15,11,PLC-02,0,ok,no,,,,fail,offpath,path-rule,n
+15,12,PLC-03 (RTU),0,ok,no,,,,fail,offpath,path-rule,n
+15,13,PLC-04 (RTU),2,ok,yes,yes,yes,yes,pass,passed,n,n
+15,14,Backup Control Switch,0,ok,mostly_yes,no,,,fail,offpath,path-rule,n
+16,2,OT Firewall,1,ok,yes,yes,yes,yes,pass,passed,n,n
+16,3,DMZ Jump Host,0,ok,yes,no,,,fail,offpath,path-rule,n
+16,4,DMZ Jump Host-2,3,ok,yes,yes,yes,yes,pass,passed,y,y
+16,5,Historian,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+16,6,Engineering WS,3,ok,yes,yes,yes,yes,pass,passed,y,y
+16,7,HMI,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+16,8,HMI-2,2,ok,mostly_yes,mostly_no,mostly_yes,yes,pass,passed,n,n
+16,9,PLC-01,4,ok,yes,yes,yes,yes,pass,passed,n,n
+16,10,PLC-02 (RTU),2,ok,yes,yes,yes,yes,pass,passed,n,n
+17,2,OT Firewall,3,ok,yes,yes,yes,yes,pass,passed,n,n
+17,3,DMZ Jump Host,1,ok,yes,yes,yes,yes,pass,passed,n,n
+17,4,DMZ Jump Host-2,2,ok,yes,yes,yes,yes,pass,passed,n,n
+17,5,Historian,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,y,y
+17,6,Engineering WS,1,ok,yes,yes,yes,yes,pass,passed,y,y
+17,7,Engineering WS-2,3,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,y,y
+17,8,Engineering WS-3,0,ok,mostly_yes,no,,,fail,offpath,path-rule,n
+17,9,HMI,4,ok,yes,yes,yes,yes,pass,passed,n,n
+17,10,HMI-2,0,ok,no,,,,fail,offpath,path-rule,n
+17,11,PLC-01,0,ok,no,,,,fail,offpath,path-rule,n
+17,12,PLC-02,4,ok,yes,yes,yes,yes,pass,passed,n,n
+17,13,PLC-03 (RTU),1,ok,yes,yes,yes,yes,pass,passed,n,n
+17,14,PLC-04 (RTU),0,ok,no,,,,fail,offpath,path-rule,n
+17,15,Backup Control Switch,0,ok,mostly_yes,no,,,fail,offpath,path-rule,n
+17,16,Backup Control Switch-2,0,ok,no,,,,fail,offpath,path-rule,n
+18,2,OT Firewall,1,ok,yes,yes,yes,yes,pass,passed,n,n
+18,3,DMZ Jump Host,2,ok,yes,yes,yes,yes,pass,passed,n,n
+18,4,DMZ Jump Host-2,2,ok,yes,yes,yes,yes,pass,passed,n,n
+18,5,Historian,0,ok,no,,,,fail,offpath,path-rule,n
+18,6,Historian-2,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+18,7,Engineering WS,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+18,8,Engineering WS-2,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+18,9,Engineering WS-3,2,ok,mostly_yes,mostly_no,mostly_yes,mostly_yes,pass,passed,n,n
+18,10,HMI,4,ok,yes,yes,yes,yes,pass,passed,n,n
+18,11,PLC-01,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+18,12,PLC-02,2,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+18,13,PLC-03,0,ok,no,,,,fail,offpath,path-rule,n
+18,14,PLC-04 (RTU),2,ok,yes,yes,yes,yes,pass,passed,n,n
+18,15,PLC-05 (RTU),0,ok,no,,,,fail,offpath,path-rule,n
+18,16,Backup Control Switch,0,ok,no,,,,fail,offpath,path-rule,n
+19,2,OT Firewall,2,ok,yes,yes,yes,yes,pass,passed,n,n
+19,3,DMZ Jump Host,3,ok,yes,yes,yes,yes,pass,passed,n,n
+19,4,Historian,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+19,5,Historian-2,0,ok,no,,,,fail,offpath,path-rule,n
+19,6,Engineering WS,2,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+19,7,Engineering WS-2,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+19,8,Engineering WS-3,0,ok,mostly_yes,no,,,fail,offpath,path-rule,n
+19,9,HMI,1,ok,yes,yes,yes,yes,pass,passed,n,n
+19,10,HMI-2,2,ok,mostly_yes,mostly_no,mostly_yes,mostly_yes,pass,passed,y,y
+19,11,PLC-01,1,ok,mostly_yes,yes,mostly_yes,mostly_yes,pass,passed,n,n
+19,12,PLC-02,0,ok,mostly_yes,no,,,fail,offpath,path-rule,n
+19,13,PLC-03,3,ok,mostly_yes,mostly_no,mostly_yes,mostly_yes,pass,passed,n,n
+19,14,PLC-04 (RTU),0,ok,no,,,,fail,offpath,path-rule,n
+19,15,PLC-05 (RTU),0,ok,no,,,,fail,offpath,path-rule,n
+20,2,OT Firewall,2,ok,yes,yes,yes,yes,pass,passed,n,n
+20,3,DMZ Jump Host,1,ok,yes,yes,yes,yes,pass,passed,n,n
+20,4,DMZ Jump Host-2,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+20,5,Historian,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+20,6,Engineering WS,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,y,y
+20,7,Engineering WS-2,2,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+20,8,HMI,5,ok,yes,yes,yes,yes,pass,passed,n,n
+20,9,PLC-01,4,ok,yes,yes,yes,yes,pass,passed,y,y
+20,10,Backup Control Switch,0,ok,no,,,,fail,offpath,path-rule,n
+21,2,OT Firewall,2,ok,yes,yes,yes,yes,pass,passed,n,n
+21,3,DMZ Jump Host,4,ok,yes,mostly_no,yes,yes,pass,passed,n,n
+21,4,Historian,0,ok,no,,,,fail,offpath,path-rule,n
+21,5,Historian-2,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+21,6,Engineering WS,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,y,y
+21,7,Engineering WS-2,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+21,8,Engineering WS-3,2,ok,mostly_yes,mostly_no,mostly_yes,mostly_yes,pass,passed,n,n
+21,9,HMI,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+21,10,HMI-2,2,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+21,11,PLC-01,2,ok,mostly_yes,mostly_no,mostly_yes,yes,pass,passed,n,n
+21,12,PLC-02,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+21,13,PLC-03,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+21,14,PLC-04 (RTU),1,ok,yes,yes,yes,yes,pass,passed,y,y
+21,15,Backup Control Switch,0,ok,no,,,,fail,offpath,path-rule,n
+21,16,Backup Control Switch-2,0,ok,no,,,,fail,offpath,path-rule,n
+22,2,OT Firewall,0,ok,yes,no,,,fail,offpath,path-rule,n
+22,3,DMZ Jump Host,1,ok,yes,yes,yes,yes,pass,passed,y,y
+22,4,DMZ Jump Host-2,3,ok,yes,yes,yes,yes,pass,passed,n,n
+22,5,Historian,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+22,6,Engineering WS,2,ok,yes,yes,yes,yes,pass,passed,n,n
+22,7,Engineering WS-2,2,ok,yes,yes,yes,yes,pass,passed,n,n
+22,8,HMI,4,ok,yes,yes,yes,yes,pass,passed,n,n
+22,9,PLC-01,1,ok,mostly_yes,yes,mostly_yes,mostly_yes,pass,passed,n,n
+22,10,PLC-02,3,ok,yes,yes,yes,yes,pass,passed,n,n
+22,11,PLC-03 (RTU),0,ok,no,,,,fail,offpath,path-rule,n
+22,12,PLC-04 (RTU),1,ok,yes,yes,yes,yes,pass,passed,n,n
+23,2,OT Firewall,1,ok,yes,yes,yes,yes,pass,passed,n,n
+23,3,DMZ Jump Host,2,ok,yes,yes,yes,yes,pass,passed,n,n
+23,4,DMZ Jump Host-2,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+23,5,Historian,0,ok,no,,,,fail,offpath,path-rule,n
+23,6,Historian-2,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+23,7,Engineering WS,3,ok,yes,yes,yes,yes,pass,passed,n,n
+23,8,Engineering WS-2,0,ok,mostly_yes,no,,,fail,offpath,path-rule,n
+23,9,Engineering WS-3,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+23,10,HMI,3,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+23,11,PLC-01,5,ok,yes,no,,,fail,rejected,y,n
+24,2,OT Firewall,1,ok,yes,yes,yes,yes,pass,passed,n,n
+24,3,DMZ Jump Host,2,ok,yes,yes,yes,yes,pass,passed,y,y
+24,4,DMZ Jump Host-2,2,ok,yes,yes,yes,yes,pass,passed,y,y
+24,5,Historian,0,ok,no,,,,fail,offpath,path-rule,n
+24,6,Engineering WS,2,ok,yes,yes,yes,yes,pass,passed,n,n
+24,7,Engineering WS-2,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+24,8,HMI,2,ok,yes,yes,yes,yes,pass,passed,n,n
+24,9,HMI-2,2,ok,yes,yes,yes,yes,pass,passed,n,n
+24,10,PLC-01,2,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+24,11,PLC-02,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+24,12,PLC-03,0,ok,no,,,,fail,offpath,path-rule,n
+24,13,PLC-04 (RTU),2,ok,yes,yes,yes,yes,pass,passed,y,y
+24,14,PLC-05 (RTU),0,ok,no,,,,fail,offpath,path-rule,n
+25,2,OT Firewall,0,ok,yes,no,,,fail,offpath,path-rule,n
+25,3,DMZ Jump Host,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+25,4,DMZ Jump Host-2,3,ok,yes,yes,yes,yes,pass,passed,n,n
+25,5,Historian,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+25,6,Engineering WS,0,ok,no,,,,fail,offpath,path-rule,n
+25,7,Engineering WS-2,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+25,8,Engineering WS-3,3,ok,yes,yes,yes,yes,pass,passed,n,n
+25,9,HMI,4,ok,yes,yes,yes,yes,pass,passed,n,n
+25,10,PLC-01,5,ok,yes,yes,yes,yes,pass,passed,n,n
+25,11,Backup Control Switch,0,ok,no,,,,fail,offpath,path-rule,n
+25,12,Backup Control Switch-2,0,ok,no,,,,fail,offpath,path-rule,n
+26,2,OT Firewall,2,ok,yes,yes,yes,yes,pass,passed,n,n
+26,3,DMZ Jump Host,0,ok,mostly_yes,no,,,fail,offpath,path-rule,n
+26,4,DMZ Jump Host-2,3,ok,yes,yes,yes,yes,pass,passed,n,n
+26,5,Historian,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+26,6,Historian-2,0,ok,no,,,,fail,offpath,path-rule,n
+26,7,Engineering WS,1,ok,yes,yes,yes,yes,pass,passed,n,n
+26,8,Engineering WS-2,3,ok,yes,yes,yes,yes,pass,passed,n,n
+26,9,HMI,4,ok,yes,yes,yes,yes,pass,passed,y,y
+26,10,PLC-01,1,ok,yes,yes,yes,yes,pass,passed,y,y
+26,11,PLC-02,2,ok,mostly_yes,mostly_no,mostly_yes,mostly_yes,pass,passed,n,n
+26,12,PLC-03,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+26,13,Backup Control Switch,0,ok,no,,,,fail,offpath,path-rule,n
+27,2,OT Firewall,1,ok,yes,yes,yes,yes,pass,passed,n,n
+27,3,DMZ Jump Host,4,ok,yes,yes,yes,yes,pass,passed,n,n
+27,4,Historian,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+27,5,Historian-2,0,ok,no,,,,fail,offpath,path-rule,n
+27,6,Engineering WS,2,ok,mostly_yes,mostly_no,mostly_yes,mostly_yes,pass,passed,n,n
+27,7,Engineering WS-2,0,ok,mostly_yes,no,,,fail,offpath,path-rule,n
+27,8,Engineering WS-3,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+27,9,HMI,3,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,y,y
+27,10,PLC-01,2,ok,mostly_yes,no,,,fail,rejected,y,n
+27,11,PLC-02,2,ok,mostly_yes,mostly_no,mostly_yes,mostly_yes,pass,passed,n,n
+27,12,PLC-03 (RTU),0,ok,no,,,,fail,offpath,path-rule,n
+27,13,PLC-04 (RTU),1,ok,yes,yes,yes,yes,pass,passed,n,n
+27,14,Backup Control Switch,0,ok,no,,,,fail,offpath,path-rule,n
+28,2,OT Firewall,3,ok,yes,yes,yes,yes,pass,passed,n,n
+28,3,DMZ Jump Host,1,ok,yes,yes,yes,yes,pass,passed,n,n
+28,4,DMZ Jump Host-2,0,ok,mostly_yes,no,,,fail,offpath,path-rule,n
+28,5,Historian,0,ok,no,,,,fail,offpath,path-rule,n
+28,6,Historian-2,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+28,7,Engineering WS,3,ok,yes,yes,yes,yes,pass,passed,n,n
+28,8,Engineering WS-2,2,ok,mostly_yes,mostly_no,mostly_yes,mostly_yes,pass,passed,n,n
+28,9,HMI,2,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+28,10,HMI-2,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+28,11,PLC-01,0,ok,no,,,,fail,offpath,path-rule,n
+28,12,PLC-02,2,ok,yes,yes,yes,yes,pass,passed,n,n
+28,13,PLC-03,2,ok,yes,yes,yes,yes,pass,passed,n,n
+29,2,OT Firewall,1,ok,yes,yes,yes,yes,pass,passed,n,n
+29,3,DMZ Jump Host,3,ok,yes,yes,yes,yes,pass,passed,n,n
+29,4,Historian,0,ok,no,,,,fail,offpath,path-rule,n
+29,5,Historian-2,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+29,6,Engineering WS,4,ok,yes,yes,yes,yes,pass,passed,n,n
+29,7,HMI,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,y,y
+29,8,HMI-2,3,ok,yes,yes,yes,yes,pass,passed,n,n
+29,9,PLC-01,3,ok,yes,yes,yes,yes,pass,passed,n,n
+29,10,PLC-02 (RTU),0,ok,no,,,,fail,offpath,path-rule,n
+29,11,PLC-03 (RTU),1,ok,yes,yes,yes,yes,pass,passed,y,y
+29,12,Backup Control Switch,0,ok,no,,,,fail,offpath,path-rule,n
+30,2,OT Firewall,0,ok,yes,no,,,fail,offpath,path-rule,n
+30,3,DMZ Jump Host,4,ok,yes,yes,yes,yes,pass,passed,n,n
+30,4,Historian,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,y,y
+30,5,Engineering WS,1,ok,yes,yes,yes,yes,pass,passed,n,n
+30,6,Engineering WS-2,3,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+30,7,HMI,2,ok,mostly_yes,mostly_no,mostly_yes,mostly_yes,pass,passed,n,n
+30,8,HMI-2,1,ok,mostly_yes,yes,mostly_yes,mostly_yes,pass,passed,n,n
+30,9,PLC-01,3,ok,yes,yes,yes,yes,pass,passed,n,n
+30,10,PLC-02,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+30,11,PLC-03 (RTU),1,ok,yes,yes,yes,yes,pass,passed,n,n
+30,12,Backup Control Switch,0,ok,no,,,,fail,offpath,path-rule,n
+31,2,OT Firewall,1,ok,yes,yes,yes,yes,pass,passed,n,n
+31,3,DMZ Jump Host,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+31,4,DMZ Jump Host-2,2,ok,yes,yes,yes,yes,pass,passed,n,n
+31,5,Historian,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+31,6,Engineering WS,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,y,y
+31,7,Engineering WS-2,3,ok,yes,yes,yes,yes,pass,passed,y,y
+31,8,HMI,3,ok,yes,yes,yes,yes,pass,passed,y,y
+31,9,HMI-2,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+31,10,PLC-01,4,ok,yes,yes,yes,yes,pass,passed,n,n
+31,11,Backup Control Switch,0,ok,no,,,,fail,offpath,path-rule,n
+32,2,OT Firewall,1,ok,yes,yes,yes,yes,pass,passed,n,n
+32,3,DMZ Jump Host,3,ok,yes,yes,yes,yes,pass,passed,y,y
+32,4,DMZ Jump Host-2,1,ok,yes,yes,yes,yes,pass,passed,n,n
+32,5,Historian,0,ok,no,,,,fail,offpath,path-rule,n
+32,6,Historian-2,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+32,7,Engineering WS,3,ok,yes,yes,yes,yes,pass,passed,y,y
+32,8,HMI,3,ok,yes,yes,yes,yes,pass,passed,n,n
+32,9,PLC-01,2,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+32,10,PLC-02,0,ok,mostly_yes,no,,,fail,offpath,path-rule,n
+32,11,PLC-03,2,ok,mostly_yes,mostly_no,mostly_yes,yes,pass,passed,n,n
+32,12,PLC-04 (RTU),1,ok,yes,yes,yes,yes,pass,passed,n,n
+32,13,Backup Control Switch,0,ok,no,,,,fail,offpath,path-rule,n
+32,14,Backup Control Switch-2,0,ok,no,,,,fail,offpath,path-rule,n
+33,2,OT Firewall,0,ok,yes,no,,,fail,offpath,path-rule,n
+33,3,DMZ Jump Host,1,ok,yes,yes,yes,yes,pass,passed,n,n
+33,4,DMZ Jump Host-2,3,ok,yes,yes,yes,yes,pass,passed,n,n
+33,5,Historian,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,y,y
+33,6,Historian-2,0,ok,no,,,,fail,offpath,path-rule,n
+33,7,Engineering WS,2,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,y,y
+33,8,Engineering WS-2,0,ok,mostly_yes,no,,,fail,offpath,path-rule,n
+33,9,Engineering WS-3,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+33,10,HMI,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,y,y
+33,11,HMI-2,3,ok,yes,yes,yes,yes,pass,passed,n,n
+33,12,PLC-01,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,y,y
+33,13,PLC-02,2,ok,mostly_yes,mostly_no,mostly_yes,yes,pass,passed,n,n
+33,14,PLC-03 (RTU),2,ok,yes,yes,yes,yes,pass,passed,n,n
+33,15,Backup Control Switch,0,ok,mostly_yes,no,,,fail,offpath,path-rule,n
+34,2,OT Firewall,3,ok,yes,yes,yes,yes,pass,passed,n,n
+34,3,DMZ Jump Host,2,ok,yes,yes,yes,yes,pass,passed,y,y
+34,4,Historian,0,ok,no,,,,fail,offpath,path-rule,n
+34,5,Engineering WS,2,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+34,6,HMI,5,ok,yes,no,,,fail,rejected,y,n
+34,7,PLC-01,5,ok,yes,yes,yes,yes,pass,passed,n,n
+34,8,PLC-02 (RTU),0,ok,no,,,,fail,offpath,path-rule,n
+34,9,PLC-03 (RTU),1,ok,yes,yes,yes,yes,pass,passed,y,y
+35,2,OT Firewall,1,ok,yes,yes,yes,yes,pass,passed,n,n
+35,3,DMZ Jump Host,3,ok,yes,yes,yes,yes,pass,passed,n,n
+35,4,Historian,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+35,5,Engineering WS,3,ok,yes,yes,yes,yes,pass,passed,n,n
+35,6,HMI,3,ok,mostly_yes,mostly_no,mostly_yes,mostly_yes,pass,passed,n,n
+35,7,PLC-01,3,ok,yes,yes,yes,yes,pass,passed,n,n
+35,8,PLC-02,1,ok,yes,yes,yes,yes,pass,passed,n,n
+35,9,PLC-03 (RTU),1,ok,yes,yes,yes,yes,pass,passed,n,n
+35,10,Backup Control Switch,0,ok,no,,,,fail,offpath,path-rule,n
+35,11,Backup Control Switch-2,0,ok,no,,,,fail,offpath,path-rule,n
+36,2,OT Firewall,2,ok,yes,yes,yes,yes,pass,passed,n,n
+36,3,DMZ Jump Host,3,ok,yes,yes,yes,yes,pass,passed,n,n
+36,4,DMZ Jump Host-2,0,ok,yes,no,,,fail,offpath,path-rule,n
+36,5,Historian,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,y,y
+36,6,Engineering WS,3,ok,yes,yes,yes,yes,pass,passed,y,y
+36,7,Engineering WS-2,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+36,8,HMI,0,ok,no,,,,fail,offpath,path-rule,n
+36,9,HMI-2,3,ok,yes,yes,yes,yes,pass,passed,n,n
+36,10,PLC-01,4,ok,yes,yes,yes,yes,pass,passed,n,n
+37,2,OT Firewall,2,ok,yes,yes,yes,yes,pass,passed,n,n
+37,3,DMZ Jump Host,4,ok,yes,yes,yes,yes,pass,passed,n,n
+37,4,Historian,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+37,5,Engineering WS,2,ok,yes,yes,yes,yes,pass,passed,n,n
+37,6,Engineering WS-2,0,ok,mostly_no,no,,,fail,offpath,path-rule,n
+37,7,Engineering WS-3,0,ok,mostly_no,no,,,fail,offpath,path-rule,n
+37,8,HMI,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+37,9,HMI-2,3,ok,yes,yes,yes,yes,pass,passed,n,n
+37,10,PLC-01,3,ok,yes,yes,yes,yes,pass,passed,n,n
+37,11,PLC-02 (RTU),1,ok,yes,yes,yes,yes,pass,passed,y,y
+37,12,PLC-03 (RTU),1,ok,yes,yes,yes,yes,pass,passed,n,n
+38,2,OT Firewall,0,ok,yes,no,,,fail,offpath,path-rule,n
+38,3,DMZ Jump Host,4,ok,yes,yes,yes,yes,pass,passed,y,y
+38,4,Historian,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+38,5,Historian-2,0,ok,no,,,,fail,offpath,path-rule,n
+38,6,Engineering WS,0,ok,no,,,,fail,offpath,path-rule,n
+38,7,Engineering WS-2,0,ok,mostly_yes,no,,,fail,offpath,path-rule,n
+38,8,Engineering WS-3,4,ok,yes,yes,yes,yes,pass,passed,n,n
+38,9,HMI,4,ok,mostly_yes,no,,,fail,rejected,y,n
+38,10,PLC-01,2,ok,mostly_yes,mostly_no,mostly_yes,mostly_yes,pass,passed,n,n
+38,11,PLC-02,2,ok,mostly_yes,mostly_no,mostly_yes,mostly_yes,pass,passed,n,n
+38,12,PLC-03 (RTU),1,ok,yes,yes,yes,yes,pass,passed,n,n
+38,13,PLC-04 (RTU),0,ok,no,,,,fail,offpath,path-rule,n
+38,14,Backup Control Switch,0,ok,no,,,,fail,offpath,path-rule,n
+39,2,OT Firewall,0,ok,no,,,,fail,offpath,path-rule,n
+39,3,DMZ Jump Host,3,ok,yes,yes,yes,yes,pass,passed,n,n
+39,4,DMZ Jump Host-2,1,ok,yes,yes,yes,yes,pass,passed,n,n
+39,5,Historian,0,ok,no,,,,fail,offpath,path-rule,n
+39,6,Historian-2,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+39,7,Engineering WS,4,ok,yes,yes,yes,yes,pass,passed,n,n
+39,8,HMI,3,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+39,9,HMI-2,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,y,y
+39,10,PLC-01,2,ok,yes,yes,yes,yes,pass,passed,n,n
+39,11,PLC-02,2,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,y,y
+39,12,PLC-03 (RTU),0,ok,no,,,,fail,offpath,path-rule,n
+39,13,PLC-04 (RTU),1,ok,yes,yes,yes,yes,pass,passed,n,n
+39,14,Backup Control Switch,0,ok,mostly_yes,no,,,fail,offpath,path-rule,n
+40,2,OT Firewall,0,ok,yes,no,,,fail,offpath,path-rule,n
+40,3,DMZ Jump Host,4,ok,yes,yes,yes,yes,pass,passed,y,y
+40,4,Historian,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+40,5,Historian-2,0,ok,no,,,,fail,offpath,path-rule,n
+40,6,Engineering WS,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,y,y
+40,7,Engineering WS-2,3,ok,yes,yes,yes,yes,pass,passed,n,n
+40,8,HMI,2,ok,mostly_yes,mostly_no,mostly_yes,yes,pass,passed,y,y
+40,9,HMI-2,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+40,10,PLC-01,3,ok,mostly_yes,mostly_no,mostly_yes,mostly_yes,pass,passed,n,n
+40,11,PLC-02 (RTU),2,ok,yes,yes,yes,yes,pass,passed,n,n
+41,2,OT Firewall,3,ok,yes,yes,yes,yes,pass,passed,y,y
+41,3,DMZ Jump Host,3,ok,yes,yes,yes,yes,pass,passed,n,n
+41,4,Historian,0,ok,no,,,,fail,offpath,path-rule,n
+41,5,Historian-2,0,ok,no,,,,fail,offpath,path-rule,n
+41,6,Engineering WS,2,ok,mostly_yes,mostly_no,mostly_yes,mostly_yes,pass,passed,n,n
+41,7,HMI,4,ok,yes,yes,yes,yes,pass,passed,n,n
+41,8,PLC-01,5,ok,yes,yes,yes,yes,pass,passed,n,n
+42,2,OT Firewall,0,ok,yes,no,,,fail,offpath,path-rule,n
+42,3,DMZ Jump Host,3,ok,yes,yes,yes,yes,pass,passed,n,n
+42,4,Historian,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+42,5,Engineering WS,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,y,y
+42,6,Engineering WS-2,4,ok,yes,yes,yes,yes,pass,passed,n,n
+42,7,Engineering WS-3,0,ok,mostly_no,no,,,fail,offpath,path-rule,n
+42,8,HMI,3,ok,yes,no,,,fail,rejected,y,n
+42,9,PLC-01,4,ok,yes,yes,yes,yes,pass,passed,n,n
+42,10,PLC-02,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+43,2,OT Firewall,1,ok,yes,yes,yes,yes,pass,passed,n,n
+43,3,DMZ Jump Host,4,ok,yes,yes,yes,yes,pass,passed,n,n
+43,4,Historian,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+43,5,Engineering WS,3,ok,yes,yes,yes,yes,pass,passed,n,n
+43,6,HMI,0,ok,no,,,,fail,offpath,path-rule,n
+43,7,HMI-2,3,ok,mostly_yes,mostly_no,mostly_yes,mostly_yes,pass,passed,n,n
+43,8,PLC-01,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,y,y
+43,9,PLC-02,2,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+43,10,PLC-03,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+43,11,PLC-04 (RTU),2,ok,yes,yes,yes,yes,pass,passed,y,y
+43,12,Backup Control Switch,0,ok,no,,,,fail,offpath,path-rule,n
+43,13,Backup Control Switch-2,0,ok,no,,,,fail,offpath,path-rule,n
+44,2,OT Firewall,2,ok,yes,yes,yes,yes,pass,passed,n,n
+44,3,DMZ Jump Host,3,ok,yes,yes,yes,yes,pass,passed,n,n
+44,4,Historian,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+44,5,Engineering WS,1,ok,yes,yes,yes,yes,pass,passed,n,n
+44,6,Engineering WS-2,2,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+44,7,HMI,0,ok,no,,,,fail,offpath,path-rule,n
+44,8,HMI-2,5,ok,yes,yes,yes,yes,pass,passed,y,y
+44,9,PLC-01,2,ok,yes,yes,yes,yes,pass,passed,n,n
+44,10,PLC-02,2,ok,mostly_yes,mostly_no,mostly_yes,mostly_yes,pass,passed,n,n
+45,2,OT Firewall,2,ok,yes,yes,yes,yes,pass,passed,n,n
+45,3,DMZ Jump Host,2,ok,yes,yes,yes,yes,pass,passed,y,y
+45,4,DMZ Jump Host-2,2,ok,yes,yes,yes,yes,pass,passed,n,n
+45,5,Historian,0,ok,no,,,,fail,offpath,path-rule,n
+45,6,Engineering WS,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,y,y
+45,7,HMI,6,ok,yes,yes,yes,yes,pass,passed,n,n
+45,8,PLC-01,2,ok,yes,yes,yes,yes,pass,passed,n,n
+45,9,PLC-02,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+45,10,PLC-03 (RTU),2,ok,yes,yes,yes,yes,pass,passed,y,y
+45,11,PLC-04 (RTU),0,ok,no,,,,fail,offpath,path-rule,n
+45,12,Backup Control Switch,0,ok,mostly_yes,no,,,fail,offpath,path-rule,n
+46,2,OT Firewall,2,ok,yes,yes,yes,yes,pass,passed,n,n
+46,3,DMZ Jump Host,3,ok,yes,yes,yes,yes,pass,passed,n,n
+46,4,Historian,0,ok,no,,,,fail,offpath,path-rule,n
+46,5,Engineering WS,0,ok,no,,,,fail,offpath,path-rule,n
+46,6,Engineering WS-2,3,ok,yes,yes,yes,yes,pass,passed,y,y
+46,7,HMI,4,ok,yes,yes,yes,yes,pass,passed,n,n
+46,8,HMI-2,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+46,9,PLC-01,1,ok,yes,yes,yes,yes,pass,passed,n,n
+46,10,PLC-02,3,ok,yes,yes,yes,yes,pass,passed,y,y
+46,11,PLC-03,1,ok,yes,yes,yes,yes,pass,passed,n,n
+46,12,Backup Control Switch,0,ok,no,,,,fail,offpath,path-rule,n
+47,2,OT Firewall,2,ok,yes,yes,yes,yes,pass,passed,n,n
+47,3,DMZ Jump Host,2,ok,yes,yes,yes,yes,pass,passed,y,y
+47,4,DMZ Jump Host-2,1,ok,yes,yes,yes,yes,pass,passed,n,n
+47,5,Historian,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+47,6,Engineering WS,4,ok,yes,yes,yes,yes,pass,passed,n,n
+47,7,HMI,1,ok,mostly_yes,mostly_yes,mostly_yes,yes,pass,passed,y,y
+47,8,HMI-2,3,ok,mostly_yes,mostly_no,mostly_yes,yes,pass,passed,n,n
+47,9,PLC-01,3,ok,yes,yes,yes,yes,pass,passed,n,n
+47,10,Backup Control Switch,0,ok,no,,,,fail,offpath,path-rule,n
+48,2,OT Firewall,0,ok,yes,no,,,fail,offpath,path-rule,n
+48,3,DMZ Jump Host,3,ok,yes,yes,yes,yes,pass,passed,n,n
+48,4,DMZ Jump Host-2,1,ok,yes,yes,yes,yes,pass,passed,y,y
+48,5,Historian,0,ok,no,,,,fail,offpath,path-rule,n
+48,6,Historian-2,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+48,7,Engineering WS,3,ok,yes,yes,yes,yes,pass,passed,y,y
+48,8,HMI,4,ok,mostly_yes,no,,,fail,rejected,y,n
+48,9,HMI-2,0,ok,no,,,,fail,offpath,path-rule,n
+48,10,PLC-01,3,ok,yes,yes,yes,yes,pass,passed,y,y
+48,11,PLC-02 (RTU),2,ok,yes,yes,yes,yes,pass,passed,n,n
+48,12,Backup Control Switch,0,ok,no,,,,fail,offpath,path-rule,n
+49,2,OT Firewall,2,ok,yes,yes,yes,yes,pass,passed,y,y
+49,3,DMZ Jump Host,3,ok,yes,yes,yes,yes,pass,passed,y,y
+49,4,Historian,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,y,y
+49,5,Historian-2,0,ok,no,,,,fail,offpath,path-rule,n
+49,6,Engineering WS,3,ok,yes,yes,yes,yes,pass,passed,n,n
+49,7,HMI,3,ok,mostly_yes,mostly_no,mostly_yes,yes,pass,passed,y,y
+49,8,HMI-2,2,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,y,y
+49,9,PLC-01,3,ok,yes,yes,yes,yes,pass,passed,n,n
+49,10,PLC-02,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+49,11,Backup Control Switch,0,ok,no,,,,fail,offpath,path-rule,n
+50,2,OT Firewall,2,ok,mostly_yes,mostly_no,mostly_yes,mostly_yes,pass,passed,n,n
+50,3,DMZ Jump Host,3,ok,yes,yes,yes,yes,pass,passed,n,n
+50,4,Historian,0,ok,no,,,,fail,offpath,path-rule,n
+50,5,Engineering WS,0,ok,no,,,,fail,offpath,path-rule,n
+50,6,Engineering WS-2,3,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+50,7,HMI,2,ok,mostly_yes,mostly_no,mostly_yes,yes,pass,passed,n,n
+50,8,HMI-2,1,ok,yes,yes,yes,yes,pass,passed,n,n
+50,9,PLC-01,2,ok,yes,yes,yes,yes,pass,passed,n,n
+50,10,PLC-02,2,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+50,11,PLC-03,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+50,12,PLC-04 (RTU),1,ok,yes,yes,yes,yes,pass,passed,n,n
+50,13,Backup Control Switch,0,ok,no,,,,fail,offpath,path-rule,n
+51,2,OT Firewall,2,ok,yes,yes,yes,yes,pass,passed,n,n
+51,3,DMZ Jump Host,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+51,4,DMZ Jump Host-2,2,ok,yes,yes,yes,yes,pass,passed,n,n
+51,5,Historian,0,ok,no,,,,fail,offpath,path-rule,n
+51,6,Engineering WS,1,ok,yes,yes,yes,yes,pass,passed,n,n
+51,7,Engineering WS-2,2,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+51,8,HMI,4,ok,yes,yes,yes,yes,pass,passed,n,n
+51,9,HMI-2,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+51,10,PLC-01,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+51,11,PLC-02,3,ok,yes,yes,yes,yes,pass,passed,n,n
+51,12,PLC-03,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+51,13,Backup Control Switch,0,ok,no,,,,fail,offpath,path-rule,n
+52,2,OT Firewall,2,ok,mostly_yes,mostly_yes,mostly_yes,yes,pass,passed,n,n
+52,3,DMZ Jump Host,2,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+52,4,DMZ Jump Host-2,1,ok,yes,yes,yes,yes,pass,passed,n,n
+52,5,Historian,0,ok,no,,,,fail,offpath,path-rule,n
+52,6,Historian-2,0,ok,no,,,,fail,offpath,path-rule,n
+52,7,Engineering WS,3,ok,yes,yes,yes,yes,pass,passed,n,n
+52,8,HMI,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+52,9,HMI-2,3,ok,yes,yes,yes,yes,pass,passed,n,n
+52,10,PLC-01,3,ok,yes,yes,yes,yes,pass,passed,n,n
+52,11,PLC-02,2,ok,yes,yes,yes,yes,pass,passed,y,y
+53,2,OT Firewall,2,ok,yes,yes,yes,yes,pass,passed,n,n
+53,3,DMZ Jump Host,2,ok,yes,yes,yes,yes,pass,passed,n,n
+53,4,Historian,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+53,5,Engineering WS,2,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+53,6,Engineering WS-2,2,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+53,7,HMI,2,ok,mostly_yes,mostly_no,mostly_yes,yes,pass,passed,n,n
+53,8,HMI-2,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+53,9,PLC-01,3,ok,yes,yes,yes,yes,pass,passed,y,y
+53,10,PLC-02,1,ok,yes,yes,yes,yes,pass,passed,y,y
+53,11,PLC-03 (RTU),0,ok,no,,,,fail,offpath,path-rule,n
+53,12,PLC-04 (RTU),0,ok,no,,,,fail,offpath,path-rule,n
+54,2,OT Firewall,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,y,y
+54,3,DMZ Jump Host,1,ok,yes,yes,yes,yes,pass,passed,n,n
+54,4,DMZ Jump Host-2,3,ok,yes,yes,yes,yes,pass,passed,n,n
+54,5,Historian,0,ok,no,,,,fail,offpath,path-rule,n
+54,6,Historian-2,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+54,7,Engineering WS,2,ok,yes,yes,yes,yes,pass,passed,n,n
+54,8,Engineering WS-2,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+54,9,HMI,3,ok,mostly_yes,mostly_no,mostly_yes,mostly_yes,pass,passed,n,n
+54,10,PLC-01,4,ok,yes,yes,yes,yes,pass,passed,n,n
+54,11,PLC-02 (RTU),1,ok,yes,yes,yes,yes,pass,passed,n,n
+55,2,OT Firewall,3,ok,yes,yes,yes,yes,pass,passed,y,y
+55,3,DMZ Jump Host,2,ok,yes,yes,yes,yes,pass,passed,n,n
+55,4,Historian,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+55,5,Historian-2,0,ok,no,,,,fail,offpath,path-rule,n
+55,6,Engineering WS,0,ok,no,,,,fail,offpath,path-rule,n
+55,7,Engineering WS-2,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,y,y
+55,8,Engineering WS-3,3,ok,yes,yes,yes,yes,pass,passed,n,n
+55,9,HMI,4,ok,yes,no,,,fail,rejected,y,n
+55,10,PLC-01,1,ok,yes,yes,yes,yes,pass,passed,n,n
+55,11,PLC-02,2,ok,mostly_yes,mostly_no,mostly_yes,mostly_yes,pass,passed,n,n
+55,12,PLC-03 (RTU),1,ok,yes,yes,yes,yes,pass,passed,n,n
+55,13,Backup Control Switch,0,ok,no,,,,fail,offpath,path-rule,n
+56,2,OT Firewall,1,ok,yes,yes,yes,yes,pass,passed,n,n
+56,3,DMZ Jump Host,3,ok,yes,yes,yes,yes,pass,passed,n,n
+56,4,Historian,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,y,y
+56,5,Historian-2,0,ok,no,,,,fail,offpath,path-rule,n
+56,6,Engineering WS,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+56,7,Engineering WS-2,0,ok,mostly_yes,no,,,fail,offpath,path-rule,n
+56,8,Engineering WS-3,2,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+56,9,HMI,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+56,10,HMI-2,2,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+56,11,PLC-01,3,ok,yes,no,,,fail,rejected,y,n
+56,12,PLC-02 (RTU),1,ok,yes,yes,yes,yes,pass,passed,n,n
+56,13,PLC-03 (RTU),1,ok,yes,yes,yes,yes,pass,passed,n,n
+56,14,Backup Control Switch,0,ok,no,,,,fail,offpath,path-rule,n
+57,2,OT Firewall,3,ok,yes,yes,yes,yes,pass,passed,n,n
+57,3,DMZ Jump Host,2,ok,yes,yes,yes,yes,pass,passed,n,n
+57,4,Historian,0,ok,no,,,,fail,offpath,path-rule,n
+57,5,Historian-2,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+57,6,Engineering WS,3,ok,yes,yes,yes,yes,pass,passed,n,n
+57,7,Engineering WS-2,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+57,8,HMI,3,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+57,9,PLC-01,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,y,y
+57,10,PLC-02,2,ok,yes,yes,yes,yes,pass,passed,n,n
+57,11,PLC-03 (RTU),1,ok,yes,yes,yes,yes,pass,passed,n,n
+57,12,Backup Control Switch,0,ok,no,,,,fail,offpath,path-rule,n
+58,2,OT Firewall,2,ok,yes,yes,yes,yes,pass,passed,n,n
+58,3,DMZ Jump Host,2,ok,yes,yes,yes,yes,pass,passed,y,y
+58,4,Historian,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,y,y
+58,5,Historian-2,0,ok,no,,,,fail,offpath,path-rule,n
+58,6,Engineering WS,3,ok,yes,yes,yes,yes,pass,passed,n,n
+58,7,Engineering WS-2,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+58,8,HMI,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+58,9,HMI-2,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+58,10,PLC-01,3,ok,yes,mostly_yes,yes,yes,pass,passed,y,y
+58,11,PLC-02 (RTU),2,ok,yes,yes,yes,yes,pass,passed,n,n
+58,12,PLC-03 (RTU),0,ok,no,,,,fail,offpath,path-rule,n
+58,13,Backup Control Switch,0,ok,no,,,,fail,offpath,path-rule,n
+58,14,Backup Control Switch-2,0,ok,no,,,,fail,offpath,path-rule,n
+59,2,OT Firewall,1,ok,yes,yes,yes,yes,pass,passed,n,n
+59,3,DMZ Jump Host,0,ok,yes,no,,,fail,offpath,path-rule,n
+59,4,DMZ Jump Host-2,3,ok,yes,yes,yes,yes,pass,passed,y,y
+59,5,Historian,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+59,6,Historian-2,0,ok,no,,,,fail,offpath,path-rule,n
+59,7,Engineering WS,1,ok,yes,yes,yes,yes,pass,passed,n,n
+59,8,Engineering WS-2,3,ok,yes,yes,yes,yes,pass,passed,n,n
+59,9,HMI,3,ok,yes,mostly_yes,yes,yes,pass,passed,y,y
+59,10,PLC-01,0,ok,no,,,,fail,offpath,path-rule,n
+59,11,PLC-02,4,ok,yes,yes,yes,yes,pass,passed,n,n
+59,12,PLC-03,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+59,13,Backup Control Switch,0,ok,no,,,,fail,offpath,path-rule,n
+60,2,OT Firewall,1,ok,yes,yes,yes,yes,pass,passed,n,n
+60,3,DMZ Jump Host,1,ok,yes,yes,yes,yes,pass,passed,n,n
+60,4,DMZ Jump Host-2,2,ok,yes,yes,yes,yes,pass,passed,y,y
+60,5,Historian,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+60,6,Historian-2,0,ok,no,,,,fail,offpath,path-rule,n
+60,7,Engineering WS,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+60,8,Engineering WS-2,4,ok,yes,yes,yes,yes,pass,passed,n,n
+60,9,HMI,3,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+60,10,PLC-01,4,ok,yes,yes,yes,yes,pass,passed,n,n
+60,11,PLC-02 (RTU),1,ok,yes,yes,yes,yes,pass,passed,y,y
+61,2,OT Firewall,2,ok,yes,yes,yes,yes,pass,passed,n,n
+61,3,DMZ Jump Host,2,ok,yes,yes,yes,yes,pass,passed,n,n
+61,4,DMZ Jump Host-2,0,ok,no,,,,fail,offpath,path-rule,n
+61,5,Historian,0,ok,no,,,,fail,offpath,path-rule,n
+61,6,Historian-2,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,y,y
+61,7,Engineering WS,5,ok,yes,yes,yes,yes,pass,passed,y,y
+61,8,HMI,2,ok,mostly_yes,mostly_no,mostly_yes,mostly_yes,pass,passed,n,n
+61,9,PLC-01,2,ok,mostly_yes,mostly_no,mostly_yes,mostly_yes,pass,passed,n,n
+61,10,PLC-02,2,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+61,11,PLC-03 (RTU),0,ok,no,,,,fail,offpath,path-rule,n
+61,12,PLC-04 (RTU),1,ok,yes,yes,yes,yes,pass,passed,n,n
+62,2,OT Firewall,0,ok,yes,no,,,fail,offpath,path-rule,n
+62,3,DMZ Jump Host,3,ok,yes,yes,yes,yes,pass,passed,n,n
+62,4,DMZ Jump Host-2,2,ok,yes,yes,yes,yes,pass,passed,n,n
+62,5,Historian,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+62,6,Engineering WS,2,ok,yes,yes,yes,yes,pass,passed,n,n
+62,7,Engineering WS-2,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,y,y
+62,8,HMI,0,ok,no,,,,fail,offpath,path-rule,n
+62,9,HMI-2,4,ok,yes,yes,yes,yes,pass,passed,n,n
+62,10,PLC-01,1,ok,yes,yes,yes,yes,pass,passed,n,n
+62,11,PLC-02,2,ok,yes,yes,yes,yes,pass,passed,n,n
+62,12,PLC-03 (RTU),2,ok,yes,yes,yes,yes,pass,passed,n,n
+63,2,OT Firewall,2,ok,yes,no,,,fail,rejected,y,n
+63,3,DMZ Jump Host,2,ok,mostly_yes,mostly_no,mostly_yes,mostly_yes,pass,passed,n,n
+63,4,DMZ Jump Host-2,0,ok,yes,no,,,fail,offpath,path-rule,n
+63,5,Historian,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+63,6,Engineering WS,4,ok,yes,yes,yes,yes,pass,passed,n,n
+63,7,Engineering WS-2,0,ok,mostly_yes,no,,,fail,offpath,path-rule,n
+63,8,Engineering WS-3,0,ok,mostly_yes,no,,,fail,offpath,path-rule,n
+63,9,HMI,2,ok,mostly_yes,mostly_no,mostly_yes,mostly_yes,pass,passed,n,n
+63,10,HMI-2,2,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+63,11,PLC-01,3,ok,yes,yes,yes,yes,pass,passed,y,y
+64,2,OT Firewall,1,ok,yes,yes,yes,yes,pass,passed,y,y
+64,3,DMZ Jump Host,2,ok,yes,yes,yes,yes,pass,passed,n,n
+64,4,DMZ Jump Host-2,2,ok,yes,yes,yes,yes,pass,passed,n,n
+64,5,Historian,0,ok,no,,,,fail,offpath,path-rule,n
+64,6,Engineering WS,0,ok,no,,,,fail,offpath,path-rule,n
+64,7,Engineering WS-2,4,ok,yes,yes,yes,yes,pass,passed,n,n
+64,8,Engineering WS-3,0,ok,mostly_yes,no,,,fail,offpath,path-rule,n
+64,9,HMI,4,ok,yes,yes,yes,yes,pass,passed,n,n
+64,10,PLC-01,4,ok,yes,yes,yes,yes,pass,passed,y,y
+64,11,PLC-02 (RTU),0,ok,no,,,,fail,offpath,path-rule,n
+64,12,PLC-03 (RTU),1,ok,yes,yes,yes,yes,pass,passed,n,n
+65,2,OT Firewall,3,ok,yes,yes,yes,yes,pass,passed,n,n
+65,3,DMZ Jump Host,1,ok,yes,yes,yes,yes,pass,passed,n,n
+65,4,DMZ Jump Host-2,2,ok,yes,yes,yes,yes,pass,passed,y,y
+65,5,Historian,0,ok,no,,,,fail,offpath,path-rule,n
+65,6,Historian-2,0,ok,no,,,,fail,offpath,path-rule,n
+65,7,Engineering WS,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+65,8,Engineering WS-2,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+65,9,HMI,5,ok,yes,yes,yes,yes,pass,passed,n,n
+65,10,PLC-01,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,y,y
+65,11,PLC-02,2,ok,yes,yes,yes,yes,pass,passed,n,n
+65,12,PLC-03 (RTU),1,ok,yes,yes,yes,yes,pass,passed,n,n
+65,13,PLC-04 (RTU),1,ok,yes,yes,yes,yes,pass,passed,y,y
+65,14,Backup Control Switch,0,ok,mostly_yes,no,,,fail,offpath,path-rule,n
+66,2,OT Firewall,3,ok,yes,yes,yes,yes,pass,passed,n,n
+66,3,DMZ Jump Host,3,ok,yes,yes,yes,yes,pass,passed,n,n
+66,4,DMZ Jump Host-2,0,ok,no,,,,fail,offpath,path-rule,n
+66,5,Historian,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,y,y
+66,6,Historian-2,0,ok,no,,,,fail,offpath,path-rule,n
+66,7,Engineering WS,2,ok,yes,yes,yes,yes,pass,passed,y,y
+66,8,Engineering WS-2,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+66,9,Engineering WS-3,0,ok,mostly_yes,no,,,fail,offpath,path-rule,n
+66,10,HMI,4,ok,yes,yes,yes,yes,pass,passed,n,n
+66,11,HMI-2,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+66,12,PLC-01,1,ok,yes,yes,yes,yes,pass,passed,n,n
+66,13,PLC-02,0,ok,mostly_yes,no,,,fail,offpath,path-rule,n
+66,14,PLC-03,4,ok,yes,yes,yes,yes,pass,passed,n,n
+66,15,Backup Control Switch,0,ok,no,,,,fail,offpath,path-rule,n
+66,16,Backup Control Switch-2,0,ok,no,,,,fail,offpath,path-rule,n
+67,2,OT Firewall,3,ok,yes,yes,yes,yes,pass,passed,n,n
+67,3,DMZ Jump Host,1,ok,yes,yes,yes,yes,pass,passed,n,n
+67,4,DMZ Jump Host-2,2,ok,yes,yes,yes,yes,pass,passed,n,n
+67,5,Historian,0,ok,no,,,,fail,offpath,path-rule,n
+67,6,Engineering WS,2,ok,mostly_yes,mostly_no,mostly_yes,mostly_yes,pass,passed,y,y
+67,7,HMI,3,ok,yes,yes,yes,yes,pass,passed,n,n
+67,8,PLC-01,4,ok,yes,yes,yes,yes,pass,passed,n,n
+67,9,PLC-02 (RTU),2,ok,yes,yes,yes,yes,pass,passed,n,n
+67,10,Backup Control Switch,0,ok,no,,,,fail,offpath,path-rule,n
+68,2,OT Firewall,1,ok,yes,yes,yes,yes,pass,passed,n,n
+68,3,DMZ Jump Host,2,ok,yes,yes,yes,yes,pass,passed,n,n
+68,4,Historian,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+68,5,Engineering WS,3,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+68,6,Engineering WS-2,2,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+68,7,HMI,4,ok,yes,yes,yes,yes,pass,passed,n,n
+68,8,PLC-01,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+68,9,PLC-02,3,ok,yes,yes,yes,yes,pass,passed,n,n
+69,2,OT Firewall,0,ok,yes,no,,,fail,offpath,path-rule,n
+69,3,DMZ Jump Host,2,ok,yes,yes,yes,yes,pass,passed,n,n
+69,4,DMZ Jump Host-2,2,ok,yes,yes,yes,yes,pass,passed,n,n
+69,5,Historian,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+69,6,Engineering WS,0,ok,no,,,,fail,offpath,path-rule,n
+69,7,Engineering WS-2,4,ok,yes,yes,yes,yes,pass,passed,n,n
+69,8,HMI,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+69,9,HMI-2,2,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+69,10,PLC-01,3,ok,yes,yes,yes,yes,pass,passed,n,n
+69,11,PLC-02 (RTU),0,ok,no,,,,fail,offpath,path-rule,n
+69,12,PLC-03 (RTU),2,ok,yes,yes,yes,yes,pass,passed,y,y
+70,2,OT Firewall,0,ok,yes,no,,,fail,offpath,path-rule,n
+70,3,DMZ Jump Host,2,ok,yes,yes,yes,yes,pass,passed,n,n
+70,4,DMZ Jump Host-2,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+70,5,Historian,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+70,6,Engineering WS,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+70,7,Engineering WS-2,4,ok,yes,yes,yes,yes,pass,passed,n,n
+70,8,Engineering WS-3,0,ok,mostly_yes,no,,,fail,offpath,path-rule,n
+70,9,HMI,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+70,10,HMI-2,3,ok,mostly_yes,mostly_no,mostly_yes,yes,pass,passed,n,n
+70,11,PLC-01,1,ok,yes,yes,yes,yes,pass,passed,n,n
+70,12,PLC-02,1,ok,yes,yes,yes,yes,pass,passed,n,n
+70,13,PLC-03,3,ok,yes,yes,yes,yes,pass,passed,n,n
+70,14,Backup Control Switch,0,ok,no,,,,fail,offpath,path-rule,n
+70,15,Backup Control Switch-2,0,ok,no,,,,fail,offpath,path-rule,n
+71,2,OT Firewall,4,ok,yes,yes,yes,yes,pass,passed,n,n
+71,3,DMZ Jump Host,0,ok,no,,,,fail,offpath,path-rule,n
+71,4,Historian,0,ok,no,,,,fail,offpath,path-rule,n
+71,5,Historian-2,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+71,6,Engineering WS,4,ok,yes,yes,yes,yes,pass,passed,n,n
+71,7,HMI,0,ok,no,,,,fail,offpath,path-rule,n
+71,8,HMI-2,3,ok,yes,no,,,fail,rejected,y,n
+71,9,PLC-01,4,ok,yes,yes,yes,yes,pass,passed,y,y
+71,10,PLC-02 (RTU),0,ok,no,,,,fail,offpath,path-rule,n
+71,11,PLC-03 (RTU),0,ok,no,,,,fail,offpath,path-rule,n
+71,12,Backup Control Switch,0,ok,no,,,,fail,offpath,path-rule,n
+72,2,OT Firewall,1,ok,yes,yes,yes,yes,pass,passed,n,n
+72,3,DMZ Jump Host,4,ok,yes,yes,yes,yes,pass,passed,n,n
+72,4,Historian,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+72,5,Historian-2,0,ok,no,,,,fail,offpath,path-rule,n
+72,6,Engineering WS,3,ok,yes,yes,yes,yes,pass,passed,n,n
+72,7,HMI,3,ok,mostly_yes,mostly_no,mostly_yes,yes,pass,passed,n,n
+72,8,PLC-01,1,ok,yes,yes,yes,yes,pass,passed,y,y
+72,9,PLC-02,1,ok,yes,yes,yes,yes,pass,passed,y,y
+72,10,PLC-03 (RTU),2,ok,yes,yes,yes,yes,pass,passed,n,n
+72,11,PLC-04 (RTU),0,ok,no,,,,fail,offpath,path-rule,n
+73,2,OT Firewall,3,ok,yes,yes,yes,yes,pass,passed,n,n
+73,3,DMZ Jump Host,3,ok,yes,yes,yes,yes,pass,passed,y,y
+73,4,Historian,0,ok,no,,,,fail,offpath,path-rule,n
+73,5,Engineering WS,2,ok,yes,yes,yes,yes,pass,passed,n,n
+73,6,Engineering WS-2,0,ok,mostly_yes,no,,,fail,offpath,path-rule,n
+73,7,Engineering WS-3,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,y,y
+73,8,HMI,3,ok,yes,yes,yes,yes,pass,passed,n,n
+73,9,HMI-2,1,ok,mostly_yes,yes,mostly_yes,mostly_yes,pass,passed,n,n
+73,10,PLC-01,1,ok,yes,yes,yes,yes,pass,passed,n,n
+73,11,PLC-02,2,ok,yes,yes,yes,yes,pass,passed,n,n
+73,12,PLC-03,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+73,13,PLC-04 (RTU),0,ok,no,,,,fail,offpath,path-rule,n
+73,14,PLC-05 (RTU),2,ok,mostly_yes,mostly_no,mostly_yes,mostly_yes,pass,passed,n,n
+73,15,Backup Control Switch,0,ok,no,,,,fail,offpath,path-rule,n
+73,16,Backup Control Switch-2,0,ok,no,,,,fail,offpath,path-rule,n
+74,2,OT Firewall,2,ok,yes,yes,yes,yes,pass,passed,n,n
+74,3,DMZ Jump Host,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+74,4,DMZ Jump Host-2,2,ok,yes,yes,yes,yes,pass,passed,n,n
+74,5,Historian,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+74,6,Engineering WS,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+74,7,Engineering WS-2,0,ok,mostly_yes,no,,,fail,offpath,path-rule,n
+74,8,Engineering WS-3,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+74,9,HMI,3,ok,yes,yes,yes,yes,pass,passed,n,n
+74,10,HMI-2,2,ok,mostly_yes,mostly_no,mostly_yes,mostly_yes,pass,passed,n,n
+74,11,PLC-01,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+74,12,PLC-02,0,ok,no,,,,fail,offpath,path-rule,n
+74,13,PLC-03,2,ok,yes,yes,yes,yes,pass,passed,n,n
+74,14,PLC-04 (RTU),1,ok,yes,yes,yes,yes,pass,passed,n,n
+74,15,Backup Control Switch,0,ok,no,,,,fail,offpath,path-rule,n
+75,2,OT Firewall,1,ok,yes,yes,yes,yes,pass,passed,n,n
+75,3,DMZ Jump Host,1,ok,yes,yes,yes,yes,pass,passed,n,n
+75,4,DMZ Jump Host-2,3,ok,yes,yes,yes,yes,pass,passed,n,n
+75,5,Historian,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+75,6,Engineering WS,1,ok,yes,yes,yes,yes,pass,passed,n,n
+75,7,Engineering WS-2,1,ok,yes,yes,yes,yes,pass,passed,n,n
+75,8,HMI,2,ok,mostly_yes,mostly_yes,mostly_yes,yes,pass,passed,y,y
+75,9,HMI-2,2,ok,mostly_yes,mostly_no,mostly_yes,mostly_yes,pass,passed,n,n
+75,10,PLC-01,2,ok,mostly_yes,no,,,fail,rejected,y,n
+75,11,PLC-02,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,y,y
+75,12,PLC-03 (RTU),2,ok,yes,yes,yes,yes,pass,passed,n,n
+75,13,Backup Control Switch,0,ok,mostly_yes,no,,,fail,offpath,path-rule,n
+75,14,Backup Control Switch-2,0,ok,no,,,,fail,offpath,path-rule,n
+76,2,OT Firewall,3,ok,yes,yes,yes,yes,pass,passed,n,n
+76,3,DMZ Jump Host,1,ok,yes,yes,yes,yes,pass,passed,y,y
+76,4,Historian,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+76,5,Engineering WS,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+76,6,Engineering WS-2,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+76,7,Engineering WS-3,2,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+76,8,HMI,4,ok,yes,yes,yes,yes,pass,passed,y,y
+76,9,PLC-01,1,ok,yes,yes,yes,yes,pass,passed,n,n
+76,10,PLC-02,2,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+76,11,Backup Control Switch,0,ok,no,,,,fail,offpath,path-rule,n
+77,2,OT Firewall,1,ok,yes,yes,yes,yes,pass,passed,n,n
+77,3,DMZ Jump Host,3,ok,yes,yes,yes,yes,pass,passed,n,n
+77,4,Historian,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,y,y
+77,5,Historian-2,0,ok,no,,,,fail,offpath,path-rule,n
+77,6,Engineering WS,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+77,7,Engineering WS-2,2,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+77,8,HMI,5,ok,yes,yes,yes,yes,pass,passed,n,n
+77,9,PLC-01,3,ok,yes,yes,yes,yes,pass,passed,n,n
+77,10,PLC-02 (RTU),0,ok,no,,,,fail,offpath,path-rule,n
+77,11,PLC-03 (RTU),1,ok,yes,yes,yes,yes,pass,passed,y,y
+78,2,OT Firewall,2,ok,yes,yes,yes,yes,pass,passed,n,n
+78,3,DMZ Jump Host,2,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+78,4,DMZ Jump Host-2,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+78,5,Historian,0,ok,no,,,,fail,offpath,path-rule,n
+78,6,Engineering WS,0,ok,no,,,,fail,offpath,path-rule,n
+78,7,Engineering WS-2,3,ok,yes,yes,yes,yes,pass,passed,y,y
+78,8,Engineering WS-3,0,ok,mostly_yes,no,,,fail,offpath,path-rule,n
+78,9,HMI,4,ok,yes,yes,yes,yes,pass,passed,n,n
+78,10,PLC-01,6,ok,mostly_yes,mostly_no,mostly_yes,mostly_yes,pass,passed,n,n
+78,11,Backup Control Switch,0,ok,no,,,,fail,offpath,path-rule,n
+78,12,Backup Control Switch-2,0,ok,no,,,,fail,offpath,path-rule,n
+79,2,OT Firewall,1,ok,yes,yes,yes,yes,pass,passed,y,y
+79,3,DMZ Jump Host,3,ok,yes,yes,yes,yes,pass,passed,n,n
+79,4,Historian,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,y,y
+79,5,Historian-2,0,ok,no,,,,fail,offpath,path-rule,n
+79,6,Engineering WS,4,ok,yes,yes,yes,yes,pass,passed,n,n
+79,7,HMI,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+79,8,HMI-2,3,ok,mostly_yes,no,,,fail,rejected,y,n
+79,9,PLC-01,4,ok,yes,yes,yes,yes,pass,passed,n,n
+79,10,PLC-02 (RTU),0,ok,no,,,,fail,offpath,path-rule,n
+79,11,Backup Control Switch,0,ok,no,,,,fail,offpath,path-rule,n
+79,12,Backup Control Switch-2,0,ok,no,,,,fail,offpath,path-rule,n
+80,2,OT Firewall,1,ok,yes,yes,yes,yes,pass,passed,y,y
+80,3,DMZ Jump Host,3,ok,yes,yes,yes,yes,pass,passed,n,n
+80,4,Historian,0,ok,no,,,,fail,offpath,path-rule,n
+80,5,Historian-2,1,ok,yes,yes,yes,yes,pass,passed,n,n
+80,6,Engineering WS,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+80,7,Engineering WS-2,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+80,8,Engineering WS-3,2,ok,yes,yes,yes,yes,pass,passed,n,n
+80,9,HMI,2,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+80,10,HMI-2,1,ok,mostly_yes,yes,mostly_yes,mostly_yes,pass,passed,n,n
+80,11,PLC-01,1,ok,yes,yes,yes,yes,pass,passed,n,n
+80,12,PLC-02,2,ok,mostly_yes,mostly_no,mostly_yes,mostly_yes,pass,passed,n,n
+80,13,PLC-03,2,ok,yes,yes,yes,yes,pass,passed,n,n
+80,14,Backup Control Switch,0,ok,no,,,,fail,offpath,path-rule,n
+80,15,Backup Control Switch-2,0,ok,no,,,,fail,offpath,path-rule,n

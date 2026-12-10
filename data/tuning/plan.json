@@ -1,0 +1,429 @@
+{
+  "name": "iDECOP-ICS tuning study, frozen plan",
+  "decision": "D51",
+  "spec": "docs/03-tuning-study.md",
+  "plan_doc": "docs/03-tuning-execution-plan.md",
+  "written": "2026-11-30",
+  "status": "D51 decided in full: the user accepted every proposed item as recommended at stop S1, 30 November 2026. G1's values were fixed by the user on 30 November 2026 (20:21 UTC; 1 December, 01:51 IST) and are recorded in the g1 block. A change before the run is a pre-run amendment recorded in a decisions-log entry.",
+  "python": "3.14",
+  "networks": {
+    "total": 80,
+    "tuning": [
+      1,
+      40
+    ],
+    "test": [
+      41,
+      80
+    ],
+    "minimum": 60,
+    "g1_cut_to_60": {
+      "tuning": [
+        1,
+        30
+      ],
+      "test": [
+        41,
+        70
+      ]
+    },
+    "seed": "random.Random(50000 + k)",
+    "selftest_seeds_from": 90001,
+    "trial_networks_lt_vt": [
+      90001,
+      90005
+    ]
+  },
+  "generator": {
+    "machines": {
+      "Firewall": [
+        1,
+        1
+      ],
+      "Jump host": [
+        1,
+        2
+      ],
+      "Historian": [
+        1,
+        2
+      ],
+      "Engineering workstation": [
+        1,
+        3
+      ],
+      "HMI": [
+        1,
+        2
+      ],
+      "PLC": [
+        1,
+        3
+      ],
+      "RTU": [
+        0,
+        2
+      ],
+      "Backup switch": [
+        0,
+        2
+      ]
+    },
+    "machines_range": [
+      6,
+      17
+    ],
+    "zones": {
+      "Attacker": "External",
+      "Firewall": "OT DMZ",
+      "Jump host": "OT DMZ",
+      "Historian": "OT DMZ",
+      "Engineering workstation": "Supervisory",
+      "HMI": "Supervisory",
+      "PLC": "Control",
+      "RTU": "Control",
+      "Backup switch": "Control"
+    },
+    "p_leftover_workstation_rule": 0.5,
+    "p_exposed_hmi": 0.5,
+    "p_exposed_plc": 0.5,
+    "p_jumphost_workstation_pair": 0.5,
+    "conduits": [
+      [
+        "External",
+        "OT DMZ"
+      ],
+      [
+        "OT DMZ",
+        "Supervisory"
+      ],
+      [
+        "Supervisory",
+        "Control"
+      ],
+      [
+        "OT DMZ",
+        "Control"
+      ]
+    ],
+    "machine_order": [
+      "Attacker",
+      "Firewall",
+      "Jump host",
+      "Historian",
+      "Engineering workstation",
+      "HMI",
+      "PLC",
+      "RTU",
+      "Backup switch"
+    ],
+    "detectability": {
+      "Firewall": 0.78,
+      "Jump host": 0.69,
+      "Historian": 0.69,
+      "Engineering workstation": {
+        "unexposed": 0.56,
+        "exposed": 0.72
+      },
+      "HMI": {
+        "unexposed": 0.62,
+        "exposed": 0.78
+      },
+      "PLC": {
+        "unexposed": 0.62,
+        "exposed": 0.9
+      },
+      "RTU": 0.62,
+      "Backup switch": 0.56
+    },
+    "crit_weights": [
+      0.25,
+      0.25,
+      0.25,
+      0.25
+    ]
+  },
+  "routes": {
+    "source": "docs/03-attack-catalogue.md",
+    "dropped": {
+      "R06": "user decision 30 Nov 2026: no readable free primary source; testbed P5 unchanged",
+      "R14": "batch R: no documented incident"
+    },
+    "R01": {
+      "steps": [
+        "W",
+        "W",
+        "P",
+        "P",
+        "H"
+      ],
+      "target": "P",
+      "template": "P1"
+    },
+    "R02": {
+      "steps": [
+        "W",
+        "P"
+      ],
+      "target": "P"
+    },
+    "R03": {
+      "steps": [
+        "J",
+        "R",
+        "R",
+        "R"
+      ],
+      "target": "R",
+      "template": "P2"
+    },
+    "R04": {
+      "steps": [
+        "F",
+        "W_exposed"
+      ],
+      "target": "W_exposed",
+      "template": "P3"
+    },
+    "R05": {
+      "steps": [
+        "W",
+        "Hs",
+        "W"
+      ],
+      "target": "Hs",
+      "template": "P4"
+    },
+    "R07": {
+      "steps": [
+        "J",
+        "H",
+        "P"
+      ],
+      "target": "P"
+    },
+    "R08": {
+      "steps": [
+        "J",
+        "H",
+        "R"
+      ],
+      "target": "R"
+    },
+    "R09": {
+      "steps": [
+        "J",
+        "W",
+        "P"
+      ],
+      "target": "P"
+    },
+    "R10": {
+      "steps": [
+        "F",
+        "P_exposed"
+      ],
+      "target": "P_exposed"
+    },
+    "R11": {
+      "steps": [
+        "F",
+        "H_exposed",
+        "P"
+      ],
+      "target": "P"
+    },
+    "R12": {
+      "steps": [
+        "F",
+        "H_exposed"
+      ],
+      "target": "H_exposed"
+    },
+    "R13": {
+      "steps": [
+        "J",
+        "H"
+      ],
+      "target": "H"
+    }
+  },
+  "paths": {
+    "per_network": 7,
+    "per_network_if_machines_at_least_15": 8,
+    "machines_threshold": 15,
+    "expected_total": 570
+  },
+  "candidates": {
+    "laptop_model": "qwen3:4b-q4_K_M",
+    "validation": "every rejected or failed card plus a 20% sample of the rest",
+    "validation_sample_fraction": 0.2,
+    "validation_sample_seed": "random.Random(51020)",
+    "path_rule_set_reported_beside": true,
+    "expected_cards": 920
+  },
+  "weights": {
+    "alpha": [
+      0,
+      1
+    ],
+    "beta": [
+      0,
+      0.5,
+      1,
+      2,
+      3
+    ],
+    "gamma": [
+      0,
+      0.5,
+      1,
+      2,
+      3
+    ],
+    "delta": [
+      0,
+      0.5,
+      1,
+      2,
+      3
+    ],
+    "epsilon": [
+      0,
+      0.1,
+      0.5
+    ],
+    "K": 4,
+    "combinations": 750,
+    "distinct_placements_possible": 716,
+    "default": [
+      1,
+      1,
+      1,
+      1,
+      0.1
+    ]
+  },
+  "budgets": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "selection": {
+    "exposure_cap": "mean exposure on tuning networks <= default's",
+    "tie_tolerance": 1e-09,
+    "tie_break": [
+      "least L1 distance to default over (alpha,beta,gamma,delta,epsilon)",
+      "lexicographically smallest (alpha,beta,gamma,delta,epsilon)"
+    ],
+    "risk_blind_reported": true
+  },
+  "variant": "greedy, unused budget filled by undirected betweenness without the Attacker node; ties averaged",
+  "hidden_path_test": {
+    "primary": "per-fold: L restricted to machines on at least one training path",
+    "beside": "fixed: L"
+  },
+  "simulation": {
+    "footholds": "every machine except Attacker and controllers",
+    "objectives": "controllers and path targets",
+    "slack": 1,
+    "graph": "undirected, no Attacker node"
+  },
+  "verdict": {
+    "test": "two-sided exact sign test",
+    "alpha": 0.05,
+    "margin": 1e-09,
+    "small_loss_reported_below": 0.01,
+    "outcomes": [
+      "improves",
+      "improves, with more exposure",
+      "no difference detected",
+      "worsens"
+    ],
+    "needed_one_way_of_untied": {
+      "40": 27,
+      "30": 21
+    }
+  },
+  "stage2": {
+    "seed": "random.Random(52000 + k)",
+    "networks": "test networks",
+    "paths": "as many as the network has",
+    "rule": "loop-free routes at most one hop longer than shortest, entry firewall/jump host/workstation to controller or historian, undirected without Attacker, no repeated machine",
+    "candidates": "path rule (p)",
+    "expected_paths": 285
+  },
+  "stage3": "dropped",
+  "freeze_manifest": "data/freeze/tuning-manifest.json",
+  "budget_assumptions": {
+    "working": [
+      "2026-11-30",
+      "2026-12-09"
+    ],
+    "buffer": [
+      "2026-12-10",
+      "2026-12-14"
+    ],
+    "share_of_weekly_limit": 0.65,
+    "thread_window_hours": 5,
+    "plan_type": "Pro (LT's usage card; plan §2 (v), v1.1)"
+  },
+  "decided_at_s1": [
+    "a",
+    "b",
+    "c",
+    "d",
+    "e",
+    "f",
+    "g",
+    "h",
+    "i",
+    "k",
+    "r",
+    "exposed_device_rule",
+    "step_templates",
+    "switches_kept",
+    "validation_sample_excludes_off_path"
+  ],
+  "g1": {
+    "decided": "2026-11-30T20:21Z, by the user: decision card 'Approve the G1 package for the rest of the tuning study?', option 'Approve as recommended'",
+    "analysis": "data/tuning/tasks/G1.md (commit ab932e8)",
+    "networks": {
+      "total": 80,
+      "fallback": "networks.g1_cut_to_60, for cost alone, only before the first V thread starts, when weekly_rate_rule says the rest would not fit; then B4 dropped if that is not enough"
+    },
+    "validation": {
+      "scope": "A (j2), unchanged: every failed card and every card rejected on a path, plus the 20% sample of passes (random.Random(51020)); cards rejected on no path are decided by D26 item 4",
+      "stop_rule": "a V thread whose sample disagreement on the Filter 1 outcome is above a quarter stops and reports; it does not widen the scope itself"
+    },
+    "paths_per_network": "unchanged: 7, or 8 for networks of 15 or more machines",
+    "b4": "kept",
+    "weeks": "unchanged: working to 2026-12-09, buffer 2026-12-10 to 2026-12-14",
+    "lighter_model": "none; the V threads stay on the model VT ran on",
+    "technique_labels": "B2b gives each step of R02 and R07-R13 a technique ID and name that docs/03-attack-catalogue.md §2 records for that movement in one of the route's backing incidents, chosen to match the step's tactic label; where none matches, B2b stops and asks. Recorded in D52; the trial packets of LT and VT had these empty and are not re-scored",
+    "schedule": "until 2026-12-02T23:00Z (Thursday 3 December, 04:30 IST) the one-heavy-thread-a-day rule and the 65% rule are lifted (the user's message of 2026-11-30T19:49Z); B2b, L, the V threads in parallel, G2, B3 and B4 run as fast as the checks allow; afterwards both rules apply again and the next week is the reserve",
+    "weekly_rate_rule": "the first heavy thread measured on the weekly limit gives w points. If it is B2b: w <= 15, the rest fits before the reset; 15 < w <= 25, it fits with the next week held to 65%; w > 25, take the 60-network cut, then drop B4 if needed, before the first V thread. If it is a later thread, the same rule scaled to the work left after it",
+    "projection_usd": {
+      "per_planned_million": [
+        2.1,
+        3.3
+      ],
+      "rest_80_networks_sample": [
+        12,
+        25
+      ],
+      "rest_80_networks_every_card": [
+        22,
+        39
+      ],
+      "basis": "the $13 measured for C0, R, B1, S1, B2a and LT, against 4.0-6.1 M planned; unconfirmed"
+    },
+    "readings": {
+      "vt_before": "credit $79, weekly 94%, five-hour 35% (2026-11-30T19:43Z)",
+      "vt_after": "pending",
+      "free_full_reset_used": "about 2026-11-30T19:58Z; VT's weekly change can no longer be read, only its credit cost",
+      "credit_expires": "2026-12-01T16:48Z (22:18 IST)"
+    }
+  }
+}

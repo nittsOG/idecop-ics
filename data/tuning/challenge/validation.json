@@ -1,0 +1,363 @@
+{
+ "cards": 918,
+ "laptop_pass_total": 666,
+ "laptop_pass_onpath": 666,
+ "laptop_pass_offpath": 0,
+ "onpath_total": 680,
+ "laptop_rejected_onpath": 14,
+ "rejected_onpath_list": [
+  [
+   3,
+   2
+  ],
+  [
+   11,
+   8
+  ],
+  [
+   23,
+   11
+  ],
+  [
+   27,
+   10
+  ],
+  [
+   34,
+   6
+  ],
+  [
+   38,
+   9
+  ],
+  [
+   42,
+   8
+  ],
+  [
+   48,
+   8
+  ],
+  [
+   55,
+   9
+  ],
+  [
+   56,
+   11
+  ],
+  [
+   63,
+   2
+  ],
+  [
+   71,
+   8
+  ],
+  [
+   75,
+   10
+  ],
+  [
+   79,
+   8
+  ]
+ ],
+ "rejected_onpath_first_no": {
+  "attacker_reach": 14
+ },
+ "sample_k": 133,
+ "sample_equals_scope": true,
+ "sample_filter1_disagree": 0,
+ "sample_any_level_differs": 127,
+ "sample_claude_mostly_no_any": 35,
+ "sample_laptop_mostly_no_any": 6,
+ "cp_upper_two_sided_95": 0.02735482628404362,
+ "cp_upper_one_sided_95": 0.02227252461917395,
+ "sample_level_direction": {
+  "attacker_reach|claude more generous": 48,
+  "attacker_reach|claude stricter": 7,
+  "decoy_exists|claude more generous": 21,
+  "decoy_exists|claude stricter": 42,
+  "reliable_indicator|claude stricter": 96,
+  "useful_signal|claude more generous": 37,
+  "useful_signal|claude stricter": 7
+ },
+ "overturns": [
+  {
+   "card": [
+    3,
+    2
+   ],
+   "name": "OT Firewall",
+   "n_paths": 3,
+   "steps_on_paths": [
+    1,
+    1,
+    1
+   ],
+   "is_target_of": 0,
+   "final_pass": true,
+   "decided_by": "Claude",
+   "reason_len": 673
+  },
+  {
+   "card": [
+    11,
+    8
+   ],
+   "name": "HMI-2",
+   "n_paths": 3,
+   "steps_on_paths": [
+    5,
+    2,
+    2
+   ],
+   "is_target_of": 1,
+   "final_pass": true,
+   "decided_by": "Claude",
+   "reason_len": 766
+  },
+  {
+   "card": [
+    23,
+    11
+   ],
+   "name": "PLC-01",
+   "n_paths": 5,
+   "steps_on_paths": [
+    3,
+    3,
+    2,
+    3,
+    2
+   ],
+   "is_target_of": 5,
+   "final_pass": true,
+   "decided_by": "Claude",
+   "reason_len": 794
+  },
+  {
+   "card": [
+    27,
+    10
+   ],
+   "name": "PLC-01",
+   "n_paths": 2,
+   "steps_on_paths": [
+    3,
+    2
+   ],
+   "is_target_of": 2,
+   "final_pass": true,
+   "decided_by": "Claude",
+   "reason_len": 671
+  },
+  {
+   "card": [
+    34,
+    6
+   ],
+   "name": "HMI",
+   "n_paths": 5,
+   "steps_on_paths": [
+    2,
+    2,
+    5,
+    2,
+    2
+   ],
+   "is_target_of": 1,
+   "final_pass": true,
+   "decided_by": "Claude",
+   "reason_len": 885
+  },
+  {
+   "card": [
+    38,
+    9
+   ],
+   "name": "HMI",
+   "n_paths": 4,
+   "steps_on_paths": [
+    5,
+    2,
+    2,
+    2
+   ],
+   "is_target_of": 1,
+   "final_pass": true,
+   "decided_by": "Claude",
+   "reason_len": 785
+  },
+  {
+   "card": [
+    42,
+    8
+   ],
+   "name": "HMI",
+   "n_paths": 3,
+   "steps_on_paths": [
+    5,
+    2,
+    2
+   ],
+   "is_target_of": 1,
+   "final_pass": true,
+   "decided_by": "Claude",
+   "reason_len": 857
+  },
+  {
+   "card": [
+    48,
+    8
+   ],
+   "name": "HMI",
+   "n_paths": 4,
+   "steps_on_paths": [
+    2,
+    2,
+    2,
+    5
+   ],
+   "is_target_of": 1,
+   "final_pass": true,
+   "decided_by": "Claude",
+   "reason_len": 897
+  },
+  {
+   "card": [
+    55,
+    9
+   ],
+   "name": "HMI",
+   "n_paths": 4,
+   "steps_on_paths": [
+    5,
+    2,
+    2,
+    2
+   ],
+   "is_target_of": 1,
+   "final_pass": true,
+   "decided_by": "Claude",
+   "reason_len": 1011
+  },
+  {
+   "card": [
+    56,
+    11
+   ],
+   "name": "PLC-01",
+   "n_paths": 3,
+   "steps_on_paths": [
+    3,
+    2,
+    2
+   ],
+   "is_target_of": 3,
+   "final_pass": true,
+   "decided_by": "Claude",
+   "reason_len": 766
+  },
+  {
+   "card": [
+    63,
+    2
+   ],
+   "name": "OT Firewall",
+   "n_paths": 2,
+   "steps_on_paths": [
+    1,
+    1
+   ],
+   "is_target_of": 0,
+   "final_pass": true,
+   "decided_by": "Claude",
+   "reason_len": 688
+  },
+  {
+   "card": [
+    71,
+    8
+   ],
+   "name": "HMI-2",
+   "n_paths": 3,
+   "steps_on_paths": [
+    5,
+    2,
+    2
+   ],
+   "is_target_of": 1,
+   "final_pass": true,
+   "decided_by": "Claude",
+   "reason_len": 1016
+  },
+  {
+   "card": [
+    75,
+    10
+   ],
+   "name": "PLC-01",
+   "n_paths": 2,
+   "steps_on_paths": [
+    3,
+    2
+   ],
+   "is_target_of": 2,
+   "final_pass": true,
+   "decided_by": "Claude",
+   "reason_len": 737
+  },
+  {
+   "card": [
+    79,
+    8
+   ],
+   "name": "HMI-2",
+   "n_paths": 3,
+   "steps_on_paths": [
+    2,
+    2,
+    5
+   ],
+   "is_target_of": 1,
+   "final_pass": true,
+   "decided_by": "Claude",
+   "reason_len": 909
+  }
+ ],
+ "overturns_all_pass": true,
+ "L_final": 680,
+ "L_equals_candidates_csv": true,
+ "L_equals_path_rule": true,
+ "laptop_only_L": 666,
+ "networks_where_laptop_only_differs": [
+  3,
+  11,
+  23,
+  27,
+  34,
+  38,
+  42,
+  48,
+  55,
+  56,
+  63,
+  71,
+  75,
+  79
+ ],
+ "test_networks_where_laptop_only_differs": [
+  42,
+  48,
+  55,
+  56,
+  63,
+  71,
+  75,
+  79
+ ],
+ "offpath_cards": 238,
+ "offpath_any_final_pass": 0
+}

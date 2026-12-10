@@ -1,0 +1,511 @@
+{
+ "min_abs_nonzero_D": {
+  "b3": 0.0010340993784863084,
+  "s2": 0.003943452380952395,
+  "b3_max_abs_tied": 0.0,
+  "s2_max_abs_tied": 0.0
+ },
+ "test_stats": {
+  "machines": [
+   7,
+   15,
+   11.175
+  ],
+  "edges": [
+   13,
+   38,
+   22.825
+  ],
+  "paths": [
+   7,
+   8,
+   7.05
+  ],
+  "exposed": [
+   0,
+   3,
+   1.525
+  ]
+ },
+ "test_stats_saved_vs_mine_edges": [
+  [
+   14,
+   15,
+   26,
+   15,
+   25
+  ],
+  [
+   14,
+   15,
+   26,
+   15,
+   25
+  ]
+ ],
+ "test_candidates": [
+  5,
+  11,
+  8.4
+ ],
+ "routes_sim": [
+  53,
+  488,
+  182.625
+ ],
+ "all_machines": [
+  7,
+  15,
+  11.475
+ ],
+ "written_paths": [
+  283,
+  282
+ ],
+ "route_counts": {
+  "R01": 64,
+  "R02": 61,
+  "R03": 33,
+  "R04": 29,
+  "R05": 63,
+  "R07": 62,
+  "R08": 45,
+  "R09": 55,
+  "R10": 33,
+  "R11": 27,
+  "R12": 34,
+  "R13": 59
+ },
+ "A1": {
+  "n_written": 282,
+  "n_s2": 282,
+  "mean_len_written_pernet": 2.9008928571428574,
+  "mean_len_s2_pernet": 3.5924107142857147,
+  "equal_to_written": 21,
+  "first_written": {
+   "Jump host": 118,
+   "Engineering workstation": 96,
+   "Firewall": 68
+  },
+  "first_s2": {
+   "Jump host": 104,
+   "Engineering workstation": 100,
+   "Firewall": 78
+  },
+  "target_written": {
+   "PLC": 155,
+   "HMI": 50,
+   "Historian": 29,
+   "RTU": 33,
+   "Engineering workstation": 15
+  },
+  "target_s2": {
+   "Historian": 92,
+   "PLC": 138,
+   "RTU": 52
+  },
+  "written_target_not_last": 65,
+  "reverse_paths_hops_switch": [
+   152,
+   178,
+   25
+  ],
+  "cands_s2_mean": 9.925,
+  "jaccard_mean": 0.744795066045066,
+  "L_inside_s2": 23,
+  "only_s2_only_L": [
+   86,
+   25
+  ],
+  "s2_candidates_equal_saved": true
+ },
+ "b3_per_measure": {
+  "1": {
+   "caught": [
+    7,
+    28,
+    5
+   ],
+   "det": [
+    2,
+    31,
+    7
+   ],
+   "ear": [
+    7,
+    31,
+    2
+   ],
+   "exp": [
+    3,
+    32,
+    5
+   ]
+  },
+  "2": {
+   "caught": [
+    14,
+    20,
+    6
+   ],
+   "det": [
+    2,
+    29,
+    9
+   ],
+   "ear": [
+    11,
+    29,
+    0
+   ],
+   "exp": [
+    3,
+    30,
+    7
+   ]
+  },
+  "3": {
+   "caught": [
+    18,
+    18,
+    4
+   ],
+   "det": [
+    4,
+    27,
+    9
+   ],
+   "ear": [
+    9,
+    27,
+    4
+   ],
+   "exp": [
+    4,
+    30,
+    6
+   ]
+  },
+  "4": {
+   "caught": [
+    9,
+    28,
+    3
+   ],
+   "det": [
+    6,
+    24,
+    10
+   ],
+   "ear": [
+    13,
+    24,
+    3
+   ],
+   "exp": [
+    8,
+    28,
+    4
+   ]
+  }
+ },
+ "s2_per_measure": {
+  "1": {
+   "caught": [
+    9,
+    28,
+    3
+   ],
+   "det": [
+    0,
+    36,
+    4
+   ],
+   "ear": [
+    1,
+    36,
+    3
+   ],
+   "exp": [
+    2,
+    36,
+    2
+   ]
+  },
+  "2": {
+   "caught": [
+    6,
+    30,
+    4
+   ],
+   "det": [
+    0,
+    32,
+    8
+   ],
+   "ear": [
+    5,
+    32,
+    3
+   ],
+   "exp": [
+    3,
+    33,
+    4
+   ]
+  },
+  "3": {
+   "caught": [
+    9,
+    29,
+    2
+   ],
+   "det": [
+    3,
+    32,
+    5
+   ],
+   "ear": [
+    6,
+    32,
+    2
+   ],
+   "exp": [
+    8,
+    32,
+    0
+   ]
+  },
+  "4": {
+   "caught": [
+    8,
+    30,
+    2
+   ],
+   "det": [
+    4,
+    29,
+    7
+   ],
+   "ear": [
+    7,
+    29,
+    4
+   ],
+   "exp": [
+    9,
+    29,
+    2
+   ]
+  }
+ },
+ "s2_stops_early": {
+  "default": [
+   0,
+   0,
+   19,
+   36
+  ],
+  "chosen": [
+   0,
+   0,
+   18,
+   35
+  ]
+ },
+ "s2_same_placement": [
+  36,
+  32,
+  31,
+  28
+ ],
+ "s2_same_all": 28,
+ "A5_s2": {
+  "caught": [
+   0.6754,
+   0.6621
+  ],
+  "ear": [
+   0.4008,
+   0.3919
+  ],
+  "det": [
+   0.5294,
+   0.5454
+  ]
+ },
+ "A7": {
+  "b3_default": [
+   295,
+   366,
+   18,
+   92
+  ],
+  "b3_chosen": [
+   347,
+   374,
+   7,
+   65
+  ],
+  "s2_default": [
+   283,
+   326,
+   20,
+   44
+  ],
+  "s2_chosen": [
+   309,
+   329,
+   4,
+   41
+  ],
+  "b3_risk_blind": [
+   309,
+   387,
+   24,
+   100
+  ]
+ },
+ "A6": {
+  "pearson_D": -0.15658609757355194,
+  "spearman_tol": -0.24046164376471793,
+  "spearman_exact": -0.2540430109302473,
+  "default_means": [
+   0.5493249964700364,
+   0.533147121800898
+  ],
+  "default_pearson": 0.3209436349593231,
+  "s2_higher_lower": [
+   17,
+   23
+  ]
+ },
+ "b3_zero_catch_B1": {
+  "default": 16,
+  "chosen": 14
+ },
+ "b3_perfold_vs_fixed_cells": [
+  480,
+  0,
+  237
+ ],
+ "b3_exhaustive": [
+  480,
+  391,
+  0.6014285714285719
+ ],
+ "b3_hypotheses": {
+  "H1": {
+   "not supported": 9,
+   "mixed": 28,
+   "supported": 3
+  },
+  "H2": {
+   "not supported": 18,
+   "mixed": 21,
+   "supported": 1
+  },
+  "H3": {
+   "not supported": 12,
+   "mixed": 28
+  }
+ },
+ "greedy_pf_eq_fixed_all_cells": true,
+ "variant_vs_greedy_default": [
+  35,
+  5,
+  0,
+  0.024491754224963264
+ ],
+ "method_means": {
+  "centrality_undirected": [
+   0.63,
+   0.433
+  ],
+  "centrality_directed": [
+   0.591,
+   0.445
+  ],
+  "variant@default": [
+   0.574,
+   0.431
+  ],
+  "variant@chosen": [
+   0.571,
+   0.428
+  ],
+  "greedy@risk_blind": [
+   0.57,
+   0.423
+  ],
+  "greedy@chosen": [
+   0.55,
+   0.399
+  ],
+  "greedy@default": [
+   0.549,
+   0.394
+  ],
+  "coverage_max": [
+   0.544,
+   0.437
+  ],
+  "random": [
+   0.485,
+   0.426
+  ]
+ },
+ "testbed_scores": {
+  "default": [
+   0.5446,
+   0.375
+  ],
+  "chosen": [
+   0.5446,
+   0.375
+  ],
+  "risk_blind": [
+   0.5279,
+   0.375
+  ],
+  "variant@default": [
+   0.5757,
+   0.4138
+  ],
+  "variant@chosen": [
+   0.5757,
+   0.4138
+  ],
+  "centrality_undirected": [
+   0.6081,
+   0.4037
+  ],
+  "centrality_directed": [
+   0.5091,
+   0.4437
+  ],
+  "random": [
+   0.4315,
+   0.4069
+  ],
+  "coverage_max": [
+   0.4205,
+   0.407
+  ]
+ },
+ "testbed_rebuilt": {
+  "greedy@default": 0.5446,
+  "greedy@chosen": 0.5446,
+  "greedy@risk_blind": 0.5279,
+  "variant@default": 0.5757,
+  "centrality_undirected": 0.6081,
+  "centrality_directed": 0.5091,
+  "random": 0.4315,
+  "coverage_max": 0.4205
+ },
+ "testbed_same_placement": true,
+ "testbed_exhaustive": [
+  12,
+  12
+ ]
+}

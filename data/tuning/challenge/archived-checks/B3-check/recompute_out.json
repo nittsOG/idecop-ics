@@ -1,0 +1,694 @@
+{
+ "candidates": {
+  "networks": 80,
+  "L_total": 680,
+  "pr_total": 680,
+  "L_equals_path_rule_all": true,
+  "L_min": 5,
+  "L_max": 12
+ },
+ "choice": {
+  "default": [
+   [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    0.1
+   ],
+   0.5475644849379422,
+   0.387765625
+  ],
+  "chosen": [
+   [
+    1.0,
+    2.0,
+    1.0,
+    1.0,
+    0.5
+   ],
+   0.5528796728435147,
+   0.38670312500000004,
+   1
+  ],
+  "eligible": 416,
+  "risk_blind": [
+   [
+    1.0,
+    1.0,
+    1.0,
+    0.0,
+    0.1
+   ],
+   0.562407806005702,
+   0.40462499999999996,
+   2,
+   [
+    [
+     1.0,
+     1.0,
+     1.0,
+     0.0,
+     0.1
+    ],
+    [
+     1.0,
+     1.0,
+     1.0,
+     0.0,
+     0.0
+    ]
+   ]
+  ],
+  "cap_binds": true,
+  "fixed_form_choice": [
+   [
+    1.0,
+    2.0,
+    1.0,
+    1.0,
+    0.5
+   ],
+   [
+    1.0,
+    1.0,
+    1.0,
+    0.0,
+    0.1
+   ]
+  ],
+  "forms_equal_all_750": true,
+  "max_abs_pf_minus_fx": 0.0,
+  "matches_choice_json": true,
+  "results_json_means_match": true,
+  "results_json_beside": [
+   [
+    1.0,
+    2.0,
+    1.0,
+    1.0,
+    0.5
+   ],
+   [
+    1.0,
+    1.0,
+    1.0,
+    0.0,
+    0.1
+   ]
+  ],
+  "results_choice_sha": true,
+  "top3_under_cap": [
+   [
+    [
+     1.0,
+     2.0,
+     1.0,
+     1.0,
+     0.5
+    ],
+    0.55288,
+    0.386703
+   ],
+   [
+    [
+     1.0,
+     3.0,
+     2.0,
+     2.0,
+     0.5
+    ],
+    0.550572,
+    0.386469
+   ],
+   [
+    [
+     0.0,
+     3.0,
+     3.0,
+     2.0,
+     0.5
+    ],
+    0.549573,
+    0.386125
+   ]
+  ],
+  "top3_overall": [
+   [
+    [
+     1.0,
+     1.0,
+     1.0,
+     0.0,
+     0.0
+    ],
+    0.562408,
+    0.404625
+   ],
+   [
+    [
+     1.0,
+     1.0,
+     1.0,
+     0.0,
+     0.1
+    ],
+    0.562408,
+    0.404625
+   ],
+   [
+    [
+     1.0,
+     2.0,
+     3.0,
+     0.5,
+     0.0
+    ],
+    0.562051,
+    0.402047
+   ]
+  ]
+ },
+ "verdicts": {
+  "primary": {
+   "outcome": "no difference detected",
+   "p": 0.14961278438568115,
+   "better": 20,
+   "equal": 9,
+   "worse": 11,
+   "untied": 31,
+   "needed_one_way": 22,
+   "mean_d": 0.000911304468971473,
+   "median_d": 0.0005170496892431542,
+   "ci": [
+    0.0,
+    0.02380952380952378,
+    0.9615226917157997,
+    [
+     14,
+     27
+    ]
+   ],
+   "small_losses": 0,
+   "exp_new": 0.399109375,
+   "exp_old": 0.39432812500000003,
+   "worst_loss": -0.0890923752676469,
+   "losses_sorted": [
+    -0.0890923752676469,
+    -0.08720242334825673,
+    -0.08078573169033698
+   ],
+   "matches_results_json": true
+  },
+  "primary_fixed": {
+   "outcome": "no difference detected",
+   "p": 0.14961278438568115,
+   "better": 20,
+   "equal": 9,
+   "worse": 11,
+   "untied": 31,
+   "needed_one_way": 22,
+   "mean_d": 0.000911304468971473,
+   "median_d": 0.0005170496892431542,
+   "ci": [
+    0.0,
+    0.02380952380952378,
+    0.9615226917157997,
+    [
+     14,
+     27
+    ]
+   ],
+   "small_losses": 0,
+   "exp_new": 0.399109375,
+   "exp_old": 0.39432812500000003,
+   "worst_loss": -0.0890923752676469,
+   "losses_sorted": [
+    -0.0890923752676469,
+    -0.08720242334825673,
+    -0.08078573169033698
+   ],
+   "matches_results_json": true
+  },
+  "secondary_risk_blind": {
+   "outcome": "improves, with more exposure",
+   "p": 1.941574737429619e-06,
+   "better": 32,
+   "equal": 4,
+   "worse": 4,
+   "untied": 36,
+   "needed_one_way": 25,
+   "mean_d": 0.020264490529199534,
+   "median_d": 0.018676824564883177,
+   "ci": [
+    0.011904761904761973,
+    0.02500192901234566,
+    0.9615226917157997,
+    [
+     14,
+     27
+    ]
+   ],
+   "small_losses": 2,
+   "exp_new": 0.42251562500000006,
+   "exp_old": 0.39432812500000003,
+   "worst_loss": -0.023809523809523836,
+   "losses_sorted": [
+    -0.023809523809523836,
+    -0.011904761904761973,
+    -0.009893375518375436
+   ],
+   "matches_results_json": true
+  },
+  "variant_default": {
+   "outcome": "improves, with more exposure",
+   "p": 5.820766091346741e-11,
+   "better": 35,
+   "equal": 5,
+   "worse": 0,
+   "untied": 35,
+   "needed_one_way": 24,
+   "mean_d": 0.024491754224963264,
+   "median_d": 0.019370046934465757,
+   "ci": [
+    0.011904761904761973,
+    0.026691283050932157,
+    0.9615226917157997,
+    [
+     14,
+     27
+    ]
+   ],
+   "small_losses": 0,
+   "exp_new": 0.4311484375,
+   "exp_old": 0.39432812500000003,
+   "worst_loss": 0.0,
+   "losses_sorted": [],
+   "matches_results_json": true
+  },
+  "variant_chosen": {
+   "outcome": "improves, with more exposure",
+   "p": 9.313225746154785e-10,
+   "better": 31,
+   "equal": 9,
+   "worse": 0,
+   "untied": 31,
+   "needed_one_way": 22,
+   "mean_d": 0.020430479771240472,
+   "median_d": 0.018267421420875063,
+   "ci": [
+    0.011904761904761862,
+    0.025552596769702063,
+    0.9615226917157997,
+    [
+     14,
+     27
+    ]
+   ],
+   "small_losses": 0,
+   "exp_new": 0.4278359375,
+   "exp_old": 0.399109375,
+   "worst_loss": 0.0,
+   "losses_sorted": [],
+   "matches_results_json": true
+  }
+ },
+ "per_measure_matches": true,
+ "pm_chosen_vs_default": {
+  "caught_per_fold": [
+   [
+    7,
+    28,
+    5
+   ],
+   [
+    14,
+    20,
+    6
+   ],
+   [
+    18,
+    18,
+    4
+   ],
+   [
+    9,
+    28,
+    3
+   ]
+  ],
+  "detection": [
+   [
+    2,
+    31,
+    7
+   ],
+   [
+    2,
+    29,
+    9
+   ],
+   [
+    4,
+    27,
+    9
+   ],
+   [
+    6,
+    24,
+    10
+   ]
+  ],
+  "earliness": [
+   [
+    7,
+    31,
+    2
+   ],
+   [
+    11,
+    29,
+    0
+   ],
+   [
+    9,
+    27,
+    4
+   ],
+   [
+    13,
+    24,
+    3
+   ]
+  ],
+  "placed": [
+   [
+    0,
+    40,
+    0
+   ],
+   [
+    0,
+    40,
+    0
+   ],
+   [
+    2,
+    38,
+    0
+   ],
+   [
+    5,
+    35,
+    0
+   ]
+  ]
+ },
+ "hyp": {
+  "H1": {
+   "supported": 3,
+   "mixed": 28,
+   "not supported": 9
+  },
+  "H2": {
+   "supported": 1,
+   "mixed": 21,
+   "not supported": 18
+  },
+  "H3": {
+   "supported": 0,
+   "mixed": 28,
+   "not supported": 12
+  }
+ },
+ "hyp_matches": true,
+ "exhaustive": [
+  480,
+  391,
+  0.6014285714285719,
+  true,
+  true
+ ],
+ "early_default": {
+  "1": 0,
+  "2": 0,
+  "3": 4,
+  "4": 26
+ },
+ "early_matches": true,
+ "greedy_forms_identical_test": true,
+ "greedy_cells": 480,
+ "cent_random_pf_gt_fx": 0,
+ "cent_random_pf_lt_fx": 237,
+ "cent_random_cells": 480,
+ "B1_zero_catch": {
+  "greedy@default": 16,
+  "greedy@chosen": 14
+ },
+ "decoys": {
+  "default": [
+   1.0,
+   2.0,
+   2.9,
+   3.25
+  ],
+  "chosen": [
+   1.0,
+   2.0,
+   2.95,
+   3.4
+  ]
+ },
+ "method_means": {
+  "default": [
+   0.5493,
+   0.3943
+  ],
+  "chosen": [
+   0.5502,
+   0.3991
+  ],
+  "risk_blind": [
+   0.5696,
+   0.4225
+  ],
+  "variant@default": [
+   0.5738,
+   0.4311
+  ],
+  "variant@chosen": [
+   0.5707,
+   0.4278
+  ],
+  "centrality_undirected": [
+   0.6302,
+   0.4325
+  ],
+  "centrality_directed": [
+   0.5912,
+   0.4449
+  ],
+  "random": [
+   0.4848,
+   0.426
+  ],
+  "coverage_max": [
+   0.5437,
+   0.4375
+  ]
+ },
+ "stats": {
+  "machines": [
+   7,
+   15,
+   11.175
+  ],
+  "edges": [
+   13,
+   38,
+   22.825
+  ],
+  "paths": [
+   7,
+   8,
+   7.05
+  ],
+  "candidates": [
+   5,
+   11,
+   8.4
+  ],
+  "routes": [
+   53,
+   488,
+   182.625
+  ],
+  "pairs": [
+   11,
+   68,
+   39.35
+  ],
+  "exposed": [
+   0,
+   3,
+   1.525
+  ]
+ },
+ "exposed_decoys": {
+  "greedy@default": [
+   92,
+   366
+  ],
+  "greedy@chosen": [
+   65,
+   374
+  ],
+  "greedy@risk_blind": [
+   100,
+   387
+  ]
+ },
+ "testbed": {
+  "label": "seen data: Phase D's frozen inputs and P1-P5 (03-tuning-study.md \u00a79)",
+  "choice_sha_ok": true,
+  "weightings_ok": true,
+  "scores": {
+   "default": [
+    0.5446,
+    0.375
+   ],
+   "chosen": [
+    0.5446,
+    0.375
+   ],
+   "risk_blind": [
+    0.5279,
+    0.375
+   ],
+   "variant@default": [
+    0.5757,
+    0.4138
+   ],
+   "variant@chosen": [
+    0.5757,
+    0.4138
+   ],
+   "centrality_undirected": [
+    0.6081,
+    0.4037
+   ],
+   "centrality_directed": [
+    0.5091,
+    0.4437
+   ],
+   "random": [
+    0.4315,
+    0.4069
+   ],
+   "coverage_max": [
+    0.4205,
+    0.407
+   ]
+  },
+  "chosen_equals_default_all_budgets": true,
+  "chosen_cells_equal_default": true,
+  "placements": {
+   "greedy@default": [
+    [
+     3
+    ],
+    [
+     3,
+     5
+    ],
+    [
+     2,
+     3,
+     5
+    ],
+    [
+     2,
+     3,
+     5
+    ]
+   ],
+   "greedy@chosen": [
+    [
+     3
+    ],
+    [
+     3,
+     5
+    ],
+    [
+     2,
+     3,
+     5
+    ],
+    [
+     2,
+     3,
+     5
+    ]
+   ],
+   "greedy@risk_blind": [
+    [
+     3
+    ],
+    [
+     3,
+     5
+    ],
+    [
+     2,
+     3,
+     5
+    ],
+    [
+     2,
+     3,
+     5
+    ]
+   ]
+  },
+  "exhaustive": [
+   12,
+   12
+  ],
+  "hyp": {
+   "H1": [
+    "mixed",
+    [
+     2,
+     3,
+     4
+    ]
+   ],
+   "H2": [
+    "mixed",
+    [
+     1
+    ]
+   ],
+   "H3": [
+    "mixed",
+    [
+     1,
+     2
+    ]
+   ]
+  },
+  "candidates": [
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   10,
+   11
+  ]
+ },
+ "problems": []
+}

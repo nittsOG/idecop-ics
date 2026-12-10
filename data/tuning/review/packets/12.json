@@ -1,0 +1,939 @@
+{
+ "network": 12,
+ "network_sha256": "833901620a86559a20d2bb6d8816dfd4f4fd6e2ec9d2cd0252596ceb04522021",
+ "system_prompt_sha256": "10ace05766b901420ec57f0e203c0fc8091a41f18055e4a76f9da2ff7592ca43",
+ "n_cards": 10,
+ "cards": [
+  {
+   "asset_id": 2,
+   "name": "OT Firewall",
+   "context": {
+    "asset_id": 2,
+    "name": "OT Firewall",
+    "asset_type": "Firewall",
+    "purdue_level": "3.5",
+    "zone": "OT DMZ",
+    "plant_facts": [
+     "Operators watch the HMI around the clock. Engineers work weekday day shifts. Vendors connect only in maintenance windows agreed in advance.",
+     "The plant runs no network scans of its own: its network monitoring is passive.",
+     "External stands for the company's office network and, beyond it, the internet. The Attacker node is the only modelled asset there."
+    ],
+    "profile": {
+     "role": "The perimeter firewall between the External zone and the OT DMZ. Its rules are that conduit.",
+     "runs": "pfSense. It filters traffic between External and the OT DMZ, terminates the remote-access VPN, and has a web management interface. One rule, left over from an earlier setup, lets connections from outside reach Engineering WS-2 directly; no scheduled traffic uses it. Another rule, left over from an earlier setup, lets connections from outside reach the HMI directly; no scheduled traffic uses it. Another rule, left over from an earlier setup, lets connections from outside reach PLC-01 directly; no scheduled traffic uses it.",
+     "routine_activity": "Unsolicited scans and connection attempts from the internet, all day. VPN logins by engineers on working days and by vendors in maintenance windows, passed on to the DMZ Jump Host. Office users' HTTPS requests passing through to the Historian and Historian-2, in working hours. Rare configuration changes, made at the firewall's own console."
+    },
+    "paths": [
+     {
+      "path": "T1",
+      "description": "Internet-exposed PLC: direct access through the perimeter (Unitronics 2023; FrostyGoop 2024)",
+      "length": 2,
+      "positions": [
+       1
+      ],
+      "steps": [
+       {
+        "order": 1,
+        "asset": "OT Firewall",
+        "tactic": "Initial Access",
+        "technique": "T0883 Internet Accessible Device"
+       },
+       {
+        "order": 2,
+        "asset": "PLC-01",
+        "tactic": "Impair Process Control",
+        "technique": "T1692.001 Unauthorized Message: Command Message"
+       }
+      ]
+     },
+     {
+      "path": "T3",
+      "description": "Internet-exposed HMI, then a PLC it polls (US water 2024; European wastewater 2023; US dairy farms 2023)",
+      "length": 3,
+      "positions": [
+       1
+      ],
+      "steps": [
+       {
+        "order": 1,
+        "asset": "OT Firewall",
+        "tactic": "Initial Access",
+        "technique": "T0883 Internet Accessible Device"
+       },
+       {
+        "order": 2,
+        "asset": "HMI",
+        "tactic": "Lateral Movement",
+        "technique": "T0886 Remote Services"
+       },
+       {
+        "order": 3,
+        "asset": "PLC-01",
+        "tactic": "Impair Process Control",
+        "technique": "T0836 Modify Parameter"
+       }
+      ]
+     },
+     {
+      "path": "T4",
+      "description": "Reconnaissance-only: early-detection stress test",
+      "length": 2,
+      "positions": [
+       1
+      ],
+      "steps": [
+       {
+        "order": 1,
+        "asset": "OT Firewall",
+        "tactic": "Initial Access",
+        "technique": "External scan / perimeter probe"
+       },
+       {
+        "order": 2,
+        "asset": "Engineering WS-2",
+        "tactic": "Discovery",
+        "technique": "Network and remote system enumeration"
+       }
+      ]
+     }
+    ],
+    "neighbours": [
+     {
+      "asset": "Attacker",
+      "direction": "from",
+      "protocol": null
+     },
+     {
+      "asset": "DMZ Jump Host",
+      "direction": "to",
+      "protocol": "SSH over VPN"
+     },
+     {
+      "asset": "Historian",
+      "direction": "to",
+      "protocol": "HTTPS"
+     },
+     {
+      "asset": "Historian-2",
+      "direction": "to",
+      "protocol": "HTTPS"
+     },
+     {
+      "asset": "Engineering WS-2",
+      "direction": "to",
+      "protocol": null
+     },
+     {
+      "asset": "HMI",
+      "direction": "to",
+      "protocol": null
+     },
+     {
+      "asset": "PLC-01",
+      "direction": "to",
+      "protocol": null
+     }
+    ]
+   },
+   "context_sha256": "7d116fb3974c9099",
+   "n_paths": 3
+  },
+  {
+   "asset_id": 3,
+   "name": "DMZ Jump Host",
+   "context": {
+    "asset_id": 3,
+    "name": "DMZ Jump Host",
+    "asset_type": "Jump Server",
+    "purdue_level": "3.5",
+    "zone": "OT DMZ",
+    "plant_facts": [
+     "Operators watch the HMI around the clock. Engineers work weekday day shifts. Vendors connect only in maintenance windows agreed in advance.",
+     "The plant runs no network scans of its own: its network monitoring is passive.",
+     "External stands for the company's office network and, beyond it, the internet. The Attacker node is the only modelled asset there."
+    ],
+    "profile": {
+     "role": "The plant's entry point for remote work. Engineers and vendors log in here first, then open sessions into the plant. It also relays software updates into the plant.",
+     "runs": "Linux with minimal services: an SSH server for logins, and the tools for onward sessions (a remote-desktop client, a web browser and an SSH client).",
+     "routine_activity": "Engineers' remote logins over the VPN through the OT Firewall on working days, and vendors' logins in maintenance windows. Onward remote-desktop sessions to Engineering WS-2, and dashboard views of the HMI. Rare switch configuration sessions, and the quarterly failover test through the Backup Control Switch and Backup Control Switch-2. Monthly software updates passing through to the plant."
+    },
+    "paths": [
+     {
+      "path": "T5",
+      "description": "Jump host to HMI to PLC: remote access to an HMI, then process changes (Post Rock 2019; Oldsmar 2021)",
+      "length": 3,
+      "positions": [
+       1
+      ],
+      "steps": [
+       {
+        "order": 1,
+        "asset": "DMZ Jump Host",
+        "tactic": "Initial Access",
+        "technique": "T0822 External Remote Services"
+       },
+       {
+        "order": 2,
+        "asset": "HMI",
+        "tactic": "Execution",
+        "technique": "T0823 Graphical User Interface"
+       },
+       {
+        "order": 3,
+        "asset": "PLC-01",
+        "tactic": "Impact",
+        "technique": "T0831 Manipulation of Control"
+       }
+      ]
+     },
+     {
+      "path": "T7",
+      "description": "Jump host to HMI: wiper or screen capture on an HMI (Ukraine 2015; Industroyer2 2022; Dragonfly 2.0 2017)",
+      "length": 2,
+      "positions": [
+       1
+      ],
+      "steps": [
+       {
+        "order": 1,
+        "asset": "DMZ Jump Host",
+        "tactic": "Initial Access",
+        "technique": "T0822 External Remote Services"
+       },
+       {
+        "order": 2,
+        "asset": "HMI",
+        "tactic": "Inhibit Response Function",
+        "technique": "T0809 Data Destruction"
+       }
+      ]
+     }
+    ],
+    "neighbours": [
+     {
+      "asset": "OT Firewall",
+      "direction": "from",
+      "protocol": "SSH over VPN"
+     },
+     {
+      "asset": "Engineering WS-2",
+      "direction": "to",
+      "protocol": "RDP"
+     },
+     {
+      "asset": "HMI",
+      "direction": "to",
+      "protocol": "HTTP"
+     },
+     {
+      "asset": "Backup Control Switch",
+      "direction": "to",
+      "protocol": "SSH"
+     },
+     {
+      "asset": "Backup Control Switch-2",
+      "direction": "to",
+      "protocol": "SSH"
+     }
+    ]
+   },
+   "context_sha256": "e6cc4da40c6c0e8d",
+   "n_paths": 2
+  },
+  {
+   "asset_id": 4,
+   "name": "Historian",
+   "context": {
+    "asset_id": 4,
+    "name": "Historian",
+    "asset_type": "Historian",
+    "purdue_level": "3.5",
+    "zone": "OT DMZ",
+    "plant_facts": [
+     "Operators watch the HMI around the clock. Engineers work weekday day shifts. Vendors connect only in maintenance windows agreed in advance.",
+     "The plant runs no network scans of its own: its network monitoring is passive.",
+     "External stands for the company's office network and, beyond it, the internet. The Attacker node is the only modelled asset there."
+    ],
+    "profile": {
+     "role": "Stores the plant's process data over time and serves it to engineers and office users.",
+     "runs": "A time-series database, with a web interface for trends and reports and a data-collection interface.",
+     "routine_activity": "Engineers querying trends from Engineering WS-2, in working hours. Office users viewing reports through the firewall, in working hours. A nightly archive job on the Historian itself."
+    },
+    "paths": [
+     {
+      "path": "T6",
+      "description": "Dragonfly-class: ICS data collection for later operations",
+      "length": 3,
+      "positions": [
+       2
+      ],
+      "steps": [
+       {
+        "order": 1,
+        "asset": "Engineering WS-2",
+        "tactic": "Initial Access",
+        "technique": "T0862 Supply Chain Compromise"
+       },
+       {
+        "order": 2,
+        "asset": "Historian",
+        "tactic": "Collection",
+        "technique": "T0811 Data from Information Repositories"
+       },
+       {
+        "order": 3,
+        "asset": "Engineering WS-2",
+        "tactic": "Collection",
+        "technique": "T0811 Data from Information Repositories"
+       }
+      ]
+     }
+    ],
+    "neighbours": [
+     {
+      "asset": "OT Firewall",
+      "direction": "from",
+      "protocol": "HTTPS"
+     },
+     {
+      "asset": "Engineering WS-2",
+      "direction": "from",
+      "protocol": "HTTPS"
+     }
+    ]
+   },
+   "context_sha256": "23168e15316fa76a",
+   "n_paths": 1
+  },
+  {
+   "asset_id": 5,
+   "name": "Historian-2",
+   "context": {
+    "asset_id": 5,
+    "name": "Historian-2",
+    "asset_type": "Historian",
+    "purdue_level": "3.5",
+    "zone": "OT DMZ",
+    "plant_facts": [
+     "Operators watch the HMI around the clock. Engineers work weekday day shifts. Vendors connect only in maintenance windows agreed in advance.",
+     "The plant runs no network scans of its own: its network monitoring is passive.",
+     "External stands for the company's office network and, beyond it, the internet. The Attacker node is the only modelled asset there."
+    ],
+    "profile": {
+     "role": "Stores the plant's process data over time and serves it to engineers and office users.",
+     "runs": "A time-series database, with a web interface for trends and reports and a data-collection interface.",
+     "routine_activity": "Process values arriving from the HMI every few seconds. Engineers querying trends from Engineering WS-2, in working hours. Office users viewing reports through the firewall, in working hours. A nightly archive job on Historian-2 itself."
+    },
+    "paths": [],
+    "neighbours": [
+     {
+      "asset": "OT Firewall",
+      "direction": "from",
+      "protocol": "HTTPS"
+     },
+     {
+      "asset": "HMI",
+      "direction": "from",
+      "protocol": "OPC UA"
+     },
+     {
+      "asset": "Engineering WS-2",
+      "direction": "from",
+      "protocol": "HTTPS"
+     }
+    ]
+   },
+   "context_sha256": "42799cc97a65a3d8",
+   "n_paths": 0
+  },
+  {
+   "asset_id": 6,
+   "name": "Engineering WS",
+   "context": {
+    "asset_id": 6,
+    "name": "Engineering WS",
+    "asset_type": "Engineering Workstation",
+    "purdue_level": "3",
+    "zone": "Supervisory",
+    "plant_facts": [
+     "Operators watch the HMI around the clock. Engineers work weekday day shifts. Vendors connect only in maintenance windows agreed in advance.",
+     "The plant runs no network scans of its own: its network monitoring is passive.",
+     "External stands for the company's office network and, beyond it, the internet. The Attacker node is the only modelled asset there."
+    ],
+    "profile": {
+     "role": "Where engineers write PLC programs, download them to PLC-01 and change its parameters.",
+     "runs": "Windows 10/11 with PLC engineering software. Its project files are shared with Engineering WS-2.",
+     "routine_activity": "Engineers' local logins on working days, less often than on Engineering WS-2, mainly when PLC-01 needs changes. Program downloads and parameter changes to PLC-01, in maintenance windows. A weekly backup of PLC-01's program, uploaded to this workstation. Project files and monthly operating-system and engineering-software updates, copied from Engineering WS-2."
+    },
+    "paths": [
+     {
+      "path": "T2",
+      "description": "Stuxnet-class: engineering-workflow-mediated physical sabotage",
+      "length": 5,
+      "positions": [
+       1,
+       2
+      ],
+      "steps": [
+       {
+        "order": 1,
+        "asset": "Engineering WS",
+        "tactic": "Initial Access",
+        "technique": "T1091 Replication Through Removable Media"
+       },
+       {
+        "order": 2,
+        "asset": "Engineering WS",
+        "tactic": "Execution",
+        "technique": "T1203 Exploitation for Client Execution"
+       },
+       {
+        "order": 3,
+        "asset": "PLC-01",
+        "tactic": "Lateral Movement",
+        "technique": "Program download to PLC"
+       },
+       {
+        "order": 4,
+        "asset": "PLC-01",
+        "tactic": "Impair Process Control",
+        "technique": "T0836 Modify Parameter"
+       },
+       {
+        "order": 5,
+        "asset": "HMI",
+        "tactic": "Impact",
+        "technique": "T0832 Manipulation of View"
+       }
+      ]
+     }
+    ],
+    "neighbours": [
+     {
+      "asset": "Engineering WS-2",
+      "direction": "to",
+      "protocol": "SMB"
+     },
+     {
+      "asset": "PLC-01",
+      "direction": "to",
+      "protocol": "S7comm"
+     }
+    ]
+   },
+   "context_sha256": "da1b59424ccd9dc6",
+   "n_paths": 1
+  },
+  {
+   "asset_id": 7,
+   "name": "Engineering WS-2",
+   "context": {
+    "asset_id": 7,
+    "name": "Engineering WS-2",
+    "asset_type": "Engineering Workstation",
+    "purdue_level": "3",
+    "zone": "Supervisory",
+    "plant_facts": [
+     "Operators watch the HMI around the clock. Engineers work weekday day shifts. Vendors connect only in maintenance windows agreed in advance.",
+     "The plant runs no network scans of its own: its network monitoring is passive.",
+     "External stands for the company's office network and, beyond it, the internet. The Attacker node is the only modelled asset there."
+    ],
+    "profile": {
+     "role": "A second engineering workstation in the same zone, used for engineering work; it programs no controller.",
+     "runs": "Windows 10/11 with the same PLC engineering software as the Engineering WS. Engineers query the trends of the Historian and Historian-2 from it over HTTPS.",
+     "routine_activity": "Engineers' logins, local and remote, on working days. Monthly operating-system and engineering-software updates, brought in through the DMZ Jump Host. A firewall rule, left over from an earlier setup, lets connections from outside reach this workstation directly; no scheduled traffic uses it."
+    },
+    "paths": [
+     {
+      "path": "T4",
+      "description": "Reconnaissance-only: early-detection stress test",
+      "length": 2,
+      "positions": [
+       2
+      ],
+      "steps": [
+       {
+        "order": 1,
+        "asset": "OT Firewall",
+        "tactic": "Initial Access",
+        "technique": "External scan / perimeter probe"
+       },
+       {
+        "order": 2,
+        "asset": "Engineering WS-2",
+        "tactic": "Discovery",
+        "technique": "Network and remote system enumeration"
+       }
+      ]
+     },
+     {
+      "path": "T6",
+      "description": "Dragonfly-class: ICS data collection for later operations",
+      "length": 3,
+      "positions": [
+       1,
+       3
+      ],
+      "steps": [
+       {
+        "order": 1,
+        "asset": "Engineering WS-2",
+        "tactic": "Initial Access",
+        "technique": "T0862 Supply Chain Compromise"
+       },
+       {
+        "order": 2,
+        "asset": "Historian",
+        "tactic": "Collection",
+        "technique": "T0811 Data from Information Repositories"
+       },
+       {
+        "order": 3,
+        "asset": "Engineering WS-2",
+        "tactic": "Collection",
+        "technique": "T0811 Data from Information Repositories"
+       }
+      ]
+     }
+    ],
+    "neighbours": [
+     {
+      "asset": "OT Firewall",
+      "direction": "from",
+      "protocol": null
+     },
+     {
+      "asset": "DMZ Jump Host",
+      "direction": "from",
+      "protocol": "RDP"
+     },
+     {
+      "asset": "Engineering WS",
+      "direction": "from",
+      "protocol": "SMB"
+     },
+     {
+      "asset": "Historian",
+      "direction": "to",
+      "protocol": "HTTPS"
+     },
+     {
+      "asset": "Historian-2",
+      "direction": "to",
+      "protocol": "HTTPS"
+     }
+    ]
+   },
+   "context_sha256": "a23180f2cc981ea4",
+   "n_paths": 2
+  },
+  {
+   "asset_id": 8,
+   "name": "HMI",
+   "context": {
+    "asset_id": 8,
+    "name": "HMI",
+    "asset_type": "HMI",
+    "purdue_level": "2-3",
+    "zone": "Supervisory",
+    "plant_facts": [
+     "Operators watch the HMI around the clock. Engineers work weekday day shifts. Vendors connect only in maintenance windows agreed in advance.",
+     "The plant runs no network scans of its own: its network monitoring is passive.",
+     "External stands for the company's office network and, beyond it, the internet. The Attacker node is the only modelled asset there."
+    ],
+    "profile": {
+     "role": "The operators' screens. They show process values and let operators change setpoints.",
+     "runs": "A Node-RED dashboard, served over HTTP. It forwards process values to Historian-2 every few seconds, over OPC UA.",
+     "routine_activity": "Operators at the console around the clock. Engineers viewing the dashboard through the jump host. Replies to its own polling of PLC-01 every second over Modbus. A firewall rule, left over from an earlier setup, lets connections from outside reach this HMI directly; no scheduled traffic uses it."
+    },
+    "paths": [
+     {
+      "path": "T2",
+      "description": "Stuxnet-class: engineering-workflow-mediated physical sabotage",
+      "length": 5,
+      "positions": [
+       5
+      ],
+      "steps": [
+       {
+        "order": 1,
+        "asset": "Engineering WS",
+        "tactic": "Initial Access",
+        "technique": "T1091 Replication Through Removable Media"
+       },
+       {
+        "order": 2,
+        "asset": "Engineering WS",
+        "tactic": "Execution",
+        "technique": "T1203 Exploitation for Client Execution"
+       },
+       {
+        "order": 3,
+        "asset": "PLC-01",
+        "tactic": "Lateral Movement",
+        "technique": "Program download to PLC"
+       },
+       {
+        "order": 4,
+        "asset": "PLC-01",
+        "tactic": "Impair Process Control",
+        "technique": "T0836 Modify Parameter"
+       },
+       {
+        "order": 5,
+        "asset": "HMI",
+        "tactic": "Impact",
+        "technique": "T0832 Manipulation of View"
+       }
+      ]
+     },
+     {
+      "path": "T3",
+      "description": "Internet-exposed HMI, then a PLC it polls (US water 2024; European wastewater 2023; US dairy farms 2023)",
+      "length": 3,
+      "positions": [
+       2
+      ],
+      "steps": [
+       {
+        "order": 1,
+        "asset": "OT Firewall",
+        "tactic": "Initial Access",
+        "technique": "T0883 Internet Accessible Device"
+       },
+       {
+        "order": 2,
+        "asset": "HMI",
+        "tactic": "Lateral Movement",
+        "technique": "T0886 Remote Services"
+       },
+       {
+        "order": 3,
+        "asset": "PLC-01",
+        "tactic": "Impair Process Control",
+        "technique": "T0836 Modify Parameter"
+       }
+      ]
+     },
+     {
+      "path": "T5",
+      "description": "Jump host to HMI to PLC: remote access to an HMI, then process changes (Post Rock 2019; Oldsmar 2021)",
+      "length": 3,
+      "positions": [
+       2
+      ],
+      "steps": [
+       {
+        "order": 1,
+        "asset": "DMZ Jump Host",
+        "tactic": "Initial Access",
+        "technique": "T0822 External Remote Services"
+       },
+       {
+        "order": 2,
+        "asset": "HMI",
+        "tactic": "Execution",
+        "technique": "T0823 Graphical User Interface"
+       },
+       {
+        "order": 3,
+        "asset": "PLC-01",
+        "tactic": "Impact",
+        "technique": "T0831 Manipulation of Control"
+       }
+      ]
+     },
+     {
+      "path": "T7",
+      "description": "Jump host to HMI: wiper or screen capture on an HMI (Ukraine 2015; Industroyer2 2022; Dragonfly 2.0 2017)",
+      "length": 2,
+      "positions": [
+       2
+      ],
+      "steps": [
+       {
+        "order": 1,
+        "asset": "DMZ Jump Host",
+        "tactic": "Initial Access",
+        "technique": "T0822 External Remote Services"
+       },
+       {
+        "order": 2,
+        "asset": "HMI",
+        "tactic": "Inhibit Response Function",
+        "technique": "T0809 Data Destruction"
+       }
+      ]
+     }
+    ],
+    "neighbours": [
+     {
+      "asset": "OT Firewall",
+      "direction": "from",
+      "protocol": null
+     },
+     {
+      "asset": "DMZ Jump Host",
+      "direction": "from",
+      "protocol": "HTTP"
+     },
+     {
+      "asset": "PLC-01",
+      "direction": "to",
+      "protocol": "Modbus"
+     },
+     {
+      "asset": "Historian-2",
+      "direction": "to",
+      "protocol": "OPC UA"
+     }
+    ]
+   },
+   "context_sha256": "108281fb9be0e51e",
+   "n_paths": 4
+  },
+  {
+   "asset_id": 9,
+   "name": "PLC-01",
+   "context": {
+    "asset_id": 9,
+    "name": "PLC-01",
+    "asset_type": "PLC",
+    "purdue_level": "1-2",
+    "zone": "Control",
+    "plant_facts": [
+     "Operators watch the HMI around the clock. Engineers work weekday day shifts. Vendors connect only in maintenance windows agreed in advance.",
+     "The plant runs no network scans of its own: its network monitoring is passive.",
+     "External stands for the company's office network and, beyond it, the internet. The Attacker node is the only modelled asset there."
+    ],
+    "profile": {
+     "role": "Controls part of the simulated process.",
+     "runs": "OpenPLC.",
+     "routine_activity": "Modbus polling by the HMI every second, around the clock. Program downloads and parameter changes from the Engineering WS, in maintenance windows. A weekly upload of its program to the Engineering WS, as a backup. Traffic through the Backup Control Switch and Backup Control Switch-2 only in the quarterly failover test, from the DMZ Jump Host. A firewall rule, left over from an earlier setup, lets connections from outside reach this PLC directly; no scheduled traffic uses it."
+    },
+    "paths": [
+     {
+      "path": "T1",
+      "description": "Internet-exposed PLC: direct access through the perimeter (Unitronics 2023; FrostyGoop 2024)",
+      "length": 2,
+      "positions": [
+       2
+      ],
+      "steps": [
+       {
+        "order": 1,
+        "asset": "OT Firewall",
+        "tactic": "Initial Access",
+        "technique": "T0883 Internet Accessible Device"
+       },
+       {
+        "order": 2,
+        "asset": "PLC-01",
+        "tactic": "Impair Process Control",
+        "technique": "T1692.001 Unauthorized Message: Command Message"
+       }
+      ]
+     },
+     {
+      "path": "T2",
+      "description": "Stuxnet-class: engineering-workflow-mediated physical sabotage",
+      "length": 5,
+      "positions": [
+       3,
+       4
+      ],
+      "steps": [
+       {
+        "order": 1,
+        "asset": "Engineering WS",
+        "tactic": "Initial Access",
+        "technique": "T1091 Replication Through Removable Media"
+       },
+       {
+        "order": 2,
+        "asset": "Engineering WS",
+        "tactic": "Execution",
+        "technique": "T1203 Exploitation for Client Execution"
+       },
+       {
+        "order": 3,
+        "asset": "PLC-01",
+        "tactic": "Lateral Movement",
+        "technique": "Program download to PLC"
+       },
+       {
+        "order": 4,
+        "asset": "PLC-01",
+        "tactic": "Impair Process Control",
+        "technique": "T0836 Modify Parameter"
+       },
+       {
+        "order": 5,
+        "asset": "HMI",
+        "tactic": "Impact",
+        "technique": "T0832 Manipulation of View"
+       }
+      ]
+     },
+     {
+      "path": "T3",
+      "description": "Internet-exposed HMI, then a PLC it polls (US water 2024; European wastewater 2023; US dairy farms 2023)",
+      "length": 3,
+      "positions": [
+       3
+      ],
+      "steps": [
+       {
+        "order": 1,
+        "asset": "OT Firewall",
+        "tactic": "Initial Access",
+        "technique": "T0883 Internet Accessible Device"
+       },
+       {
+        "order": 2,
+        "asset": "HMI",
+        "tactic": "Lateral Movement",
+        "technique": "T0886 Remote Services"
+       },
+       {
+        "order": 3,
+        "asset": "PLC-01",
+        "tactic": "Impair Process Control",
+        "technique": "T0836 Modify Parameter"
+       }
+      ]
+     },
+     {
+      "path": "T5",
+      "description": "Jump host to HMI to PLC: remote access to an HMI, then process changes (Post Rock 2019; Oldsmar 2021)",
+      "length": 3,
+      "positions": [
+       3
+      ],
+      "steps": [
+       {
+        "order": 1,
+        "asset": "DMZ Jump Host",
+        "tactic": "Initial Access",
+        "technique": "T0822 External Remote Services"
+       },
+       {
+        "order": 2,
+        "asset": "HMI",
+        "tactic": "Execution",
+        "technique": "T0823 Graphical User Interface"
+       },
+       {
+        "order": 3,
+        "asset": "PLC-01",
+        "tactic": "Impact",
+        "technique": "T0831 Manipulation of Control"
+       }
+      ]
+     }
+    ],
+    "neighbours": [
+     {
+      "asset": "OT Firewall",
+      "direction": "from",
+      "protocol": null
+     },
+     {
+      "asset": "Engineering WS",
+      "direction": "from",
+      "protocol": "S7comm"
+     },
+     {
+      "asset": "HMI",
+      "direction": "from",
+      "protocol": "Modbus"
+     },
+     {
+      "asset": "Backup Control Switch",
+      "direction": "from",
+      "protocol": "Ethernet"
+     },
+     {
+      "asset": "Backup Control Switch-2",
+      "direction": "from",
+      "protocol": "Ethernet"
+     }
+    ]
+   },
+   "context_sha256": "6b44a44153ef0975",
+   "n_paths": 4
+  },
+  {
+   "asset_id": 10,
+   "name": "Backup Control Switch",
+   "context": {
+    "asset_id": 10,
+    "name": "Backup Control Switch",
+    "asset_type": "Switch",
+    "purdue_level": "1-2",
+    "zone": "Control",
+    "plant_facts": [
+     "Operators watch the HMI around the clock. Engineers work weekday day shifts. Vendors connect only in maintenance windows agreed in advance.",
+     "The plant runs no network scans of its own: its network monitoring is passive.",
+     "External stands for the company's office network and, beyond it, the internet. The Attacker node is the only modelled asset there."
+    ],
+    "profile": {
+     "role": "A managed switch giving a second network route into the Control LAN, to PLC-01.",
+     "runs": "Managed-switch firmware with an SSH management interface.",
+     "routine_activity": "Rare administrator configuration sessions through the jump host. It carries traffic only in the quarterly failover test, when an engineer on the DMZ Jump Host connects through it to PLC-01."
+    },
+    "paths": [],
+    "neighbours": [
+     {
+      "asset": "DMZ Jump Host",
+      "direction": "from",
+      "protocol": "SSH"
+     },
+     {
+      "asset": "PLC-01",
+      "direction": "to",
+      "protocol": "Ethernet"
+     }
+    ]
+   },
+   "context_sha256": "7824b46f12c8b1a9",
+   "n_paths": 0
+  },
+  {
+   "asset_id": 11,
+   "name": "Backup Control Switch-2",
+   "context": {
+    "asset_id": 11,
+    "name": "Backup Control Switch-2",
+    "asset_type": "Switch",
+    "purdue_level": "1-2",
+    "zone": "Control",
+    "plant_facts": [
+     "Operators watch the HMI around the clock. Engineers work weekday day shifts. Vendors connect only in maintenance windows agreed in advance.",
+     "The plant runs no network scans of its own: its network monitoring is passive.",
+     "External stands for the company's office network and, beyond it, the internet. The Attacker node is the only modelled asset there."
+    ],
+    "profile": {
+     "role": "A managed switch giving a second network route into the Control LAN, to PLC-01.",
+     "runs": "Managed-switch firmware with an SSH management interface.",
+     "routine_activity": "Rare administrator configuration sessions through the jump host. It carries traffic only in the quarterly failover test, when an engineer on the DMZ Jump Host connects through it to PLC-01."
+    },
+    "paths": [],
+    "neighbours": [
+     {
+      "asset": "DMZ Jump Host",
+      "direction": "from",
+      "protocol": "SSH"
+     },
+     {
+      "asset": "PLC-01",
+      "direction": "to",
+      "protocol": "Ethernet"
+     }
+    ]
+   },
+   "context_sha256": "a165076450af175a",
+   "n_paths": 0
+  }
+ ]
+}

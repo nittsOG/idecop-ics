@@ -1,0 +1,62 @@
+network,asset_id,asset_name,n_paths,parse_status,laptop_decoy_exists,laptop_attacker_reach,laptop_useful_signal,laptop_reliable_indicator,laptop_outcome,category,in_scope,drawn
+90001,2,OT Firewall,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+90001,3,DMZ Jump Host,2,ok,yes,yes,yes,yes,pass,passed,n,n
+90001,4,DMZ Jump Host-2,2,ok,yes,yes,yes,yes,pass,passed,n,n
+90001,5,Historian,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+90001,6,Historian-2,0,ok,no,,,,fail,offpath,path-rule,n
+90001,7,Engineering WS,2,ok,yes,yes,yes,yes,pass,passed,n,n
+90001,8,Engineering WS-2,2,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+90001,9,HMI,2,ok,mostly_yes,mostly_no,mostly_yes,mostly_yes,pass,passed,y,y
+90001,10,HMI-2,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+90001,11,PLC-01,2,ok,yes,yes,yes,yes,pass,passed,n,n
+90001,12,PLC-02,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+90001,13,PLC-03 (RTU),1,ok,yes,yes,yes,yes,pass,passed,n,n
+90001,14,PLC-04 (RTU),0,ok,no,,,,fail,offpath,path-rule,n
+90002,2,OT Firewall,0,ok,yes,no,,,fail,offpath,path-rule,n
+90002,3,DMZ Jump Host,3,ok,yes,mostly_yes,yes,yes,pass,passed,n,n
+90002,4,DMZ Jump Host-2,1,ok,yes,yes,yes,yes,pass,passed,n,n
+90002,5,Historian,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+90002,6,Engineering WS,4,ok,yes,yes,yes,yes,pass,passed,n,n
+90002,7,HMI,2,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+90002,8,HMI-2,1,ok,mostly_yes,yes,mostly_yes,mostly_yes,pass,passed,n,n
+90002,9,PLC-01,4,ok,yes,yes,yes,yes,pass,passed,n,n
+90002,10,PLC-02 (RTU),1,ok,yes,yes,yes,yes,pass,passed,n,n
+90002,11,PLC-03 (RTU),0,ok,no,,,,fail,offpath,path-rule,n
+90003,2,OT Firewall,2,ok,yes,yes,yes,yes,pass,passed,y,y
+90003,3,DMZ Jump Host,2,ok,yes,yes,yes,yes,pass,passed,n,n
+90003,4,DMZ Jump Host-2,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+90003,5,Historian,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,y,y
+90003,6,Engineering WS,3,ok,yes,yes,yes,yes,pass,passed,n,n
+90003,7,Engineering WS-2,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,y,y
+90003,8,HMI,4,ok,yes,yes,yes,yes,pass,passed,n,n
+90003,9,PLC-01,2,ok,yes,yes,yes,yes,pass,passed,n,n
+90003,10,PLC-02,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,y,y
+90003,11,PLC-03,0,ok,mostly_yes,no,,,fail,offpath,path-rule,n
+90003,12,Backup Control Switch,0,ok,no,,,,fail,offpath,path-rule,n
+90003,13,Backup Control Switch-2,0,ok,no,,,,fail,offpath,path-rule,n
+90004,2,OT Firewall,2,ok,yes,yes,yes,yes,pass,passed,n,n
+90004,3,DMZ Jump Host,2,ok,yes,yes,yes,yes,pass,passed,y,y
+90004,4,DMZ Jump Host-2,1,ok,yes,yes,yes,yes,pass,passed,n,n
+90004,5,Historian,1,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+90004,6,Historian-2,0,ok,no,,,,fail,offpath,path-rule,n
+90004,7,Engineering WS,0,ok,no,,,,fail,offpath,path-rule,n
+90004,8,Engineering WS-2,2,ok,mostly_yes,mostly_no,mostly_yes,mostly_yes,pass,passed,y,y
+90004,9,HMI,5,ok,yes,yes,yes,yes,pass,passed,y,y
+90004,10,HMI-2,0,ok,no,,,,fail,offpath,path-rule,n
+90004,11,PLC-01,3,ok,yes,yes,yes,yes,pass,passed,n,n
+90004,12,PLC-02 (RTU),1,ok,yes,yes,yes,yes,pass,passed,n,n
+90004,13,Backup Control Switch,0,ok,no,,,,fail,offpath,path-rule,n
+90005,2,OT Firewall,1,ok,yes,yes,yes,yes,pass,passed,n,n
+90005,3,DMZ Jump Host,2,ok,yes,yes,yes,yes,pass,passed,n,n
+90005,4,DMZ Jump Host-2,2,ok,yes,yes,yes,yes,pass,passed,n,n
+90005,5,Historian,0,ok,no,,,,fail,offpath,path-rule,n
+90005,6,Engineering WS,0,ok,mostly_yes,no,,,fail,offpath,path-rule,n
+90005,7,Engineering WS-2,2,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+90005,8,HMI,2,failed,,,,,,failed,y,n
+90005,9,HMI-2,2,ok,mostly_yes,yes,mostly_yes,mostly_yes,pass,passed,y,y
+90005,10,PLC-01,2,ok,yes,no,,,fail,rejected,y,n
+90005,11,PLC-02,0,ok,mostly_yes,no,,,fail,offpath,path-rule,n
+90005,12,PLC-03,2,ok,mostly_yes,mostly_yes,mostly_yes,mostly_yes,pass,passed,n,n
+90005,13,PLC-04 (RTU),2,ok,yes,yes,yes,yes,pass,passed,n,n
+90005,14,Backup Control Switch,0,ok,no,,,,fail,offpath,path-rule,n
+90005,15,Backup Control Switch-2,0,ok,no,,,,fail,offpath,path-rule,n

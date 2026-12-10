@@ -1,0 +1,83 @@
+tuning_study_selftest: 65 of 65 checks passed
+Measures computed on the testbed and self-test networks 90101-90127 only; no study network.
+
+== Technique names on the eight catalogue routes (G1; D52)
+PASS  eight routes, one label per step
+PASS  every technique ID and name is in the catalogue's numbered movement it cites
+PASS  every cited incident backs that route in the catalogue's §1
+PASS  every step's tactic is among its technique's ATT&CK v20.1 tactics
+PASS  Oldsmar (I11, unconfirmed) is cited nowhere
+PASS  labels differ from the declared tactics only on the five steps D52 records  [[('R07', 2), ('R07', 3), ('R09', 3), ('R13', 2)]]
+PASS  generated paths carry the table's labels (20 self-test networks)
+
+== Measures against Phase D's own code on the testbed (default weights)
+PASS  same candidates and paths as Phase D
+PASS  B=1 greedy: fixed form and simulation equal Phase D's  [hits 0.0 vs 0.0]
+PASS  B=1 centrality: fixed form and simulation equal Phase D's  [hits 2.0 vs 2.0]
+PASS  B=1 coverage_max: fixed form and simulation equal Phase D's  [hits 0.0 vs 0.0]
+PASS  B=2 greedy: fixed form and simulation equal Phase D's  [hits 4.0 vs 4.0]
+PASS  B=2 centrality: fixed form and simulation equal Phase D's  [hits 3.0 vs 3.0]
+PASS  B=2 coverage_max: fixed form and simulation equal Phase D's  [hits 0.75 vs 0.75]
+PASS  B=3 greedy: fixed form and simulation equal Phase D's  [hits 4.0 vs 4.0]
+PASS  B=3 centrality: fixed form and simulation equal Phase D's  [hits 3.0 vs 3.0]
+PASS  B=3 coverage_max: fixed form and simulation equal Phase D's  [hits 1.6666666666666667 vs 1.6666666666666667]
+PASS  B=4 greedy: fixed form and simulation equal Phase D's  [hits 4.0 vs 4.0]
+PASS  B=4 centrality: fixed form and simulation equal Phase D's  [hits 5.0 vs 5.0]
+PASS  B=4 coverage_max: fixed form and simulation equal Phase D's  [hits 3.0272727272727273 vs 3.0272727272727273]
+
+== Properties on self-test networks 90101-90120 (path-rule candidates)
+PASS  per-fold form never gives centrality (both) or random more held-out catches than fixed (D51 item 16)
+PASS  the variant never scores below greedy, and places at least as many decoys
+PASS  random: every placement of min(B, |L|) enumerated; its mean is the exact expectation
+PASS  variant fill: ties at the cut-off give every completion
+PASS  compute_criticality's conduit source: equal on generated networks, a mismatch refused (B2a's note)
+
+== Sign test, interval and the choice rule
+PASS  27 of 40 untied gives p = 0.038; 21 of 30 gives 0.043 (D51 item 12)  [0.03848, 0.04277]
+PASS  26 of 40 is not significant; 20 of 30 is not
+PASS  wins needed match plan.json (40: 27, 30: 21)
+PASS  exact binomial tail: P(X >= 0) = 1, P(X >= n) = 2^-n
+PASS  median interval: order statistics with coverage >= 95%, the narrowest such  [ranks [14, 27]]
+PASS  verdict: 27 better of 40, equal exposure -> improves
+PASS  verdict: the same with higher exposure -> improves, with more exposure
+PASS  verdict: 13 better, 27 worse -> worsens
+PASS  verdict: all tied (the default chosen) -> no difference detected
+PASS  verdict: losses under 0.01 counted
+PASS  grid: 750 weightings, the default among them, (alpha, beta, gamma, delta, epsilon) order
+PASS  choice: the cap excludes a more exposed weighting; the risk-blind choice takes it
+PASS  choice: ties within 1e-9 go to the least L1 distance, then the smallest tuple
+PASS  choice: a gain under 1e-9 does not beat the default
+PASS  the default always qualifies under the cap
+
+== Freeze tool
+PASS  write refuses when the manifest exists
+PASS  add records a new file and its stage
+PASS  check finds a changed file
+PASS  add refuses while a frozen file has changed
+PASS  check passes again once restored
+PASS  the code list names every study module and script, and Phase D's manifest
+PASS  every Phase D file the study reads is in Phase D's own manifest
+
+== Runner: guards, resume, and a run end to end on self-test networks
+PASS  study stages refuse without the right batch
+PASS  with the right batch, a study stage refuses when nothing is frozen
+PASS  timing refuses study and trial seeds
+PASS  test refuses with no choice
+PASS  a command stops at its time limit after one network and says so
+PASS  the same command resumes at the next network and finishes
+PASS  a saved network computed from other inputs is refused on resume
+PASS  choose writes choice.json with its hash recorded in run.json
+PASS  choose refuses a second time
+PASS  test and verdict run end to end; the verdict names one of the four outcomes
+PASS  verdict refuses a second time
+PASS  each test network records its inputs (network line, candidates, choice hash)
+
+== Stage 2's route-rule paths (self-test seeds)
+PASS  every path: entry to controller or historian, loop-free, on recorded connections, <= shortest + 1
+PASS  as many paths as the network has written paths (or every route)
+PASS  no path repeats on a network; the draw is deterministic
+PASS  Stage 2 draws only study networks (52000 + k) or self-test seeds from 90101
+
+== Laptop scoring: the time limit (10-minute rule)
+PASS  stops before a network that would pass the limit, and lists what is left
+PASS  the same command resumes and finishes

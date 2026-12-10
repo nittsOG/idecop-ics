@@ -1,0 +1,48 @@
+{
+ "batch": "VT",
+ "cards": 61,
+ "in_scope_claude": 11,
+ "decided_by_path_rule": 16,
+ "by_category": {
+  "failed": {
+   "read": 1,
+   "outcome_changed": 1,
+   "levels_changed": 1
+  },
+  "rejected": {
+   "read": 1,
+   "outcome_changed": 1,
+   "levels_changed": 1
+  },
+  "passed": {
+   "read": 9,
+   "outcome_changed": 0,
+   "levels_changed": 8
+  }
+ },
+ "overturn_rate_read": "1/10",
+ "sample_disagreement_rate_filter1": "0/9",
+ "sample_any_level_differs": "8/9",
+ "final_pass_per_network": {
+  "90001": 11,
+  "90002": 8,
+  "90003": 9,
+  "90004": 8,
+  "90005": 9
+ },
+ "cards_read_per_network": {
+  "90001": 1,
+  "90002": 0,
+  "90003": 4,
+  "90004": 3,
+  "90005": 3
+ },
+ "context_chars_read": 20117,
+ "readings_before": {
+  "credit_usd": 79,
+  "weekly_pct": 94,
+  "five_hour_pct": 35,
+  "source": "user's screenshot, 30 Nov 2026 19:43 UTC; credit expires 1 Dec 2026 22:18 IST (16:48 UTC)"
+ },
+ "readings_after": "for the coordinator"
+}

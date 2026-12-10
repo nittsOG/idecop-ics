@@ -6,6 +6,8 @@ The work that remains, in weekend-units, from 26 November 2026 to final submissi
 
 **Dates.** None is known (A14). TA-2 was scheduled for late November and will not take place for now (D45). TA-1, TA-3, the final submission, the viva and the template are unknown. Current position: `00-project-phases.md`.
 
+*1 December 2026 (branch `tuning-study`; your message): the final dates are fixed, offline. Guide meeting **30 December 2026**, printing **31 December**, dry run **1 January 2027**, presentation **4 January 2027**. All testing and tuning (T1) is finished by **19 December 2026**; from 20 December you work only on the thesis and the slides. What "finished" means, and the study's schedule inside that limit, are in `03-tuning-execution-plan.md` §8 and its re-plan stop RP. Your message does not name TA-1 to TA-3 or the viva as separate events; A14 records what is known.*
+
 ---
 
 ## 1. Where things stand (26 November 2026)
@@ -38,6 +40,14 @@ Where the September plan had an estimate, it is kept; that plan called its estim
 
 *D49, 29 November 2026: the five decisions D48 left open are made. Next is the testing-and-tuning session (T1).*
 
+*D51, 30 November 2026 (branch `tuning-study`): T1 is under way. The attack catalogue is built (batch R) and the study's design is written (D51, `03-tuning-study.md`). Next is your decision on D51's proposed items (stop S1), then the build. The study's own schedule and token budget are in `03-tuning-execution-plan.md` §6 and §8.*
+
+*1 December 2026: T1 finishes by 19 December 2026 (your deadline). T2 and T3 are not part of the tuning study's plan and have no slot before that date; whether either is done is not decided.*
+
+*2 December 2026 (branch `tuning-study`): T1 is done. B3 and B4 ran and were independently checked, and the results are written up in `03-tuning-study-results.md` (RP milestone 11): the default weights stand. The branch's ready-to-merge check (RP milestone 12, planned for 15 December) follows in `data/tuning/handoffs/W.md`. After it, what is left of T1 is your merge into main. T2 and T3 are still undecided.*
+
+*2 December 2026, later (branch `tuning-study`): the study was challenged and re-verified by a separate thread (`data/tuning/handoffs/X-challenge.md`); every verdict holds. By your decision the merge into main is the very last step, done by you when everything is finalized; the steps before it are in `03-tuning-execution-plan.md` §6.1. Nothing in T1 runs after 19 December.*
+
 ### 2.2 Testing and tuning — about 2.5 to 6.5 WU
 
 | # | Task | WU | Notes |
@@ -67,6 +77,8 @@ Where the September plan had an estimate, it is kept; that plan called its estim
 
 At the September plan's realistic rate of three weekend-units a month, that is eight to ten months if the thesis is still mostly unwritten, and less by whatever the thesis chat has drafted. If the submission date (A14) turns out earlier, the testbed is the first thing to reduce, as the September plan's §3 already said.
 
+*1 December 2026: superseded by the fixed dates (§ Dates above). The thesis (W) and the review (R) have 20–29 December, before the guide meeting on 30 December, which is far less than the WU estimated here. Their own schedule is proposed after the study's re-plan is decided.*
+
 ## 3. Order
 
 Dependencies, not dates.
@@ -82,7 +94,7 @@ Dependencies, not dates.
 | Weekend availability is worse than assumed | High | High | Reduce the testbed first, by decision, early |
 | The testbed overruns | High | Medium | One zone boundary instead of seven VMs (T3) |
 | The tuning study is checked on what it was tuned on | Medium | High | T1 fixes the check data before it runs, and reports the study separately |
-| The submission date arrives late, or early | Medium | High | A14. This breakdown converts to dates once it is known |
+| The submission date arrives late, or early | Medium | High | A14. This breakdown converts to dates once it is known *[1 December 2026: the dates are known and fixed (§ Dates); the risk now is the deadline of 19 December for T1, handled in the study's re-plan stop RP.]* |
 | The analysis finds a defect in the frozen code | Low to medium | High | The defect rule: its own entry, fixed, frozen again, both runs reported (`03-evaluation-methodology.md` §8) *[D48: it found none.]* |
 
 ---

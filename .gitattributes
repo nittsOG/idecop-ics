@@ -1,0 +1,4 @@
+# Keep every file's bytes exactly as committed, on every system (D50; plan section 6, WN).
+# The freeze checks hash exact bytes, so Git must never convert line endings,
+# whatever core.autocrlf is set to on the machine that clones the repository.
+* -text

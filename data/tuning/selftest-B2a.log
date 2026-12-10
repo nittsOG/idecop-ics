@@ -1,0 +1,72 @@
+tuning_selftest: 61 of 61 checks passed
+
+== plan.json against 03-tuning-study.md
+PASS  grid size 750  [750]
+PASS  80 networks, 1-40 tune, 41-80 test
+PASS  paths 7, or 8 at 15+ machines
+PASS  trial networks 90001-90005, inside the self-test seeds
+PASS  routes: plan.json steps match the spec's route table (12 routes, R06 and R14 dropped)
+PASS  machine counts give 6-17
+
+== The testbed as an output (D51 item 5; spec §2.5)
+PASS  every scripted draw used, none missing  [[]]
+PASS  machines in the testbed's order and names
+PASS  asset types and zones as the seed
+PASS  rebuilds the testbed's 18 connections, protocols included  [18 edges; diff set()]
+PASS  P1 rebuilt from R01 (placement fits; steps, techniques, target, description equal)
+PASS  P2 rebuilt from R03 (placement fits; steps, techniques, target, description equal)
+PASS  P3 rebuilt from R04 (placement fits; steps, techniques, target, description equal)
+PASS  P4 rebuilt from R05 (placement fits; steps, techniques, target, description equal)
+PASS  step templates in code equal the seed's P1-P4
+PASS  no catalogue route can produce P5 (R06 dropped)
+PASS  zones, SL-T vectors and the four conduits equal the seed's
+PASS  plant facts equal the seed's
+PASS  profile templates (j1) reproduce the seed's ten profiles exactly
+PASS  Damage shares equal the seed's (equal thirds over the controllers)
+PASS  nine path-rule candidates, equal to the testbed's  [Backup Control Switch, DMZ Jump Host, Engineering WS, Engineering WS-2, HMI, Historian, OT Firewall, PLC-01, PLC-03 (RTU)]
+PASS  risk values (detectability, D33's exposure exception) equal the seed's for all ten machines  [{}]
+PASS  Crit equals the testbed's on every machine (frozen compute_criticality)  [max |diff| 0.0e+00]
+PASS  every testbed card's prompt context equals the seed database's, up to the order of its connections  [8 of 10 identical in order too]
+
+== Generator invariants over self-test seeds 90001-90300
+PASS  no network with: count out of range
+PASS  no network with: asset ids
+PASS  no network with: machine order
+PASS  no network with: edge of no rule or wrong protocol
+PASS  no network with: duplicate edge
+PASS  no network with: PLC not programmed and polled once
+PASS  no network with: RTU not polled once
+PASS  no network with: HMI not forwarding once
+PASS  no network with: historian not queried once
+PASS  no network with: jump host reaches no workstation
+PASS  no network with: exposed set differs from firewall-to-device edges
+PASS  no network with: detectability
+PASS  no network with: path count
+PASS  no network with: path move off the recorded connections
+PASS  no network with: path target or length
+PASS  no network with: placement repeated on one network
+PASS  no network with: uneven spread over routes
+PASS  no network with: a route repeated although enough routes fit
+PASS  no network with: not deterministic
+PASS  machines span 6-17  [7-15]
+  info (self-test seeds only, not a study result): mean machines 11.41; paths 2109 over 300 networks (7.03 each); total shortfall 1; networks with exposed workstation / HMI / PLC: 154 / 135 / 148
+  info: paths per route: R01 254, R02 228, R03 153, R04 108, R05 235, R07 251, R08 144, R09 208, R10 106, R11 80, R12 96, R13 246
+PASS  every route is drawn somewhere
+PASS  Phase D's loaders accept 20 generated databases (conduit check, path checks)
+PASS  seeding: study k -> Random(50000 + k), self-test k -> Random(k)
+PASS  seeding refuses networks outside 1-80 and below 90001
+PASS  a forced draw script cannot fall back to chance
+
+== Packet export and the scoring script, with a stand-in model
+PASS  export writes networks.jsonl, packets and matching SHA256SUMS
+PASS  export refuses to overwrite
+PASS  one card per machine, the Attacker excluded
+PASS  each card lists exactly the paths through its machine
+PASS  the scorer refuses a context that does not match its hash
+PASS  resume: the finished network is skipped, the rest scored
+PASS  an answer unparseable twice is marked failed, with no levels filled in
+PASS  an answer unparseable once is retried once and kept
+PASS  answers respect D26's path rule (off-path cards fail Interaction)
+PASS  summary counts every card
+PASS  answers are never attached to another packet
+PASS  no measure computed (no optimiser or evaluation module imported)

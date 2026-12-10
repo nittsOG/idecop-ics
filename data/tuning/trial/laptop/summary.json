@@ -1,0 +1,37 @@
+{
+ "networks": [
+  {
+   "network": 90001,
+   "cards": 13,
+   "failed": 0,
+   "seconds": 337.5
+  },
+  {
+   "network": 90002,
+   "cards": 10,
+   "failed": 0,
+   "seconds": 298.7
+  },
+  {
+   "network": 90003,
+   "cards": 12,
+   "failed": 0,
+   "seconds": 332.8
+  },
+  {
+   "network": 90004,
+   "cards": 12,
+   "failed": 0,
+   "seconds": 263.4
+  },
+  {
+   "network": 90005,
+   "cards": 14,
+   "failed": 1,
+   "seconds": 347.4
+  }
+ ],
+ "cards": 61,
+ "failed": 1,
+ "seconds": 1579.8
+}
