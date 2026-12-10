@@ -1,0 +1,5 @@
+﻿zone_a,zone_b,description
+External,OT DMZ,Firewall rules
+OT DMZ,Supervisory,DMZ→Supervisory rules
+Supervisory,Control,Supervisory→Control rules — the critical boundary
+OT DMZ,Control,"OT DMZ→Control: RTU vendor IEC-104 maintenance sessions and the Backup Control Switch failover route (D33, A38)"

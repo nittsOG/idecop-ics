@@ -15,3 +15,12 @@ dist/
 # Tuning study (B2a): per-network databases are rebuilt from networks.jsonl, not committed
 data/tuning/**/db/
 *.partial
+
+# Plant input (D55): a real plant's workbook is a target map (04-deployment-requirements.md §6).
+# Only the README, the template and the example plants are committed; no built database is.
+data/plants/*
+!data/plants/README.md
+!data/plants/template/
+!data/plants/testbed/
+!data/plants/example-*/
+data/plants/**/*.db

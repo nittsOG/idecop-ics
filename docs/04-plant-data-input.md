@@ -84,7 +84,7 @@ Types are stored as the testbed stores them (`src/tuning/generator.py`, `ASSET_T
 | `outside` | optional | `yes` or blank | Not stored. Marks exposure (§4.5) |
 | `weight` | optional | A number; leave blank | `edges.weight`; default 1.0. Recorded only: no computation reads it (D33, A35) |
 
-Direction is the direction the connection is opened in, as the testbed records it; attack paths may use a connection either way (D30). `Outside` → *a firewall* is the plant's way in from outside, and that firewall is a *perimeter firewall*. On a connection from a perimeter firewall, `outside = yes` means a rule of that firewall lets connections from outside reach the `to` asset directly (VPN logins, office access, or a forgotten rule like the testbed's to Engineering WS-2).
+Direction is the direction the connection is opened in, as the testbed records it; attack paths may use a connection either way (D30). `Outside` → *a firewall* is the plant's way in from outside, and that firewall is a *perimeter firewall*. On a connection from a perimeter firewall, `outside = yes` means a rule of that firewall lets connections from outside reach the `to` asset directly, past the DMZ: a forgotten rule like the testbed's to Engineering WS-2, or a vendor's direct access to an HMI or a PLC. An asset in a DMZ needs no mark, since it takes the DMZ's exposure already; a mark on one has no effect and draws a warning.
 
 ### 3.5 `plant_facts.csv` (required)
 
@@ -122,7 +122,7 @@ A zone with no FR values takes the testbed's declared vector for its kind (D33, 
 If no asset has a `process_share`, every PLC and RTU gets an equal share, 1/n, and every other asset 0, which is D33's rule for the testbed ("the operating profile names three controllers and states no ratio"). If some have one, blanks are 0, and the report warns about any PLC or RTU left at 0 and about shares that do not add up to 1.
 
 ### 4.5 Exposure
-An asset is *exposed* when a perimeter firewall's connection to it is marked `outside = yes`. Exposure does two things, both already in the model: the asset takes the OT DMZ's exposure E = 0.9 in Filter 2 (D33, A43, G2-B), and it can be the exposed workstation, HMI or PLC that routes R04, R10, R11 and R12 need (`docs/03-tuning-study.md` §3).
+An asset outside the DMZ is *exposed* when a perimeter firewall's connection to it is marked `outside = yes`. This is the tuning study's meaning (§2.2's leftover and exposed-device rules), so the frozen route and profile code reads it unchanged: on the testbed only Engineering WS-2 is exposed, as D33 says. Exposure does two things, both already in the model: the asset takes the OT DMZ's exposure E = 0.9 in Filter 2 (D33, A43, G2-B), and it can be the exposed workstation, HMI or PLC that routes R04, R10, R11 and R12 need (`docs/03-tuning-study.md` §3).
 
 ### 4.6 Detectability (Filter 2) by rule
 risk = 0.4·E + 0.3·P_req + 0.3·A (`02-detectability-rubric.md` §2), rounded to two decimals:

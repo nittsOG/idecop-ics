@@ -1,0 +1,11 @@
+﻿name,type,zone,purdue_level,label,process_share,detectability,is_physical
+OT Firewall,Firewall,OT DMZ,3.5,,,,1
+DMZ Jump Host,Jump host,OT DMZ,3.5,,,,1
+Historian,Historian,OT DMZ,3.5,,,,0
+Engineering WS,Engineering workstation,Supervisory,3,,,,1
+Engineering WS-2,Engineering workstation,Supervisory,3,,,,0
+HMI,HMI,Supervisory,2-3,,,,1
+PLC-01,PLC,Control,1-2,,1/3,,1
+PLC-02,PLC,Control,1-2,,1/3,,1
+PLC-03 (RTU),RTU,Control,1-2,,1/3,,0
+Backup Control Switch,Switch,Control,1-2,,,,0

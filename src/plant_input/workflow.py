@@ -1,0 +1,98 @@
+"""
+workflow — check, draft and build, on a workbook (the screen's JSON) or on a
+plant folder (the CSV sheets). The script and the API both call these, so the
+CSV route and the screen route run the same code (specification §6, §12).
+"""
+from __future__ import annotations
+
+import hashlib
+import re
+from pathlib import Path
+
+from . import PLANTS_DIR
+from .build import build_db, report, write_report, BuildRefused
+from .checks import analyse, issues_json
+from .generate import draft_profiles, generate_paths, DEFAULT_MAX_PATHS, PATH_SEED
+from .sheets import read_folder, write_sheet, to_csv, columns, rows, SHEETS
+
+NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9-]{0,63}$")
+
+
+def plant_folder(name: str) -> Path:
+    """data/plants/<name>, for a name of letters, digits and hyphens only, so
+    that no request can reach outside data/plants/ (§12)."""
+    if not NAME.match(name or ""):
+        raise ValueError("a plant name is letters, digits and hyphens only (up to 64), starting with a letter or digit")
+    return PLANTS_DIR / name
+
+
+def check_workbook(wb: dict, stage: str = "build") -> dict:
+    issues, plant = analyse(wb, stage)
+    return {"ok": plant is not None, "stage": stage, "issues": issues_json(issues),
+            "errors": sum(1 for i in issues if i.level == "error"),
+            "warnings": sum(1 for i in issues if i.level == "warning")}
+
+
+def draft_workbook(wb: dict, max_paths: int = DEFAULT_MAX_PATHS) -> dict:
+    """§4.7 and §4.8 on a workbook whose map sheets pass the checks."""
+    issues, plant = analyse(wb, "draft")
+    if plant is None:
+        return {"ok": False, "issues": issues_json(issues)}
+    paths = generate_paths(plant, max_paths=max_paths)
+    profs = draft_profiles(plant)
+    return {"ok": True, "issues": issues_json(issues), "paths": paths["rows"], "asset_profiles": profs["rows"],
+            "report": {"paths": {k: v for k, v in paths.items() if k != "rows"}, "profiles": profs["notes"]}}
+
+
+def _hashes(wb: dict) -> dict:
+    if wb.get("_sha256"):
+        return wb["_sha256"]
+    return {f"{s}.csv": hashlib.sha256(to_csv(s, rows(wb, s)).encode("utf-8")).hexdigest() for s in SHEETS if s in wb}
+
+
+def build_workbook(wb: dict, db_path: Path, overwrite: bool = False) -> dict:
+    issues, plant = analyse(wb, "build")
+    if plant is None:
+        return {"ok": False, "issues": issues_json(issues)}
+    try:
+        db = build_db(plant, db_path, overwrite=overwrite)
+    except BuildRefused as e:
+        return {"ok": False, "issues": issues_json(issues), "refused": str(e)}
+    rep = report(plant, issues, _hashes(wb))
+    return {"ok": True, "db": str(db), "issues": issues_json(issues), "report": rep}
+
+
+# ---- the folder forms, for scripts/plant_import.py
+
+def draft_folder(folder: Path, max_paths: int = DEFAULT_MAX_PATHS) -> dict:
+    folder = Path(folder)
+    out = draft_workbook(read_folder(folder), max_paths=max_paths)
+    if out["ok"]:
+        write_sheet(folder, "paths", out["paths"], name="paths.draft.csv", header=columns("paths") + ["route"])
+        write_sheet(folder, "asset_profiles", out["asset_profiles"], name="asset_profiles.draft.csv")
+        write_report({"spec": "docs/04-plant-data-input.md (D55)", **out["report"]}, folder / "draft-report.json")
+    return out
+
+
+def build_folder(folder: Path, db_path: Path | None = None, overwrite: bool = False) -> dict:
+    folder = Path(folder)
+    db_path = Path(db_path) if db_path else folder / "plant.db"
+    out = build_workbook(read_folder(folder), db_path, overwrite=overwrite)
+    if out["ok"]:
+        write_report(out["report"], folder / "build-report.json")
+    return out
+
+
+def save_workbook(name: str, obj: dict) -> Path:
+    """The screen's workbook, saved as the plant folder's CSV sheets (§12)."""
+    from .sheets import from_json
+    folder = plant_folder(name)
+    wb = from_json(obj)
+    for sheet in SHEETS:
+        if sheet in wb:
+            write_sheet(folder, sheet, rows(wb, sheet))
+    return folder
+
+
+__all__ = ["plant_folder", "check_workbook", "draft_workbook", "build_workbook", "draft_folder", "build_folder",
+           "save_workbook", "PATH_SEED", "DEFAULT_MAX_PATHS"]

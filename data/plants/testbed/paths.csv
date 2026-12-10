@@ -1,0 +1,19 @@
+﻿path,description,target,step,asset,tactic,technique_id,technique_name
+P1,Stuxnet-class: engineering-workflow-mediated physical sabotage,PLC-01,1,Engineering WS,Initial Access,T1091,Replication Through Removable Media
+P1,Stuxnet-class: engineering-workflow-mediated physical sabotage,PLC-01,2,Engineering WS,Execution,T1203,Exploitation for Client Execution
+P1,Stuxnet-class: engineering-workflow-mediated physical sabotage,PLC-01,3,PLC-01,Lateral Movement,,Program download to PLC
+P1,Stuxnet-class: engineering-workflow-mediated physical sabotage,PLC-01,4,PLC-01,Impair Process Control,T0836,Modify Parameter
+P1,Stuxnet-class: engineering-workflow-mediated physical sabotage,PLC-01,5,HMI,Impact,T0832,Manipulation of View
+P2,Industroyer2-class: protocol-specific direct grid impact,PLC-03 (RTU),1,DMZ Jump Host,Initial Access,T0822,External Remote Services
+P2,Industroyer2-class: protocol-specific direct grid impact,PLC-03 (RTU),2,PLC-03 (RTU),Execution,,IEC-104 protocol-specific module
+P2,Industroyer2-class: protocol-specific direct grid impact,PLC-03 (RTU),3,PLC-03 (RTU),Impair Process Control,T0836,Modify Parameter
+P2,Industroyer2-class: protocol-specific direct grid impact,PLC-03 (RTU),4,PLC-03 (RTU),Impair Process Control,T0806,Brute Force I/O
+P3,Reconnaissance-only: early-detection stress test,Engineering WS-2,1,OT Firewall,Initial Access,,External scan / perimeter probe
+P3,Reconnaissance-only: early-detection stress test,Engineering WS-2,2,Engineering WS-2,Discovery,,Network and remote system enumeration
+P4,Dragonfly-class: ICS data collection for later operations,Historian,1,Engineering WS,Initial Access,T0862,Supply Chain Compromise
+P4,Dragonfly-class: ICS data collection for later operations,Historian,2,Historian,Collection,T0811,Data from Information Repositories
+P4,Dragonfly-class: ICS data collection for later operations,Historian,3,Engineering WS,Collection,T0811,Data from Information Repositories
+P5,"Backup-conduit: network-device compromise, alternate route to PLC-01",PLC-01,1,DMZ Jump Host,Initial Access,T0822,External Remote Services
+P5,"Backup-conduit: network-device compromise, alternate route to PLC-01",PLC-01,2,Backup Control Switch,Lateral Movement,T0866,Exploitation of Remote Services
+P5,"Backup-conduit: network-device compromise, alternate route to PLC-01",PLC-01,3,Backup Control Switch,Discovery,T0842,Network Sniffing
+P5,"Backup-conduit: network-device compromise, alternate route to PLC-01",PLC-01,4,PLC-01,Impair Process Control,T0836,Modify Parameter

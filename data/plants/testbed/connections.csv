@@ -1,0 +1,19 @@
+﻿from,to,protocol,outside,weight
+Outside,OT Firewall,,,1.0
+OT Firewall,DMZ Jump Host,SSH over VPN,,1.0
+OT Firewall,Historian,HTTPS,,1.0
+DMZ Jump Host,Engineering WS,RDP,,1.0
+DMZ Jump Host,HMI,HTTP,,1.0
+DMZ Jump Host,PLC-03 (RTU),IEC-104,,1.0
+DMZ Jump Host,Backup Control Switch,SSH,,0.5
+Engineering WS,Engineering WS-2,SMB,,0.5
+Engineering WS,PLC-01,S7comm,,1.0
+Engineering WS-2,PLC-02,S7comm,,0.5
+HMI,PLC-01,Modbus,,1.0
+HMI,PLC-02,Modbus,,1.0
+Backup Control Switch,PLC-01,Ethernet,,0.5
+Backup Control Switch,PLC-02,Ethernet,,0.5
+HMI,Historian,OPC UA,,1.0
+Engineering WS,Historian,HTTPS,,1.0
+HMI,PLC-03 (RTU),IEC-104,,1.0
+OT Firewall,Engineering WS-2,,yes,1.0
