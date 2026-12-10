@@ -177,7 +177,7 @@ python scripts/plant_import.py check data/plants/<plant>       # the sheets' che
 python scripts/plant_import.py draft data/plants/<plant>       # generated paths and profile drafts, to edit
 python scripts/plant_import.py build data/plants/<plant>       # writes data/plants/<plant>/plant.db
 python scripts/review_io.py export --db data/plants/<plant>/plant.db --out data/plants/<plant>/review.csv
-python scripts/plant_input_selftest.py                         # 81 checks; needs the testbed's database
+python scripts/plant_input_selftest.py                         # 96 checks; needs the testbed's database
 ```
 
 Setting `IDECOP_DB=data/plants/<plant>/plant.db` before starting the backend serves the plant from the start. The plant input never writes the testbed's database, `data/seed.sql` or `data/review/`.

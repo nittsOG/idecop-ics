@@ -236,10 +236,10 @@ With the backend and the frontend running (§4, §5), click **Plant input**. The
 1. Choose a plant, or click **New plant** to copy the template (or **Copy** to copy the open plant). The testbed and the template are read-only.
 2. Enter the plant on the **Map**: **Add zone**, select a zone and **Add asset**, then **Connect** and click two assets. The side panel edits whatever you click. The **Checks** list under the graph updates after every change; click a line to go to the problem.
 3. Fill in **Plant facts**, then **Draft empty profiles** and **Generate paths**, and edit both.
-4. **Build**, then **Use this plant in the other screens**. The Plausibility Review and the Dashboard now use the plant's database; **Use the testbed** switches back.
+4. **Build**, then **Use this plant in the other screens**. The Plausibility Review and the Dashboard now use the plant's database; **Use the testbed** switches back. The top bar of every screen says which database is in use ("Data: …"). Restarting the backend returns it to the testbed, so check that line before scoring a card.
 5. Review every card in the Plausibility Review, then export it with `uv run python scripts/review_io.py export --db data/plants/<plant>/plant.db --out data/plants/<plant>/review.csv`. A plant's review is never exported into `data/review/`.
 
-**Checked.** `uv run python scripts/plant_input_selftest.py` (81 checks; it needs the testbed's database). `node scripts/plant_input_browser_check.cjs` drives the screen in a browser with both servers running; it needs Playwright for Node, which the setup script does not install.
+**Checked.** `uv run python scripts/plant_input_selftest.py` (96 checks; it needs the testbed's database). `node scripts/plant_input_browser_check.cjs` drives the screen in a browser with both servers running; it needs Playwright for Node, which the setup script does not install.
 
 ---
 

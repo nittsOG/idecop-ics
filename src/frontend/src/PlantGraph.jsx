@@ -25,11 +25,16 @@ const TYPE_LETTER = {
 const ROW_H = 64;        // height of one row of nodes in a band
 const LABEL_W = 92;      // left margin for the zone names
 
+const NO_ZONE = "(no zone)";
+
 function bandLayout(zones, assets, width) {
-  const byZone = new Map(zones.map((z) => [z.name, []]));
+  const byZone = new Map(zones.map((z) => [z.name ?? NO_ZONE, []]));
   for (const a of assets) {
-    if (!byZone.has(a.zone)) byZone.set(a.zone, []);
-    byZone.get(a.zone).push(a);
+    // An asset whose zone is blank or not listed gets a band of its own, which the checks
+    // flag (review finding F16).
+    const z = a.zone ?? NO_ZONE;
+    if (!byZone.has(z)) byZone.set(z, []);
+    byZone.get(z).push(a);
   }
   const usable = width - LABEL_W - 20;
   const perRow = Math.max(1, Math.floor(usable / 96));
@@ -87,7 +92,7 @@ export default function PlantGraph({
         </marker>
       </defs>
       {bands.map((b, i) => (
-        <g key={b.name} onClick={() => onBandClick?.(b.name)} style={{ cursor: onBandClick ? "pointer" : "default" }}
+        <g key={`${b.name}-${i}`} onClick={() => onBandClick?.(b.name)} style={{ cursor: onBandClick ? "pointer" : "default" }}
            data-zone={b.name}>
           <rect x={0} y={b.y} width={w} height={b.h} fill={sel("zone", b.name) ? "#e8f0fb" : i % 2 ? "#fafafa" : "#f3f4f5"}
                 stroke={colour(marks[`zone:${b.name}`]) || "none"} />
@@ -114,7 +119,7 @@ export default function PlantGraph({
           </g>
         );
       })}
-      {assets.map((a) => {
+      {assets.map((a, i) => {
         const p = pos[a.name];
         if (!p) return null;
         const [x, y] = p;
@@ -123,7 +128,7 @@ export default function PlantGraph({
         const m = colour(marks[`asset:${a.name}`]);
         const from = connectFrom === a.name;
         return (
-          <g key={a.name} onClick={(ev) => { ev.stopPropagation(); onNodeClick?.(a.name); }}
+          <g key={`${a.name}-${i}`} onClick={(ev) => { ev.stopPropagation(); onNodeClick?.(a.name); }}
              style={{ cursor: onNodeClick ? "pointer" : "default" }} data-asset={a.name}>
             <circle cx={x} cy={y} r={isPlaced ? (fixed ? 12 : r + 3) : fixed ? 9 : r}
                     fill={isPlaced ? "#1D9E75" : a.type === "Attacker" && !fixed ? "#e7d6d6" : "#b9b9b9"}

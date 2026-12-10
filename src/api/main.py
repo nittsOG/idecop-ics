@@ -38,7 +38,7 @@ from src.explain import PROPOSED_METHODS, counted_run_done, explain_placement, l
 from src.explain import ollama as explain_ollama
 from src.plant_input.build import plant_criticality
 from src.plant_input import workflow as plant_wf
-from src.plant_input.sheets import read_folder, parse_csv, to_csv, to_json, SHEETS, SheetError
+from src.plant_input.sheets import read_folder, parse_csv, check_text, to_csv, to_json, SHEETS, SheetError
 
 TESTBED_DB = Path(__file__).resolve().parents[2] / "data" / "deception_placement.db"
 # The database the API serves (D55, §7 (b)). The self-tests point it at a copy by
@@ -523,6 +523,12 @@ from src.plant_input import PLANTS_DIR  # noqa: E402
 READ_ONLY_PLANTS = ("testbed", "template")
 
 
+def read_only(name: str) -> bool:
+    """Case is ignored, because Windows folder names ignore it: /plants/Testbed is the
+    testbed's folder there (review finding F9)."""
+    return (name or "").lower() in READ_ONLY_PLANTS
+
+
 def database_info() -> dict:
     p = DB_PATH.resolve()
     plant = p.parent.name if p.parent.parent == PLANTS_DIR.resolve() else None
@@ -565,7 +571,7 @@ def _folder(name: str, must_exist: bool = True) -> Path:
 
 
 def _writable(name: str) -> Path:
-    if name in READ_ONLY_PLANTS:
+    if read_only(name):
         raise HTTPException(409, f"The {name} workbook is read-only here; copy it under a new name first.")
     return _folder(name, must_exist=False)
 
@@ -581,9 +587,11 @@ def _workbook(name: str, payload: WorkbookPayload | None) -> dict:
 
 
 def _stage(wb: dict, stage: str | None) -> str:
+    """The build stage once either drafted sheet exists, so that a missing other one
+    is reported before Build is pressed (review finding F5)."""
     if stage in ("draft", "build"):
         return stage
-    return "build" if ("asset_profiles" in wb and "paths" in wb) else "draft"
+    return "build" if ("asset_profiles" in wb or "paths" in wb) else "draft"
 
 
 @app.get("/plants")
@@ -592,7 +600,7 @@ def list_plants():
     if PLANTS_DIR.is_dir():
         for d in sorted(PLANTS_DIR.iterdir()):
             if d.is_dir() and plant_wf.NAME.match(d.name):
-                out.append({"name": d.name, "built": (d / "plant.db").exists(), "read_only": d.name in READ_ONLY_PLANTS,
+                out.append({"name": d.name, "built": (d / "plant.db").exists(), "read_only": read_only(d.name),
                             "sheets": sorted(p.stem for p in d.glob("*.csv") if p.stem in SHEETS)})
     return {"plants": out, "database": database_info()}
 
@@ -605,7 +613,7 @@ def get_plant(name: str):
     except SheetError as e:
         raise HTTPException(422, str(e))
     return {"name": name, "sheets": to_json(wb), "built": (folder / "plant.db").exists(),
-            "read_only": name in READ_ONLY_PLANTS}
+            "read_only": read_only(name)}
 
 
 @app.put("/plants/{name}")
@@ -652,7 +660,7 @@ def build_plant(name: str):
     """§6's build on the saved sheets, into data/plants/<name>/plant.db. A
     previous build's Screen 3 answers are kept for every card whose facts did
     not change (D30's context hash) and reopened for the rest."""
-    if name in READ_ONLY_PLANTS:
+    if read_only(name):
         raise HTTPException(409, f"The {name} workbook is read-only here; copy it under a new name first.")
     out = plant_wf.build_folder(_folder(name), overwrite=True)
     if not out["ok"]:
@@ -670,6 +678,7 @@ def import_plant(name: str, payload: ImportPayload):
         if sheet not in SHEETS:
             raise HTTPException(422, f"{sheet} is not one of the sheets: {', '.join(SHEETS)}")
         try:
+            check_text(text, sheet)       # review finding F8
             parsed[sheet] = parse_csv(text, sheet)
         except SheetError as e:
             raise HTTPException(422, str(e))

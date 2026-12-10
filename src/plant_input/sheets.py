@@ -37,6 +37,18 @@ class SheetError(ValueError):
     """A sheet that cannot be read at all (bad encoding, no header row)."""
 
 
+def not_utf8(sheet: str) -> str:
+    return f"{sheet}.csv is not UTF-8. In Excel, save it as 'CSV UTF-8 (Comma delimited)'."
+
+
+def check_text(text: str, sheet: str) -> None:
+    """A sheet sent as text by the browser has already been decoded as UTF-8,
+    which turns every byte it cannot read into U+FFFD. Refuse such text, as
+    read_folder refuses the file itself (review finding F8)."""
+    if "\ufffd" in text:
+        raise SheetError(not_utf8(sheet) + " Some characters could not be read.")
+
+
 def _clean(v):
     if v is None:
         return None
@@ -46,7 +58,11 @@ def _clean(v):
 
 def parse_csv(text: str, sheet: str) -> dict:
     """{'header': [...], 'rows': [...]} from one sheet's CSV text. Blank lines
-    are skipped; every value is stripped, and a blank value becomes None."""
+    are skipped; every value is stripped, and a blank value becomes None.
+    Also records, for the checks, any column named twice ('duplicate_columns')
+    and the rows that hold more filled cells than the header has columns
+    ('extra_cells', spreadsheet row numbers), which usually means a comma
+    inside a value that has no quotes (review finding F13)."""
     if text.startswith("﻿"):
         text = text[1:]
     reader = csv.reader(io.StringIO(text))
@@ -55,11 +71,20 @@ def parse_csv(text: str, sheet: str) -> dict:
     if not lines:
         raise SheetError(f"{sheet}.csv has no header row")
     header = [h.strip() for h in lines[0]]
-    rows = []
-    for r in lines[1:]:
+    named = [h for h in header if h]
+    duplicate = sorted({h for h in named if named.count(h) > 1})
+    rows, extra = [], []
+    for i, r in enumerate(lines[1:]):
+        if any(c.strip() for c in r[len(header):]):
+            extra.append(i + 2)
         r = r + [""] * (len(header) - len(r))
         rows.append({h: _clean(v) for h, v in zip(header, r) if h})
-    return {"header": header, "rows": rows}
+    out = {"header": header, "rows": rows}
+    if duplicate:
+        out["duplicate_columns"] = duplicate
+    if extra:
+        out["extra_cells"] = extra
+    return out
 
 
 def read_folder(folder: Path) -> dict:
@@ -77,7 +102,7 @@ def read_folder(folder: Path) -> dict:
         try:
             text = raw.decode("utf-8")
         except UnicodeDecodeError:
-            raise SheetError(f"{sheet}.csv is not UTF-8. In Excel, save it as 'CSV UTF-8 (Comma delimited)'.")
+            raise SheetError(not_utf8(sheet))
         wb[sheet] = parse_csv(text, sheet)
     wb["_sha256"] = hashes
     return wb

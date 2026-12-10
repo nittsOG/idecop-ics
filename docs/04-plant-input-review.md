@@ -46,4 +46,32 @@ Severity: **High** — corrupts the user's data; **Medium** — a feature fails 
 
 ## 3. Fixes
 
-*Filled in by the fix commit.*
+All fixed together in one commit after this file's first commit (d2efbdb). Each has a check in `scripts/plant_input_selftest.py` (now 96 checks) or `scripts/plant_input_browser_check.cjs` (now 28), except where the table says otherwise. No frozen file, no approved item and no number of the example plant changed.
+
+| # | Fix | Checked by |
+|---|---|---|
+| F1 | A name field (zone and asset) now changes the name when it is left or Enter is pressed, and only to a name no other row has; otherwise it keeps the old name and says the new one is in use. A zone is renamed by its position, with its assets and conduits. | Browser check: renaming Supervisory to Control is refused and no zone moves |
+| F2 | `src/plant_input/profiles.py`: a plant-specific copy of the frozen templates (as `plant_criticality` is of the frozen criticality). It counts past "third" and leaves blank only a field whose template names a machine the asset lacks; the draft's notes name each such field. `src/tuning/profiles.py` is unchanged. | Self-test: the copy equals the frozen `profiles()` exactly, with nothing blank, on the testbed and all 80 study networks; a plant with six PLCs and four workstations gets every draft, with gaps named. Browser check: the new HMI's "what it runs" is left blank and named |
+| F3 | An `Other` asset's detectability value is ignored, with a warning; it gets no card. | Self-test |
+| F4 | The Attacker node is drawn whenever there is an external zone. | Browser check on a copy of the template |
+| F5 | A refused build's issues go into the Checks list. `check` (API and script) runs at the build stage once either drafted sheet exists. | Browser check on the example without profiles or paths; self-test |
+| F6 | Choosing another plant, New plant or Import with unsaved edits asks first; Copy saves the edits, then copies. | Browser check |
+| F7 | The top bar of every screen says which database the API serves ("Data: the testbed" or "Data: plant <name>"). The setup guide, the operator guide and the review steps say to check it, since a restart returns the API to the testbed. | Browser check, on the testbed and on the plant |
+| F8 | Import refuses a sheet holding U+FFFD with the command line's message, and writes nothing. | Self-test |
+| F9 | The read-only check ignores case. | Self-test: `PUT /plants/Testbed` is refused |
+| F10 | An `Other` asset labelled `Attacker` is refused. | Self-test |
+| F11 | A warning when nothing connects from Outside, naming the row to add. | Self-test |
+| F12 | Blank cells are named as blank; a path step at the Attacker is refused with its own message. | Self-test |
+| F13 | A column named twice is refused; a row with more cells than the header draws a warning. | Self-test |
+| F14 | A type is read in any case and stored as listed. | Self-test |
+| F15 | Deleting a zone deletes its conduits. | Browser probe (scratch, not kept): the conduit went with the zone |
+| F16 | A drop-down shows a value not in its list as "… (not in the list)", and offers a blank choice when empty; an asset with no zone gets a "(no zone)" band; graph keys no longer clash on a repeated name. | Browser probe (scratch): an imported "plc" shows as such |
+| F17 | An analyst's detectability score is listed under detectability (source "given") and no longer counted as a default. | Self-test |
+| F18 | `plant_import.py` refuses `--max-paths` below 1. | Self-test |
+| F19 | The file input is cleared after each import, so the same file can be imported again. | Code change only (a browser cannot be made to pick a file twice in the check) |
+| F20 | §4.6, §4.9 and §5 of the specification now say the same: an asset in an `other` zone is a candidate only if exposed or given a value. Code unchanged. | Text |
+| F21 | The review steps (project files) now say that every card needs a written reason and a card on several paths each path's Interaction level, expect the "13 profiles are word for word the drafts" line, warn against editing the map before Build, and point to the "Data:" line. | Text |
+| F22 | Recorded in the specification (§6, §9) and the operator guide: add new assets at the end of `assets.csv`. The hash rule is D30's and is not changed. | Text |
+| F23 | Recorded in the specification's §9. | Text |
+
+**Documents brought up to date in the same commit:** `04-plant-data-input.md` (§3.3, §4.6, §4.8, §4.9, §5, §6, §8, §9, §12), D55 (a dated addition), `04-setup-guide.md` §9, `data/plants/README.md`, `README.md`, `05-thesis-plant-input.md` §4.11.6, `00-project-index.md` (52 files), `data/tuning/sessions.csv`.

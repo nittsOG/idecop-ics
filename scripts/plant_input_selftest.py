@@ -180,6 +180,16 @@ def main() -> int:
         expect(set_row("asset_profiles", 0, runs=None), "blank", "a profile with a blank field")
         expect(lambda wb: rows(wb, "asset_profiles").pop(0), "has no profile", "an asset with no profile")
         expect(lambda wb: wb["plant_facts"].update(rows=[]), "at least one plant fact", "no plant fact")
+        # added by the review (docs/04-plant-input-review.md)
+        def twice(wb):
+            text = to_csv("zones", rows(wb, "zones")).replace("FR7\n", "FR7,kind\n", 1)
+            wb["zones"] = parse_csv(text, "zones")
+        expect(twice, "named twice", "a column named twice (F13)")
+        expect(lambda wb: rows(wb, "assets").append({"name": "DC-01", "type": "Other", "zone": "Supervisory",
+                                                      "label": "Attacker"}), "reserved for the Attacker",
+               "an Other asset labelled Attacker (F10)")
+        expect(set_row("connections", 2, **{"from": None}), "'from' is blank", "a blank 'from', named as blank (F12)")
+        expect(set_row("paths", 0, asset="Attacker"), "cannot be a step", "the Attacker node as a path step (F12)")
 
         # ---- 6. warnings
         def warned(fn, text, what):
@@ -192,6 +202,31 @@ def main() -> int:
                "no connection crosses", "a conduit no connection uses")
         warned(set_row("paths", 2, asset="PLC-02"), "uses no recorded connection", "a move with no recorded connection")
         warned(set_row("assets", 7, process_share="1/2"), "add up to", "process shares that do not add up to 1")
+        # added by the review (docs/04-plant-input-review.md)
+        warned(lambda wb: rows(wb, "connections").__setitem__(slice(None), [r for r in rows(wb, "connections")
+                                                                           if r["from"] != "Outside"
+                                                                           and r.get("outside") is None]),
+               "no connection comes from Outside", "nothing connects from Outside (F11)")
+        def extra(wb):
+            text = to_csv("conduits", rows(wb, "conduits")).replace("Firewall rules", "Firewall rules,VPN", 1)
+            wb["conduits"] = parse_csv(text, "conduits")
+        warned(extra, "more cells than the header", "a row with more cells than the header (F13)")
+        other = copy.deepcopy(testbed)
+        rows(other, "assets").append({"name": "DC-01", "type": "Other", "zone": "Supervisory", "detectability": "0.5"})
+        rows(other, "connections").append({"from": "DC-01", "to": "HMI"})
+        rows(other, "asset_profiles").append({"name": "DC-01", "role": "r", "runs": "s", "routine_activity": "t"})
+        oi, op = analyse(other, "build")
+        dc = next(a for a in op.assets if a["name"] == "DC-01")
+        ok(dc["detectability"] is None and any("value is ignored" in i.message for i in oi),
+           "an Other asset with a detectability value gets no card, with a warning (F3)")
+        given = copy.deepcopy(testbed)
+        rows(given, "assets")[1]["detectability"] = "0.5"
+        rows(given, "assets")[2]["type"] = "jump HOST"
+        gi, gp = analyse(given, "build")
+        ok(gp is not None and not [d for d in gp.defaults if d["what"] == "detectability"]
+           and gp.assets[2]["detectability"] == 0.5 and gp.assets[2]["det_source"] == "given",
+           "an analyst's own detectability is used and is not counted as a default (F17)")
+        ok(gp.assets[3]["type"] == "Jump host", "a type in another case is read as the listed type (F14)")
 
         # ---- 7. defaults, on the example plant (§4.2-§4.4)
         ex = read_folder(PLANTS_DIR / "example-90001")
@@ -215,6 +250,32 @@ def main() -> int:
         committed = [{k: v for k, v in r.items()} for r in rows(ex, "paths")]
         ok([{k: v for k, v in r.items() if k != "route"} for r in gen["rows"]] == committed,
            f"example: its committed paths are exactly the generated ones ({gen['how']})")
+        # the plant-specific copy of the profile templates equals the frozen ones where they work (F2)
+        from src.tuning.profiles import profiles as frozen_profiles
+        from src.plant_input.profiles import plant_profiles
+        from src.plant_input.generate import route_net
+        tnet = route_net(plant)
+        tnet = {"machines": tnet["machines"], "edges": tnet["edges"]}
+        recs0 = [json.loads(l) for l in (ROOT / "data/tuning/networks/networks.jsonl").read_text().splitlines() if l]
+        nets = [tnet] + [{"machines": r["machines"], "edges": [tuple(e) for e in r["edges"]]} for r in recs0]
+        ok(all(plant_profiles(n) == (frozen_profiles(n), {}) for n in nets),
+           f"plant_profiles equals the frozen profiles() exactly, nothing blank, on the testbed and {len(nets) - 1} "
+           "study networks (F2)")
+        wide = copy.deepcopy(testbed)
+        for k in range(4, 7):
+            rows(wide, "assets").append({"name": f"PLC-0{k}", "type": "PLC", "zone": "Control"})
+            rows(wide, "connections").append({"from": "HMI", "to": f"PLC-0{k}"})
+        rows(wide, "assets").append({"name": "Engineering WS-3", "type": "Engineering workstation", "zone": "Supervisory"})
+        rows(wide, "assets").append({"name": "Engineering WS-4", "type": "Engineering workstation", "zone": "Supervisory"})
+        for w in ("Engineering WS-3", "Engineering WS-4"):
+            rows(wide, "connections").append({"from": w, "to": "PLC-04"})
+        _, wp = analyse(wide, "draft")
+        wd = draft_profiles(wp)
+        texts = [r[k] for r in wd["rows"] for k in ("role", "runs", "routine_activity") if r[k]]
+        ok(all(r["role"] for r in wd["rows"]) and not any("  " in t or " ," in t for t in texts)
+           and any("PLC-05 (routine activity)" in n for n in wd["notes"])
+           and next(r for r in wd["rows"] if r["name"] == "PLC-06")["role"].startswith("A fifth controller"),
+           "drafts on a plant with six PLCs and four workstations: every asset drafted, gaps left blank and named (F2)")
         dp = draft_profiles(plant)
         seedp = {r["name"]: r for r in rows(testbed, "asset_profiles")}
         ok(all(all(r[k] == seedp[r["name"]][k] for k in ("role", "runs", "routine_activity")) for r in dp["rows"]),
@@ -273,12 +334,27 @@ def main() -> int:
                 code = e.status_code
             ok(code == 409, "API: the testbed's workbook is read-only")
             try:
+                api.put_plant("Testbed", api.WorkbookPayload(sheets={}))
+                code = None
+            except HTTPException as e:
+                code = e.status_code
+            ok(code == 409, "API: read-only in any case, as Windows folder names ignore case (F9)")
+            try:
                 api.get_plant("../data")
                 code = None
             except HTTPException as e:
                 code = e.status_code
             ok(code == 422, "API: a plant name cannot reach outside data/plants/")
             api.copy_plant("testbed", to=name)
+            try:
+                api.import_plant(name, api.ImportPayload(sheets={"plant_facts": "fact\nShifts 06:00\ufffd14:00\n"}))
+                code = None
+            except HTTPException as e:
+                code = e.status_code
+            ok(code == 422 and "\ufffd" not in (PLANTS_DIR / name / "plant_facts.csv").read_text(encoding="utf-8"),
+               "API: an import with characters the browser could not read is refused, and nothing is written (F8)")
+            ok(api._stage({"zones": {}, "paths": {}}, None) == "build",
+               "API: the checks move to the build stage once either drafted sheet exists (F5)")
             res = api.check_plant(name)
             ok(res["ok"] and res["stage"] == "build", "API: a copy of the testbed checks clean")
             d = api.draft_plant(name)
@@ -335,6 +411,11 @@ def main() -> int:
             api.DB_PATH = before
             shutil.rmtree(PLANTS_DIR / name, ignore_errors=True)
         ok(api.DB_PATH == before, "API: the database is the testbed's again")
+
+        r3 = subprocess.run([sys.executable, str(ROOT / "scripts/plant_import.py"), "draft",
+                             str(PLANTS_DIR / "testbed"), "--max-paths", "0"], capture_output=True, text=True)
+        ok(r3.returncode == 1 and "--max-paths" in r3.stdout and not (PLANTS_DIR / "testbed" / "paths.draft.csv").exists(),
+           "plant_import.py refuses --max-paths below 1 (F18)")
 
         good, why = frozen_hashes_match()
         ok(good, f"every frozen file still matches after the test {why}")

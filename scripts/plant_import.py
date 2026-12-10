@@ -1,7 +1,7 @@
 """
 Plant data input (D55; docs/04-plant-data-input.md §6). Run from the repository root:
 
-    python scripts/plant_import.py check  data/plants/<plant>          the map sheets, or all seven if present
+    python scripts/plant_import.py check  data/plants/<plant>          the map sheets, or all seven once a drafted one is saved
     python scripts/plant_import.py draft  data/plants/<plant> [--max-paths N]
                                           writes paths.draft.csv, asset_profiles.draft.csv, draft-report.json
     python scripts/plant_import.py build  data/plants/<plant> [--db PATH] [--overwrite]
@@ -42,13 +42,16 @@ def main() -> int:
     ap.add_argument("--db", type=Path)
     ap.add_argument("--overwrite", action="store_true")
     a = ap.parse_args()
+    if a.max_paths < 1:      # review finding F18; the API allows 1-500
+        print("--max-paths must be 1 or more")
+        return 1
     if not a.folder.is_dir():
         print(f"No such folder: {a.folder}")
         return 1
     try:
         if a.command == "check":
             wb = read_folder(a.folder)
-            stage = "build" if ("asset_profiles" in wb and "paths" in wb) else "draft"
+            stage = "build" if ("asset_profiles" in wb or "paths" in wb) else "draft"
             out = check_workbook(wb, stage)
             print(f"check ({'all seven sheets' if stage == 'build' else 'the map sheets'}): "
                   f"{out['errors']} errors, {out['warnings']} warnings")

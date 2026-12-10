@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Dashboard from "./Dashboard.jsx";
 import PlausibilityReview from "./PlausibilityReview.jsx";
 import SensitivitySweep from "./SensitivitySweep.jsx";
@@ -14,8 +14,17 @@ const SCREENS = {
   plant: { label: "Plant input", element: <PlantInput /> },
 };
 
+const API = "http://127.0.0.1:8000";
+
 export default function App() {
   const [screen, setScreen] = useState("dashboard");
+  // Every screen names the database the API serves (D55). The switch to a plant lives in the
+  // API's memory, so a restart returns it to the testbed; this line shows that before anyone
+  // scores a card or runs the optimiser on the wrong plant (review finding F7).
+  const [database, setDatabase] = useState(null);
+  useEffect(() => {
+    fetch(`${API}/database`).then((r) => r.json()).then(setDatabase).catch(() => setDatabase(null));
+  }, [screen]);
   return (
     <div>
       <nav style={{ display: "flex", gap: 8, padding: 12, borderBottom: "1px solid #eee", alignItems: "center" }}>
@@ -23,6 +32,11 @@ export default function App() {
         {Object.entries(SCREENS).map(([key, s]) => (
           <button key={key} onClick={() => setScreen(key)} aria-pressed={screen === key}>{s.label}</button>
         ))}
+        {database && (
+          <span className="db-badge" style={{ marginLeft: "auto", fontSize: 12, color: database.testbed ? "#555" : "#0F6E56" }}>
+            Data: {database.testbed ? "the testbed" : `plant ${database.plant ?? database.path}`}
+          </span>
+        )}
       </nav>
       {SCREENS[screen].element}
     </div>

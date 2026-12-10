@@ -10,8 +10,11 @@
 // It copies the testbed's workbook to a temporary plant, adds an asset in the
 // Supervisory zone, sees the checks react, connects it, drafts its profile,
 // builds, switches the other screens to the result, and opens the Dashboard on
-// it. At the end it switches back to the testbed and removes the temporary
-// plant. It writes nothing else and changes no frozen file.
+// it. The review's checks (docs/04-plant-input-review.md) follow: a zone cannot
+// be renamed to a name in use, every screen names its database, a new plant has
+// an Attacker node, unsaved edits are not dropped silently, and a refused build
+// lists its issues. At the end it switches back to the testbed and removes the
+// temporary plants. It writes nothing else and changes no frozen file.
 
 const fs = require("fs");
 const path = require("path");
@@ -21,6 +24,8 @@ const ROOT = path.resolve(__dirname, "..");
 const UI = process.env.IDECOP_UI || "http://localhost:5173";
 const API = "http://127.0.0.1:8000";
 const PLANT = "browser-check";
+const NEW_PLANT = "browser-check-new";    // a copy of the template (review finding F4)
+const MAP_ONLY = "browser-check-map";     // the example without profiles or paths (F5)
 const NEW = "Asset-11"; // the name the screen gives the eleventh asset
 
 const passed = [];
@@ -36,7 +41,9 @@ async function api(route, opts = {}) {
 }
 
 function removePlant() {
-  fs.rmSync(path.join(ROOT, "data", "plants", PLANT), { recursive: true, force: true });
+  for (const p of [PLANT, NEW_PLANT, MAP_ONLY]) {
+    fs.rmSync(path.join(ROOT, "data", "plants", p), { recursive: true, force: true });
+  }
 }
 
 async function checksText(page) {
@@ -65,12 +72,19 @@ async function waitChecks(page, re, what) {
   const consoleErrors = [];
   page.on("console", (m) => { if (m.type() === "error") consoleErrors.push(m.text()); });
   page.on("pageerror", (e) => consoleErrors.push(String(e)));
-  page.on("dialog", (d) => (d.type() === "prompt" ? d.accept(PLANT) : d.accept()));
+  let promptName = PLANT;
+  const confirms = [];
+  page.on("dialog", (d) => {
+    if (d.type() === "prompt") return d.accept(promptName);
+    confirms.push(d.message());
+    return d.accept();
+  });
 
   try {
     await page.goto(UI);
     await page.waitForSelector('[data-asset="PLC-01"]', { timeout: 15000 });
     ok(await page.locator(".db-note").count() === 0, "the Dashboard opens on the testbed, with no plant note");
+    ok(/Data: the testbed/.test(await page.locator(".db-badge").innerText()), "every screen names its database: the testbed (F7)");
 
     await page.getByRole("button", { name: "Plant input" }).click();
     await page.getByLabel("Plant").selectOption("testbed");
@@ -80,6 +94,16 @@ async function waitChecks(page, re, what) {
     await page.getByRole("button", { name: "Copy", exact: true }).click();
     await page.waitForFunction((n) => document.querySelector('select[aria-label="Plant"]')?.value === n, PLANT);
     await waitChecks(page, /0 errors, 0 warnings/, "a copy of the testbed opens and checks clean");
+
+    await page.locator('[data-zone="Supervisory"] text').click();
+    const zoneName = page.locator(".pi-side label", { hasText: /^Name/ }).locator("input");
+    await zoneName.fill("Control");
+    await zoneName.press("Enter");
+    await page.waitForTimeout(400);
+    const zonesNow = await page.$$eval("[data-zone]", (els) => els.map((e) => e.getAttribute("data-zone")));
+    ok(zonesNow.filter((z) => z === "Control").length === 1 && zonesNow.includes("Supervisory")
+       && /in use already/.test(await page.locator(".pi-side").innerText()),
+       "renaming a zone to a name in use is refused, and no zone or asset moves (F1)");
 
     await page.locator('[data-zone="Supervisory"] text').click();
     await page.getByRole("button", { name: "Add asset", exact: true }).click();
@@ -104,9 +128,16 @@ async function waitChecks(page, re, what) {
 
     await page.getByRole("button", { name: "Asset profiles" }).click();
     await page.getByRole("button", { name: "Draft empty profiles" }).click();
-    await waitChecks(page, /0 errors/, "the drafted profile clears the last error");
-    ok(/describe the testbed's products/.test(await page.locator(".pi-message").innerText()),
-       "the screen says the drafts must be replaced with the plant's own text");
+    await page.waitForSelector(".pi-message");
+    const drafted = await page.locator(".pi-message").innerText();
+    ok(/describe the testbed's products/.test(drafted), "the screen says the drafts must be replaced with the plant's own text");
+    // The new HMI forwards to no historian, so the template's 'what it runs' is left blank and
+    // named, not written with a gap (review finding F2); the engineer writes it.
+    ok(/left blank where the template names a machine/.test(drafted) && /Asset-11 \(what it runs\)/.test(drafted),
+       "a draft field whose template names a missing machine is left blank and named (F2)");
+    await page.locator(".pi-profile", { hasText: NEW }).locator("label", { hasText: "What it runs" }).locator("textarea")
+      .fill("The plant's own HMI software, written by the engineer.");
+    await waitChecks(page, /0 errors/, "the drafted profile, completed by hand, clears the last error");
 
     await page.getByRole("button", { name: "Build" }).click();
     await page.waitForSelector(".pi-build", { timeout: 20000 });
@@ -128,6 +159,34 @@ async function waitChecks(page, re, what) {
     await page.getByRole("button", { name: "Plausibility Review" }).click();
     await page.waitForFunction(() => /Asset-11/.test(document.body.innerText), null, { timeout: 15000 }).catch(() => {});
     ok(/Asset-11/.test(await page.locator("body").innerText()), "the Plausibility Review lists the new asset's card for review");
+    ok((await page.locator(".db-badge").innerText()).includes(`plant ${PLANT}`), "the Plausibility Review names the plant's database (F7)");
+
+    // Unsaved edits are not dropped silently (F6), and a new plant has an Attacker node (F4).
+    await page.getByRole("button", { name: "Plant input" }).click();
+    await page.locator('select[aria-label="Plant"]').selectOption(PLANT);
+    await page.waitForSelector('[data-asset="PLC-01"]');
+    await page.locator('[data-asset="PLC-01"]').click();
+    await page.locator(".pi-side label", { hasText: /^Purdue/ }).locator("input").fill("1");
+    promptName = NEW_PLANT;
+    await page.getByRole("button", { name: "New plant" }).click();
+    await page.waitForFunction((n) => document.querySelector('select[aria-label="Plant"]')?.value === n, NEW_PLANT);
+    ok(confirms.some((m) => /unsaved changes/.test(m)), "leaving a plant with unsaved edits asks first (F6)");
+    await page.waitForSelector('[data-asset="Attacker"]', { timeout: 5000 }).catch(() => {});
+    ok(await page.locator('[data-asset="Attacker"]').count() === 1, "a new plant from the template shows the Attacker node to connect from (F4)");
+
+    // A refused build lists its issues (F5).
+    await api(`/plants/example-90001/copy?to=${MAP_ONLY}`, { method: "POST" });
+    for (const f of ["paths.csv", "asset_profiles.csv"]) fs.rmSync(path.join(ROOT, "data", "plants", MAP_ONLY, f));
+    await page.reload();
+    await page.getByRole("button", { name: "Plant input" }).click();
+    await page.locator('select[aria-label="Plant"]').selectOption(MAP_ONLY);
+    await waitChecks(page, /0 errors/, "a plant with only its map checks clean at the map stage");
+    const seen = consoleErrors.length;
+    await page.getByRole("button", { name: "Build" }).click();
+    await waitChecks(page, /asset_profiles\.csv is missing/, "a refused build lists its issues in the Checks (F5)");
+    // The browser logs the refusal's 422 response itself; that one is expected.
+    const after = consoleErrors.splice(seen);
+    consoleErrors.push(...after.filter((m) => !/status of 422/.test(m)));
 
     ok(consoleErrors.length === 0, `no error in the browser's console${consoleErrors.length ? ": " + consoleErrors.join(" | ") : ""}`);
   } finally {

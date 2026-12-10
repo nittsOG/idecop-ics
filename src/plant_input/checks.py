@@ -91,6 +91,11 @@ def analyse(wb: dict, stage: str = "build") -> tuple[list[Issue], Plant | None]:
         for col in header:
             if col and col not in req + opt:
                 c.warn(sheet, 1, f"the column '{col}' is not used and is ignored")
+        for col in wb[sheet].get("duplicate_columns", []):   # review finding F13
+            c.err(sheet, 1, f"the column '{col}' is named twice")
+        for n in wb[sheet].get("extra_cells", []):
+            c.warn(sheet, n, "the row has more cells than the header, and the extra cells are ignored "
+                             "(a value with a comma in it needs quotes)")
     if c.failed:
         return c.issues, None
 
@@ -146,8 +151,13 @@ def analyse(wb: dict, stage: str = "build") -> tuple[list[Issue], Plant | None]:
         if name in asset_of:
             c.err("assets", n, f"the asset '{name}' is listed twice", asset=name)
             continue
+        typ = R.canonical_type(typ)          # any case, stored as listed (review finding F14)
         if typ not in R.TYPES:
             c.err("assets", n, f"type must be one of: {', '.join(R.TYPES)}", asset=name)
+        elif typ == "Other" and (r.get("label") or "").strip().lower() == "attacker":
+            # Review finding F10: an Other asset's label becomes its stored type, and 'Attacker'
+            # is the Attacker node's type, which the explanation and the prompt leave out.
+            c.err("assets", n, f"the label '{r.get('label')}' is reserved for the Attacker node", asset=name)
         if not zone or zone not in zone_of:
             c.err("assets", n, f"the zone '{zone}' is not in zones.csv", asset=name)
         elif zone_of[zone]["kind"] == "external":
@@ -199,10 +209,16 @@ def analyse(wb: dict, stage: str = "build") -> tuple[list[Issue], Plant | None]:
         n = i + 2
         src, dst = r.get("from"), r.get("to")
         ok = True
-        if src != "Outside" and src not in asset_of:
+        if not src:
+            c.err("connections", n, "'from' is blank", connection=[src, dst])
+            ok = False
+        elif src != "Outside" and src not in asset_of:
             c.err("connections", n, f"'{src}' is not in assets.csv", connection=[src, dst])
             ok = False
-        if dst == "Outside":
+        if not dst:
+            c.err("connections", n, "'to' is blank", connection=[src, dst])
+            ok = False
+        elif dst == "Outside":
             c.err("connections", n, "Outside may only be a 'from'", connection=[src, dst])
             ok = False
         elif dst not in asset_of:
@@ -249,6 +265,9 @@ def analyse(wb: dict, stage: str = "build") -> tuple[list[Issue], Plant | None]:
         edges.append({"from": "Attacker" if src == "Outside" else src, "to": dst, "protocol": r.get("protocol"),
                       "weight": w, "outside": outside, "row": n})
 
+    if "connections" in wb and conn_rows and not perimeter:   # review finding F11
+        c.warn("connections", None, "no connection comes from Outside, so the Attacker node has no way in and no "
+                                    "firewall is a perimeter firewall. Add a row: Outside, then the perimeter firewall")
     if "assets" in wb and not assets and not c.failed:
         c.err("assets", None, "assets.csv lists no assets")
     if "connections" in wb and not edges and not c.failed:
@@ -265,6 +284,9 @@ def analyse(wb: dict, stage: str = "build") -> tuple[list[Issue], Plant | None]:
         for i, r in enumerate(rows(wb, "asset_profiles")):
             n = i + 2
             name = r.get("name")
+            if not name:
+                c.err("asset_profiles", n, "the profile's name is blank")
+                continue
             if name not in asset_of:
                 c.err("asset_profiles", n, f"'{name}' is not in assets.csv", asset=name)
                 continue
@@ -299,6 +321,13 @@ def analyse(wb: dict, stage: str = "build") -> tuple[list[Issue], Plant | None]:
                 step = int(r.get("step") or "")
             except ValueError:
                 c.err("paths", n, f"{p}: step must be a whole number", path=p)
+                continue
+            if not r.get("asset"):
+                c.err("paths", n, f"{p}: step {step} has no asset", path=p)
+                continue
+            if r.get("asset") == "Attacker":
+                c.err("paths", n, f"{p}: the Attacker node cannot be a step; a path starts at the first plant asset "
+                                  "it reaches, as P1–P5 do", path=p)
                 continue
             if r.get("asset") not in asset_of:
                 c.err("paths", n, f"{p}: '{r.get('asset')}' is not in assets.csv", path=p)
@@ -391,10 +420,18 @@ def _resolve(c, zones, conduits, assets, edges, facts, profiles, paths, external
             pl = next(z["purdue_level"] for z in zones if z["name"] == a["zone"])
             defaults.append({"what": "Purdue level", "asset": a["name"], "value": pl, "rule": "the zone's (§4.2)"})
         is_exp = a["name"] in exposed
-        if a["detectability_given"] is not None:
+        if a["type"] == "Other":
+            # §3.3, §4.9, §9: an Other asset is never a decoy site, even with a score of its own
+            # (review finding F3).
+            det, src, factors = None, None, None
+            why = "an Other asset is never a decoy site (§3.3)"
+            if a["detectability_given"] is not None:
+                why += "; its detectability value is ignored"
+            c.warn("assets", a["row"], f"'{a['name']}' is not a decoy candidate: {why}", asset=a["name"])
+        elif a["detectability_given"] is not None:
+            # The analyst's own score (§4.6). Listed in the report's detectability list with
+            # source 'given'; it is a value the plant gave, not a default (review finding F17).
             det, src, factors = a["detectability_given"], "given", None
-            defaults.append({"what": "detectability", "asset": a["name"], "value": det,
-                             "rule": "the analyst's own score, replacing the rule (§4.6)"})
         else:
             det, factors = R.detectability(a["type"], zkind[a["zone"]], is_exp)
             src = "rule" if det is not None else None

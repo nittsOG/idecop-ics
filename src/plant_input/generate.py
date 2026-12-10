@@ -94,9 +94,11 @@ def draft_profiles(plant: Plant) -> dict:
     """§4.8: a draft of each asset's role, software and routine activity from the
     tuning study's templates, with the plant's names filled in. The templates
     see only the eight types and the connection kinds they know; an asset they
-    cannot describe gets a blank draft. Every draft describes the testbed's
-    products and must be edited."""
-    from src.tuning.profiles import profiles
+    cannot describe gets a blank draft, and a field whose template names a
+    machine the plant does not give that asset is left blank (profiles.py,
+    the plant-specific copy of the frozen templates; review finding F2).
+    Every draft describes the testbed's products and must be edited."""
+    from .profiles import plant_profiles
     net = route_net(plant)
     kinds = _known_kinds()
     tname = {m["asset_id"]: m["type"] for m in net["machines"]}
@@ -111,10 +113,10 @@ def draft_profiles(plant: Plant) -> dict:
             skipped.append(f"{net['names'][a]} → {net['names'][b]}")
     notes = []
     try:
-        texts = profiles({"machines": keep, "edges": edges})
-    except Exception as e:      # a topology the templates were not written for
-        texts = {}
-        notes.append(f"the templates could not describe this plant ({type(e).__name__}: {e}); every draft is blank")
+        texts, gaps = plant_profiles({"machines": keep, "edges": edges})
+    except Exception as e:      # a topology even the guarded copy cannot describe
+        texts, gaps = {}, {}
+        notes.append(f"the templates could not describe this plant ({type(e).__name__}); every draft is blank")
     if skipped:
         notes.append("connections the templates do not describe: " + "; ".join(skipped))
     rows = []
@@ -123,7 +125,12 @@ def draft_profiles(plant: Plant) -> dict:
         t = texts.get(aid)
         rows.append({"name": a["name"], "role": t and t.get("role"), "runs": t and t.get("runs"),
                      "routine_activity": t and t.get("routine_activity")})
-    blank = [r["name"] for r in rows if not r["role"]]
+    blank = [r["name"] for r in rows if not (r["role"] or r["runs"] or r["routine_activity"])]
     if blank:
         notes.append("blank drafts, to be written: " + ", ".join(blank))
+    label = {"role": "role", "runs": "what it runs", "routine_activity": "routine activity"}
+    partly = [f"{net['names'][aid]} ({', '.join(label[k] for k in ks)})" for aid, ks in gaps.items()]
+    if partly:
+        notes.append("left blank where the template names a machine this plant does not give the asset, to be "
+                     "written: " + "; ".join(partly))
     return {"rows": rows, "notes": notes}

@@ -25,6 +25,13 @@ TYPES = {
     "Other": (None, "Other"),
 }
 CONTROLLERS = ("PLC", "RTU")
+_TYPE_BY_LOWER = {t.lower(): t for t in TYPES}
+
+
+def canonical_type(text):
+    """The listed spelling of a type given in any case ('plc' -> 'PLC'), as the
+    zone kind is read in any case (review finding F14); anything else as given."""
+    return _TYPE_BY_LOWER.get((text or "").strip().lower(), text)
 RESERVED_NAMES = ("Attacker", "Outside")
 
 # SL-T defaults by zone kind: the testbed's declared vectors (data/seed.sql; D33, A37).

@@ -43,12 +43,41 @@ function Text({ value, onChange, disabled, placeholder, area }) {
               onChange={(e) => onChange(e.target.value === "" ? null : e.target.value)} />;
 }
 
+// A value the sheet holds but the list does not (an imported "plc", a deleted zone) is shown as
+// it is, marked, so the drop-down never seems to hold its first option (review finding F16).
 function Select({ value, options, onChange, disabled, blank }) {
+  const empty = value === null || value === undefined || value === "";
+  const stray = !empty && !options.includes(value);
   return (
     <select value={value ?? ""} disabled={disabled} onChange={(e) => onChange(e.target.value || null)}>
-      {blank !== undefined && <option value="">{blank}</option>}
+      {(blank !== undefined || empty) && <option value="">{blank ?? "choose…"}</option>}
+      {stray && <option value={value}>{value} (not in the list)</option>}
       {options.map((o) => <option key={o} value={o}>{o}</option>)}
     </select>
+  );
+}
+
+// A name is changed when the field is left or Enter is pressed, not on every keystroke, and
+// only to a name no other row has: renaming on each keystroke merged two zones whenever the
+// text passed through a name in use (review finding F1). Its key includes the name, so a new
+// name (or another row) starts a fresh field.
+function NameField({ value, taken, onRename, disabled }) {
+  const [draft, setDraft] = useState(value ?? "");
+  const [note, setNote] = useState(null);
+  function commit() {
+    const v = draft.trim();
+    if (v === (value ?? "")) { setNote(null); return; }
+    if (!v) { setDraft(value ?? ""); setNote("A name is required."); return; }
+    if (taken(v)) { setDraft(value ?? ""); setNote(`${v} is in use already.`); return; }
+    setNote(null);
+    onRename(v);
+  }
+  return (
+    <>
+      <input value={draft} disabled={disabled} onChange={(e) => setDraft(e.target.value)} onBlur={commit}
+             onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }} />
+      {note && <span className="pi-warn">{note}</span>}
+    </>
   );
 }
 
@@ -90,6 +119,12 @@ export default function PlantInput() {
     }
   }, []);
 
+  // Opening another plant reloads its sheets from disk, so unsaved edits would be lost
+  // (review finding F6).
+  function keepEdits() {
+    return dirty && !window.confirm(`${name} has unsaved changes, which will be lost. Continue?`);
+  }
+
   async function openPlant(p) {
     setError(null); setMessage(null); setBuild(null); setExported(null); setSelected(null);
     setConnect({ on: false, from: null });
@@ -121,9 +156,16 @@ export default function PlantInput() {
   }
 
   async function newPlant(from) {
+    // Copy copies the saved sheets, so the open plant's edits are saved first; New plant
+    // leaves the open plant, so its edits are confirmed first (review finding F6).
+    if (from !== name && keepEdits()) return;
     const to = window.prompt(`Name of the new plant (letters, digits and hyphens), copied from ${from}:`);
     if (!to) return;
     try {
+      if (from === name && dirty) {
+        const res = await call(`/plants/${name}`, { method: "PUT", body: JSON.stringify({ sheets }) });
+        setCheck(res); setDirty(false);
+      }
       await call(`/plants/${from}/copy?to=${encodeURIComponent(to)}`, { method: "POST" });
       await refreshPlants();
       await openPlant(to);
@@ -143,6 +185,13 @@ export default function PlantInput() {
       await refreshPlants();
     } catch (e) {
       setError(e.message);
+      // The refusal's issues go into the Checks list, which may have been at the map stage
+      // (review finding F5).
+      if (e.issues) {
+        setCheck({ ok: false, stage: "build", issues: e.issues,
+                   errors: e.issues.filter((i) => i.level === "error").length,
+                   warnings: e.issues.filter((i) => i.level === "warning").length });
+      }
     } finally { setBusy(false); }
   }
 
@@ -179,6 +228,7 @@ export default function PlantInput() {
   }
 
   async function importFiles(files) {
+    if (keepEdits()) return;
     const payload = {};
     for (const f of files) {
       const sheet = f.name.replace(/\.csv$/i, "");
@@ -218,7 +268,9 @@ export default function PlantInput() {
 
   const external = sheets?.zones.find((z) => z.kind === "external")?.zone;
   const graphAssets = sheets ? [
-    ...(external && sheets.connections.some((c) => c.from === "Outside") ? [{ name: "Attacker", zone: external, type: "Attacker" }] : []),
+    // The importer always adds the Attacker node, so it is drawn once there is an external zone:
+    // a new plant needs it to draw its first connection from Outside (review finding F4).
+    ...(external ? [{ name: "Attacker", zone: external, type: "Attacker" }] : []),
     ...sheets.assets.map((a) => ({ name: a.name, zone: a.zone, type: a.type })),
   ] : [];
   const graphEdges = sheets ? sheets.connections.map((c) => ({ from: c.from === "Outside" ? "Attacker" : c.from, to: c.to, outside: yes(c.outside) })) : [];
@@ -263,9 +315,10 @@ export default function PlantInput() {
     setSelected(null);
   }
 
-  function renameZone(oldName, newName) {
+  function renameZone(idx, newName) {
+    const oldName = sheets.zones[idx].zone;
     change((s) => {
-      for (const z of s.zones) if (z.zone === oldName) z.zone = newName;
+      s.zones[idx].zone = newName;
       for (const a of s.assets) if (a.zone === oldName) a.zone = newName;
       for (const c of s.conduits) { if (c.zone_a === oldName) c.zone_a = newName; if (c.zone_b === oldName) c.zone_b = newName; }
     });
@@ -336,7 +389,8 @@ export default function PlantInput() {
       return (
         <div className="pi-form">
           <h3>Zone</h3>
-          <Field label="Name"><Text value={z.zone} disabled={readOnly} onChange={(v) => v && renameZone(z.zone, v)} /></Field>
+          <Field label="Name"><NameField key={`zone-${idx}-${z.zone}`} value={z.zone} disabled={readOnly}
+                 taken={(v) => sheets.zones.some((x, j) => j !== idx && x.zone === v)} onRename={(v) => renameZone(idx, v)} /></Field>
           <Field label="Kind"><Select value={z.kind} options={KINDS} disabled={readOnly} onChange={set("kind")} /></Field>
           <Field label="Purdue level"><Text value={z.purdue_level} disabled={readOnly} onChange={set("purdue_level")} /></Field>
           <p className="pi-hint">SL-T, FR1–FR7 (1–4): leave all blank to use the testbed's values for this kind of zone.</p>
@@ -348,7 +402,14 @@ export default function PlantInput() {
           <div className="pi-actions">
             {z.kind !== "external" && <button className="btn" disabled={readOnly} onClick={() => addAsset(z.zone)}>Add asset here</button>}
             <button className="btn" disabled={readOnly || used} title={used ? "Move or delete its assets first" : ""}
-                    onClick={() => { change((s) => { s.zones.splice(idx, 1); }); setSelected(null); }}>Delete zone</button>
+                    onClick={() => {
+                      // Its conduits go with it, or they would fail the checks (review finding F15).
+                      change((s) => {
+                        s.zones.splice(idx, 1);
+                        s.conduits = s.conduits.filter((c) => c.zone_a !== z.zone && c.zone_b !== z.zone);
+                      });
+                      setSelected(null);
+                    }}>Delete zone</button>
           </div>
         </div>
       );
@@ -361,8 +422,9 @@ export default function PlantInput() {
       return (
         <div className="pi-form">
           <h3>Asset</h3>
-          <Field label="Name"><Text value={a.name} disabled={readOnly}
-                 onChange={(v) => v && !assetNames.includes(v) && renameAsset(a.name, v)} /></Field>
+          <Field label="Name"><NameField key={`asset-${idx}-${a.name}`} value={a.name} disabled={readOnly}
+                 taken={(v) => v === "Attacker" || v === "Outside" || assetNames.some((x, j) => j !== idx && x === v)}
+                 onRename={(v) => renameAsset(a.name, v)} /></Field>
           <Field label="Type"><Select value={a.type} options={TYPES} disabled={readOnly} onChange={set("type")} /></Field>
           <Field label="Zone"><Select value={a.zone} options={sheets.zones.filter((z) => z.kind !== "external").map((z) => z.zone)}
                  disabled={readOnly} onChange={set("zone")} /></Field>
@@ -507,7 +569,7 @@ export default function PlantInput() {
   return (
     <div className="pi">
       <div className="toolbar pi-toolbar">
-        <select value={name ?? ""} onChange={(e) => e.target.value && openPlant(e.target.value)} aria-label="Plant">
+        <select value={name ?? ""} onChange={(e) => e.target.value && !keepEdits() && openPlant(e.target.value)} aria-label="Plant">
           <option value="">Choose a plant…</option>
           {plants.map((p) => <option key={p.name} value={p.name}>{p.name}{p.read_only ? " (read-only)" : ""}</option>)}
         </select>
@@ -517,7 +579,8 @@ export default function PlantInput() {
           <>
             <button className="btn" onClick={save} disabled={busy || !dirty}>{dirty ? "Save" : "Saved"}</button>
             <label className="btn pi-file">Import CSV
-              <input type="file" accept=".csv" multiple onChange={(e) => importFiles([...e.target.files])} hidden />
+              <input type="file" accept=".csv" multiple hidden
+                     onChange={(e) => { const f = [...e.target.files]; e.target.value = ""; importFiles(f); }} />
             </label>
           </>
         )}
