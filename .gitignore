@@ -24,3 +24,6 @@ data/plants/*
 !data/plants/testbed/
 !data/plants/example-*/
 data/plants/**/*.db
+data/plants/**/build-report.json
+data/plants/**/draft-report.json
+data/plants/**/*.draft.csv

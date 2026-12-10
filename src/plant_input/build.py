@@ -132,3 +132,42 @@ def plant_criticality(g, db_path: Path, w1: float = 0.25, w2: float = 0.25, w3: 
         result[n] = {"name": data["name"], "sl": sl, "central": cv, "damage": damage,
                      "conduit_sl": csl, "criticality": crit}
     return result
+
+
+KEEP_OUT = {"asset_id", "detectability_risk", "blind_first"}
+
+
+def carry_review(old_db: Path, new_db: Path) -> dict:
+    """After a rebuild: copy each card's Screen 3 record (answers, reasons, AI
+    suggestion, confirmation) from the previous database, by asset name, when the
+    card's facts are unchanged: the same context hash (D30; src/plausibility/
+    prompt.py), the rule scripts/review_io.py's restore applies. Cards whose
+    facts changed are left open, to be reviewed again."""
+    from src.plausibility.prompt import asset_context, context_hash
+    old, new = sqlite3.connect(old_db), sqlite3.connect(new_db)
+    try:
+        cols = [r[1] for r in new.execute("PRAGMA table_info(candidate_locations)") if r[1] not in KEEP_OUT]
+        old_ids = {n: i for i, n in old.execute("SELECT asset_id, name FROM assets")}
+        new_ids = {n: i for i, n in new.execute("SELECT asset_id, name FROM assets")}
+        reviewed = {r[0] for r in old.execute("SELECT asset_id FROM candidate_locations WHERE human_confirmed = 1 "
+                                              "OR ai_model IS NOT NULL OR blind_confirmed_at IS NOT NULL")}
+        kept, reopened = [], []
+        for name, oid in old_ids.items():
+            if oid not in reviewed:
+                continue
+            nid = new_ids.get(name)
+            if nid is None or not new.execute("SELECT 1 FROM candidate_locations WHERE asset_id = ?", (nid,)).fetchone():
+                reopened.append(name)
+                continue
+            if context_hash(asset_context(old, oid)) != context_hash(asset_context(new, nid)):
+                reopened.append(name)
+                continue
+            vals = old.execute(f"SELECT {', '.join(cols)} FROM candidate_locations WHERE asset_id = ?", (oid,)).fetchone()
+            new.execute(f"UPDATE candidate_locations SET {', '.join(c + ' = ?' for c in cols)} WHERE asset_id = ?",
+                        (*vals, nid))
+            kept.append(name)
+        new.commit()
+        return {"kept": sorted(kept), "reopened": sorted(reopened)}
+    finally:
+        old.close()
+        new.close()

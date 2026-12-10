@@ -10,7 +10,7 @@ import re
 from pathlib import Path
 
 from . import PLANTS_DIR
-from .build import build_db, report, write_report, BuildRefused
+from .build import build_db, report, write_report, carry_review, BuildRefused, _guard
 from .checks import analyse, issues_json
 from .generate import draft_profiles, generate_paths, DEFAULT_MAX_PATHS, PATH_SEED
 from .sheets import read_folder, write_sheet, to_csv, columns, rows, SHEETS
@@ -51,14 +51,27 @@ def _hashes(wb: dict) -> dict:
 
 
 def build_workbook(wb: dict, db_path: Path, overwrite: bool = False) -> dict:
+    """Build; when it replaces an earlier build, the earlier one is kept as
+    <name>.previous.db and its Screen 3 answers are carried over for every card
+    whose facts did not change (§12)."""
+    import shutil
     issues, plant = analyse(wb, "build")
     if plant is None:
         return {"ok": False, "issues": issues_json(issues)}
+    db_path = Path(db_path)
+    previous = None
     try:
+        if db_path.exists() and overwrite:
+            previous = db_path.with_name(db_path.stem + ".previous.db")
+            _guard(previous)
+            shutil.copyfile(db_path, previous)
         db = build_db(plant, db_path, overwrite=overwrite)
     except BuildRefused as e:
         return {"ok": False, "issues": issues_json(issues), "refused": str(e)}
-    rep = report(plant, issues, _hashes(wb))
+    extra = {}
+    if previous is not None:
+        extra["review_carried"] = carry_review(previous, db)
+    rep = report(plant, issues, _hashes(wb), extra)
     return {"ok": True, "db": str(db), "issues": issues_json(issues), "report": rep}
 
 

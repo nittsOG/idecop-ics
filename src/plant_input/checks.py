@@ -249,6 +249,11 @@ def analyse(wb: dict, stage: str = "build") -> tuple[list[Issue], Plant | None]:
         edges.append({"from": "Attacker" if src == "Outside" else src, "to": dst, "protocol": r.get("protocol"),
                       "weight": w, "outside": outside, "row": n})
 
+    if "assets" in wb and not assets and not c.failed:
+        c.err("assets", None, "assets.csv lists no assets")
+    if "connections" in wb and not edges and not c.failed:
+        c.err("connections", None, "connections.csv lists no connections")
+
     # ---- plant facts
     facts = [r.get("fact") for r in rows(wb, "plant_facts") if r.get("fact")]
     if "plant_facts" in wb and not facts:

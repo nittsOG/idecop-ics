@@ -10,8 +10,14 @@ and it changes no placement.
 
 /runs/compare serves Screen 2, the sensitivity-sweep comparison (D46). It
 only reads stored runs and the frozen methods; it changes no input.
+
+/plants/... and /database serve the Plant input screen (D55;
+docs/04-plant-data-input.md §12). The API serves the testbed's database unless
+the IDECOP_DB setting names another or POST /database switches to a built
+plant's; with neither, it behaves exactly as before.
 """
 import importlib.util
+import os
 import time
 from datetime import datetime, timezone
 from pathlib import Path
@@ -23,22 +29,28 @@ from pydantic import BaseModel, Field
 
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from src.graph_model import load_graph, compute_criticality, load_candidate_locations, load_attack_paths, CandidateSetError
+from src.graph_model import load_graph, load_candidate_locations, load_attack_paths, load_conduit_sl, CandidateSetError
 from src.plausibility import KEYS, check_answers, passes, reason_required, RubricError
 from src.plausibility.prompt import asset_context, plant_facts
 from src.optimizer.baselines import greedy, random_baseline, centrality_baseline, distorted_greedy
 from src.optimizer.milp import solve_milp
 from src.explain import PROPOSED_METHODS, counted_run_done, explain_placement, load_context as explain_context
 from src.explain import ollama as explain_ollama
+from src.plant_input.build import plant_criticality
+from src.plant_input import workflow as plant_wf
+from src.plant_input.sheets import read_folder, parse_csv, to_csv, to_json, SHEETS, SheetError
 
-DB_PATH = Path(__file__).resolve().parents[2] / "data" / "deception_placement.db"
+TESTBED_DB = Path(__file__).resolve().parents[2] / "data" / "deception_placement.db"
+# The database the API serves (D55, §7 (b)). The self-tests point it at a copy by
+# assigning this name; POST /database switches it to a built plant's database.
+DB_PATH = Path(os.environ["IDECOP_DB"]).resolve() if os.environ.get("IDECOP_DB") else TESTBED_DB
 
 app = FastAPI(title="iDECOP-ICS API", description="intelligent Deception Planning and Placement Optimization for Industrial Control Systems")
 
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://localhost:5173"],
-    allow_methods=["GET", "POST"],
+    allow_methods=["GET", "POST", "PUT"],
     allow_headers=["*"],
 )
 
@@ -96,8 +108,11 @@ def get_graph():
     edges = conn.execute("""
         SELECT source_asset_id, target_asset_id, protocol, weight FROM edges
     """).fetchall()
+    # D55 (§12): the zones in their recorded order, so the graph can draw one band per zone.
+    zones = conn.execute("SELECT zone_id, name, purdue_level FROM zones ORDER BY zone_id").fetchall()
     conn.close()
-    return {"assets": [dict(r) for r in assets], "edges": [dict(r) for r in edges]}
+    return {"assets": [dict(r) for r in assets], "edges": [dict(r) for r in edges],
+            "zones": [dict(r) for r in zones], "database": database_info()}
 
 
 @app.get("/assets")
@@ -267,7 +282,9 @@ def optimize(payload: OptimizePayload):
         raise HTTPException(422, f"method must be one of {VALID_METHODS}")
 
     g = load_graph(DB_PATH)
-    criticality = compute_criticality(g)
+    # D55 (§7 (a)): ConduitSL from this database's own conduits; equal to the frozen
+    # compute_criticality on the testbed (scripts/plant_input_selftest.py).
+    criticality = plant_criticality(g, DB_PATH)
     # D26: the API never runs on a candidate set that bypassed Filter 1's review
     # or lacks a Filter 2 score. There is no legacy switch here.
     try:
@@ -371,7 +388,7 @@ def compare_runs(budget: int):
     if not candidates:
         raise HTTPException(400, "No candidate locations yet: L is empty until the A32 review in Screen 3 confirms "
                                  "at least one asset that passes Filter 1 (formal-problem-definition.md §4, D26).")
-    criticality = compute_criticality(load_graph(DB_PATH))
+    criticality = plant_criticality(load_graph(DB_PATH), DB_PATH)   # D55, §7 (a)
     paths = load_attack_paths(DB_PATH)
 
     conn = get_db()
@@ -448,6 +465,11 @@ def explain_run(run_id: int):
     if run["method"] not in PROPOSED_METHODS:
         conn.close()
         raise HTTPException(422, "Explanations are given for the proposed method's runs only (02-ai-role.md §1).")
+    if not explanations_valid():
+        conn.close()
+        raise HTTPException(409, "Explanations are not available on this plant's database: the explanation reads "
+                                 "criticality through the frozen compute_criticality, which reads the testbed's "
+                                 "conduits (D55, docs/04-plant-data-input.md §7 (d)). The metric breakdown stands.")
     placed = [r[0] for r in conn.execute("SELECT asset_id FROM placements WHERE run_id=?", (run_id,))]
     weights = (run["alpha"], run["beta"], run["gamma"], run["delta"], run["epsilon"])
     try:
@@ -487,4 +509,197 @@ def explain_run(run_id: int):
 
 @app.get("/health")
 def health():
-    return {"status": "ok", "db_exists": DB_PATH.exists()}
+    return {"status": "ok", "db_exists": DB_PATH.exists(), "database": database_info()}
+
+
+# ---------------------------------------------------------------- Plant input
+# D55 (docs/04-plant-data-input.md §12): the Plant input screen edits a plant's
+# workbook, the CSV sheets under data/plants/<plant>/, through these endpoints,
+# with the same checks, drafts and build as scripts/plant_import.py. The
+# testbed's and the template's folders are read-only here: copy them first.
+
+from src.plant_input import PLANTS_DIR  # noqa: E402
+
+READ_ONLY_PLANTS = ("testbed", "template")
+
+
+def database_info() -> dict:
+    p = DB_PATH.resolve()
+    plant = p.parent.name if p.parent.parent == PLANTS_DIR.resolve() else None
+    return {"path": str(DB_PATH), "testbed": p == TESTBED_DB.resolve(), "plant": plant}
+
+
+def explanations_valid() -> bool:
+    """The explanation reads criticality through the frozen compute_criticality,
+    which reads the testbed's conduits (§7 (d)). It is valid on a database whose
+    ConduitSL from its own conduits equals that from the testbed's: the testbed
+    and its copies, and any plant with the same zones and conduits."""
+    if DB_PATH.resolve() == TESTBED_DB.resolve():
+        return True
+    if not TESTBED_DB.exists():
+        return False
+    g = load_graph(DB_PATH)
+    return load_conduit_sl(g, DB_PATH) == load_conduit_sl(g, TESTBED_DB)
+
+
+class WorkbookPayload(BaseModel):
+    sheets: dict = Field(..., description="{sheet: [row, ...]}, the sheets of docs/04-plant-data-input.md §3")
+
+
+class ImportPayload(BaseModel):
+    sheets: dict = Field(..., description="{sheet: csv_text}")
+
+
+class DatabasePayload(BaseModel):
+    plant: str | None = Field(None, description="a built plant's name, or null for the testbed")
+
+
+def _folder(name: str, must_exist: bool = True) -> Path:
+    try:
+        folder = plant_wf.plant_folder(name)
+    except ValueError as e:
+        raise HTTPException(422, str(e))
+    if must_exist and not folder.is_dir():
+        raise HTTPException(404, f"No plant named {name}")
+    return folder
+
+
+def _writable(name: str) -> Path:
+    if name in READ_ONLY_PLANTS:
+        raise HTTPException(409, f"The {name} workbook is read-only here; copy it under a new name first.")
+    return _folder(name, must_exist=False)
+
+
+def _workbook(name: str, payload: WorkbookPayload | None) -> dict:
+    from src.plant_input.sheets import from_json
+    if payload is not None:
+        return from_json(payload.sheets)
+    try:
+        return read_folder(_folder(name))
+    except SheetError as e:
+        raise HTTPException(422, str(e))
+
+
+def _stage(wb: dict, stage: str | None) -> str:
+    if stage in ("draft", "build"):
+        return stage
+    return "build" if ("asset_profiles" in wb and "paths" in wb) else "draft"
+
+
+@app.get("/plants")
+def list_plants():
+    out = []
+    if PLANTS_DIR.is_dir():
+        for d in sorted(PLANTS_DIR.iterdir()):
+            if d.is_dir() and plant_wf.NAME.match(d.name):
+                out.append({"name": d.name, "built": (d / "plant.db").exists(), "read_only": d.name in READ_ONLY_PLANTS,
+                            "sheets": sorted(p.stem for p in d.glob("*.csv") if p.stem in SHEETS)})
+    return {"plants": out, "database": database_info()}
+
+
+@app.get("/plants/{name}")
+def get_plant(name: str):
+    folder = _folder(name)
+    try:
+        wb = read_folder(folder)
+    except SheetError as e:
+        raise HTTPException(422, str(e))
+    return {"name": name, "sheets": to_json(wb), "built": (folder / "plant.db").exists(),
+            "read_only": name in READ_ONLY_PLANTS}
+
+
+@app.put("/plants/{name}")
+def put_plant(name: str, payload: WorkbookPayload):
+    """Saves the sheets given (others are left as they are) and returns the checks."""
+    _writable(name)
+    folder = plant_wf.save_workbook(name, payload.sheets)
+    wb = read_folder(folder)
+    return plant_wf.check_workbook(wb, _stage(wb, None))
+
+
+@app.post("/plants/{name}/copy")
+def copy_plant(name: str, to: str):
+    """A new plant from an existing workbook's sheets (never its database)."""
+    import shutil
+    src = _folder(name)
+    dst = _writable(to)
+    if dst.exists():
+        raise HTTPException(409, f"A plant named {to} exists already")
+    dst.mkdir(parents=True)
+    for p in src.glob("*.csv"):
+        if p.stem in SHEETS:
+            shutil.copyfile(p, dst / p.name)
+    return {"name": to}
+
+
+@app.post("/plants/{name}/check")
+def check_plant(name: str, payload: WorkbookPayload | None = None, stage: str | None = None):
+    """The checks of §5 on the workbook sent, or on the saved sheets."""
+    wb = _workbook(name, payload)
+    return plant_wf.check_workbook(wb, _stage(wb, stage))
+
+
+@app.post("/plants/{name}/draft")
+def draft_plant(name: str, payload: WorkbookPayload | None = None, max_paths: int = plant_wf.DEFAULT_MAX_PATHS):
+    """§4.7 and §4.8: generated paths and profile drafts, returned, not saved."""
+    if not 1 <= max_paths <= 500:
+        raise HTTPException(422, "max_paths must be 1–500")
+    return plant_wf.draft_workbook(_workbook(name, payload), max_paths=max_paths)
+
+
+@app.post("/plants/{name}/build")
+def build_plant(name: str):
+    """§6's build on the saved sheets, into data/plants/<name>/plant.db. A
+    previous build's Screen 3 answers are kept for every card whose facts did
+    not change (D30's context hash) and reopened for the rest."""
+    if name in READ_ONLY_PLANTS:
+        raise HTTPException(409, f"The {name} workbook is read-only here; copy it under a new name first.")
+    out = plant_wf.build_folder(_folder(name), overwrite=True)
+    if not out["ok"]:
+        raise HTTPException(422, {"message": out.get("refused") or "The workbook has errors.", "issues": out["issues"]})
+    return out
+
+
+@app.post("/plants/{name}/import")
+def import_plant(name: str, payload: ImportPayload):
+    """CSV sheets chosen in the browser, sent as text (so no upload package is needed)."""
+    from src.plant_input.sheets import write_sheet
+    folder = _writable(name)
+    parsed = {}
+    for sheet, text in payload.sheets.items():
+        if sheet not in SHEETS:
+            raise HTTPException(422, f"{sheet} is not one of the sheets: {', '.join(SHEETS)}")
+        try:
+            parsed[sheet] = parse_csv(text, sheet)
+        except SheetError as e:
+            raise HTTPException(422, str(e))
+    for sheet, t in parsed.items():
+        write_sheet(folder, sheet, t["rows"], header=t["header"])
+    wb = read_folder(folder)
+    return plant_wf.check_workbook(wb, _stage(wb, None))
+
+
+@app.get("/plants/{name}/export")
+def export_plant(name: str):
+    folder = _folder(name)
+    return {"sheets": {p.stem: p.read_text(encoding="utf-8") for p in sorted(folder.glob("*.csv"))
+                       if p.stem in SHEETS}}
+
+
+@app.get("/database")
+def get_database():
+    return database_info()
+
+
+@app.post("/database")
+def set_database(payload: DatabasePayload):
+    """Which database the API serves: a built plant's, or the testbed's (null)."""
+    global DB_PATH
+    if payload.plant is None:
+        DB_PATH = TESTBED_DB
+    else:
+        db = _folder(payload.plant) / "plant.db"
+        if not db.exists():
+            raise HTTPException(404, f"{payload.plant} has not been built yet")
+        DB_PATH = db.resolve()
+    return database_info()

@@ -5,9 +5,13 @@ The database file is not tracked by git. Without this script, the reviewer's
 confirmations would exist only on one machine, and the candidate set could
 not be frozen or rebuilt.
 
-    python scripts/review_io.py export [--out PATH] [--require-complete]
+    python scripts/review_io.py export [--out PATH] [--require-complete] [--db PATH]
     python scripts/review_io.py check PATH
-    python scripts/review_io.py restore PATH [--skip-changed]
+    python scripts/review_io.py restore PATH [--skip-changed] [--db PATH]
+
+--db (D55) names a plant's database (data/plants/<plant>/plant.db) instead of
+the testbed's. A plant's review is exported only to an --out outside
+data/review/, which holds the testbed's frozen review.
 
 export
     Writes every reviewed row to a CSV (default data/review/plausibility_review.csv):
@@ -233,10 +237,23 @@ def restore(path, skip_changed=False):
 
 if __name__ == "__main__":
     args = sys.argv[1:]
+    if "--db" in args:   # D55: a plant's database
+        i = args.index("--db")
+        if i + 1 >= len(args):
+            raise SystemExit(__doc__)
+        DB = Path(args[i + 1]).resolve()
+        del args[i:i + 2]
+        if not DB.exists():
+            raise SystemExit(f"No database at {DB}")
+    plant_db = DB.resolve() != (ROOT / "data" / "deception_placement.db").resolve()
     if args[:1] == ["export"]:
         out = DEFAULT_OUT
         if "--out" in args:
             out = Path(args[args.index("--out") + 1])
+        review_dir = (ROOT / "data" / "review").resolve()
+        if plant_db and (out.resolve() == review_dir or review_dir in out.resolve().parents):
+            raise SystemExit("A plant's review is not written under data/review/, which holds the testbed's frozen "
+                             "review (D55). Give --out, e.g. data/plants/<plant>/review.csv.")
         export(out, "--require-complete" in args)
     elif args[:1] == ["check"] and len(args) == 2:
         check(args[1])
