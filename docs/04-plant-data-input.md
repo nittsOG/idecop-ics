@@ -1,14 +1,14 @@
 # Plant data input: the intake workbook (specification)
 
-*Written with D55 on 10 December 2026, on branch `plant-input`, after the tuning study was merged into `main` (9cb73fa). Status: **proposed**. The items marked (proposed) in §10 wait for the user's approval, and nothing is built before then. Where this file and D55 disagree, D55 governs.*
+*Written with D55 on 10 December 2026, on branch `plant-input`, after the tuning study was merged into `main` (9cb73fa). Status: **decided**. The user approved it on 10 December 2026 with one change: besides the CSV import, the plant can be entered and edited in the application itself, on a graph (§12). Where this file and D55 disagree, D55 governs.*
 
 ## 1. What this is, and what it is not
 
 **The problem.** Until now every input the model reads was typed by hand into `data/seed.sql` for one 11-node testbed. Nothing let a plant give its own data: `src/api/main.py` has read, review and optimise endpoints only, the screens have no import, and `scripts/setup.py` never changes a database that already exists.
 
-**What this adds.** A plant fills in a small set of CSV sheets (Excel opens and saves them). A script checks them, fills in what the model can work out by rule, and builds a database in the existing schema. Screen 3's review and the Dashboard then run on that database exactly as they run on the testbed.
+**What this adds.** A plant fills in a small set of CSV sheets (Excel opens and saves them), or enters the same data on the Plant input screen, where the plant is drawn as a graph (§12). One set of checks serves both. A script, or the screen's Build button, fills in what the model can work out by rule and builds a database in the existing schema. Screen 3's review and the Dashboard then run on that database exactly as they run on the testbed.
 
-**Not in scope.** A live connection to the plant, automatic discovery, importers for vendor tools' exports, new asset types with their own detectability anchors, or any change to the objective, the optimiser or the filters.
+**Not in scope.** A live connection to the plant, automatic discovery, importers for vendor tools' exports, new asset types with their own detectability anchors, or any change to the objective, the optimiser or the filters. **Not an inventory or a visualisation tool** (`01-original-brief.md` §4): the screen edits only the fields of §3, which the model reads, and holds nothing else about an asset (no addresses, firmware, owners or vulnerabilities).
 
 **Integrity.**
 - No file in either freeze manifest changes (`data/freeze/manifest.json`, 19 files; `data/freeze/tuning-manifest.json`, 125). That includes `data/schema.sql`, `data/seed.sql`, `src/graph_model/`, `src/optimizer/`, `src/plausibility/`, `src/evaluation/` and `src/tuning/`. The new code imports from them and changes none of them. The self-test runs both freeze checks.
@@ -183,20 +183,24 @@ python scripts/review_io.py export --db data/plants/<plant>/plant.db --out data/
 
 `build-report.json` records the SHA-256 of every sheet, every default used, each asset's detectability with its three factors, the path cap and seed, and every warning.
 
-## 7. Four gaps in today's code, and how they are closed without touching frozen files
+## 7. Five gaps in today's code, and how they are closed without touching frozen files
 
 - **(a) Criticality reads the testbed's conduits.** The frozen `compute_criticality` calls `load_conduit_sl(g)` with the testbed database's path (`src/graph_model/__init__.py:131-155`; the B2a thread's note). On a plant whose zones have other names, every ConduitSL would silently be 0. A new `plant_criticality(g, db_path)` computes the same formula with `load_conduit_sl(g, db_path)`. The self-test checks that it equals `compute_criticality` exactly on the testbed.
 - **(b) The API serves one fixed database** (`src/api/main.py:34`). It gains an `IDECOP_DB` setting and uses `plant_criticality`. With the setting unset, it behaves exactly as now.
 - **(c) The review tool reads one fixed database and exports by default into the frozen `data/review/plausibility_review.csv`** (`scripts/review_io.py:53, 56`). `export` and `restore` gain `--db`; an export from a plant database to anywhere under `data/review/` is refused.
 - **(d) The explanation reads criticality through `compute_criticality`** (`src/explain/__init__.py:93`). On a plant database the API refuses an explanation with a message saying so; the Dashboard still shows the metric breakdown. Explanations stay testbed-only for now (§9).
+- **(e) The Dashboard draws only the testbed.** Its graph has fixed positions for the testbed's 11 node names (`src/frontend/src/Dashboard.jsx:18`), so it cannot draw any other plant. A shared graph component lays a plant out automatically (§12) and keeps the testbed's own picture when every name matches it.
 
-`src/api/main.py`, `scripts/review_io.py` and `src/explain/` are in neither manifest.
+`src/api/main.py`, `scripts/review_io.py`, `src/explain/__init__.py` and `src/frontend/` are in neither manifest.
 
 ## 8. How it is shown to work
 
 1. **Round trip on the testbed.** `data/plants/testbed/` holds the testbed written as a workbook: its zones (External and the empty Process zone included), conduits, assets, connections (with their recorded weights), facts, profiles and P1–P5, with FR values and process shares given, not defaulted. `build` on it must give exactly what `scripts/setup.py`'s `snapshot` gives for a database built from `schema.sql` and `seed.sql`: every seeded table and every card's detectability. The one intended difference is `blind_first` on the three blind cards (§4.9).
 2. **One generated network from start to finish.** **(proposed)** The first trial network (90001 onwards; not a study network) that has an RTU and an exposed device, written as a workbook with every soft value left to its default: `draft`, `build`, the Filter 1 review in Screen 3 by the user (about 30–45 minutes, *likely*), and a Dashboard run at budgets 1–4. This exercises the defaults, path generation and profile drafts.
-3. **Self-test** `scripts/plant_input_selftest.py`: the round trip; every refusal in §5 on a broken copy of the testbed workbook; `plant_criticality` against `compute_criticality`; the rule table against the seeded scores and `03-tuning-study.md` §2.3; and both freeze checks unchanged.
+3. **Self-test** `scripts/plant_input_selftest.py`: the round trip; every refusal in §5 on a broken copy of the testbed workbook; `plant_criticality` against `compute_criticality`; the rule table against the seeded scores and `03-tuning-study.md` §2.3; the screen's endpoints on the testbed workbook; and both freeze checks unchanged.
+4. **The screen in a browser.** A Playwright run opens the Plant input screen, adds an asset and a connection, sees the checks react, builds, and opens the Dashboard on the result.
+
+The second demonstration is entered through the screen, so it shows both routes in.
 
 ## 9. Limitations, declared
 
@@ -208,24 +212,49 @@ python scripts/review_io.py export --db data/plants/<plant>/plant.db --out data/
 - Explanations are not available on a plant database.
 - **A real plant's workbook is a target map** (`04-deployment-requirements.md` §6). Only the two example folders are committed; `.gitignore` keeps every other folder under `data/plants/` and every `plant.db` out of the repository.
 
-## 10. Items for the user's approval
+## 10. Decided items
 
-1. **(proposed)** CSV sheets, which add no package to the frozen environment (D29). A true `.xlsx` workbook would need `openpyxl` and a lock change.
-2. **(proposed)** The type list of §3.3, with `Other` as map-only.
-3. **(proposed)** The defaults of §4.2–§4.4 and §4.8, each marked in the build report.
-4. **(proposed)** Detectability by the rule of §4.6, with the optional per-asset override.
-5. **(proposed)** Generated paths as in §4.7, with a cap of 30 and the seed 20261210.
-6. **(proposed)** The two demonstrations of §8, the second with the user's own Screen 3 review.
-7. **(proposed)** Gap fixes (a)–(d) of §7.
+Approved by the user on 10 December 2026 (decision cards at 17:43 and 17:53 UTC; resumed at 17:59 UTC):
+1. CSV sheets, which add no package to the frozen environment (D29). A true `.xlsx` workbook would need `openpyxl` and a lock change.
+2. The type list of §3.3, with `Other` as map-only.
+3. The defaults of §4.2–§4.4 and §4.8, each marked in the build report.
+4. Detectability by the rule of §4.6, with the optional per-asset override.
+5. Generated paths as in §4.7, with a cap of 30 and the seed 20261210.
+6. The demonstrations of §8, the second with the user's own Screen 3 review.
+7. The gap fixes of §7.
+8. **The user's change:** the Plant input screen of §12, in its minimal form (chosen over a version trimmed to seven days, CSV import alone, and a full drag-and-drop dashboard).
 
-## 11. Build plan (one week)
+## 11. Build plan (eight days, to Friday 18 December)
+
+The user chose the version that takes about one day more than the week (about 4 weekend-units: 2.5 for the import, 1.5 for the screen; *likely*).
 
 | Day | Date | Work |
 |---|---|---|
-| 1 | Thu 10 – Fri 11 Dec | This specification and D55; the user approves |
-| 2 | Sat 12 Dec | The template folder and the testbed workbook |
-| 3 | Sun 13 Dec | `check` and `build`, every §5 check, the round trip |
-| 4 | Mon 14 Dec | The rules of §4: defaults, exposure, detectability, profile drafts, the report |
-| 5 | Tue 15 Dec | Path generation; the API, review-tool and explanation changes of §7 |
-| 6 | Wed 16 Dec | The generated network from start to finish; the self-test |
-| 7 | Thu 17 Dec | `04-deployment-requirements.md` §1 brought up to date, a one-page operator's guide, the thesis section; buffer |
+| 1 | Thu 10 Dec | This specification and D55; the user's decision |
+| 2 | Fri 11 Dec | The template folder and the testbed workbook |
+| 3 | Sat 12 Dec | `check` and `build`, every §5 check, the round trip |
+| 4 | Sun 13 Dec | The rules of §4: defaults, exposure, detectability, profile drafts, generated paths, the report |
+| 5 | Mon 14 Dec | The API: the gap fixes of §7, the database switch and the plant endpoints of §12; the review tool's `--db` |
+| 6 | Tue 15 Dec | The graph component (fixing the Dashboard) and the Plant input screen: graph, side panel, connect mode, live checks |
+| 7 | Wed 16 Dec | The screen's tables, Import, Export and Build; the generated network entered through it; the user's Screen 3 review |
+| 8 | Thu 17 – Fri 18 Dec | The self-test and the browser check; `04-deployment-requirements.md` §1 brought up to date; the operator's guide; the thesis section; buffer |
+
+## 12. The Plant input screen (the user's change)
+
+A fourth screen, **Plant input**, beside the Dashboard, the Sensitivity Sweep and the Plausibility Review. It edits a plant's workbook, the same sheets as §3, and nothing else.
+
+**What it shows.** The plant as a graph, in plain SVG, as Screen 1 already draws it (`02-prototype-architecture.md`), so no package is added. Each zone is a horizontal band, in the order of `zones.csv` (the guide asks for outside first, then inward); its assets sit in the band in asset order; connections are arrows in their recorded direction. A conduit shows as the gap between two bands that a connection crosses. Problems the checks find are marked on the node or arrow concerned.
+
+**What it does.**
+- *Select:* click a node, arrow or band to open it in a side panel, change its fields, or delete it.
+- *Add:* Add zone, Add asset (in the selected zone), and **connect mode**: click one asset, then another, to add a connection; the panel then asks for its protocol and the `outside` mark.
+- *Conduits:* when a connection crosses two zones with no conduit, the panel offers the missing conduit, to confirm with one click.
+- *Checks:* after every change the workbook is checked by the same code as `plant_import.py check` (§5), and the errors and warnings are listed and marked on the graph.
+- *Tables:* plant facts, asset profiles and paths are edited as tables. **Generate paths** and **Draft profiles** run §4.7 and §4.8.
+- *Import, Export, Build:* Import reads CSV sheets chosen in the browser (sent as text, so no upload package is needed); Export writes them back; Build runs §6's `build` and offers to switch the API to the new database, so that Screen 3 and the Dashboard open on it. The testbed stays the default database.
+
+**Where it saves.** In the plant's folder under `data/plants/`, as the CSV sheets, so that Excel and the screen edit the same files. It never writes a built database: a change takes effect at the next Build. Rebuilding after a review should keep the Screen 3 answers of every card whose facts did not change and reopen the rest (`scripts/review_io.py restore`'s context-hash rule, D30; *likely*, to be confirmed on Day 5).
+
+**New API endpoints** (all writes through the API, as `02-prototype-architecture.md` requires): `GET /plants`; `GET /plants/{plant}` and `PUT /plants/{plant}` (the workbook as JSON); `POST /plants/{plant}/check`, `/draft` and `/build`; `POST /plants/{plant}/import` and `GET /plants/{plant}/export` (CSV text); `POST /database` to choose which built database the API serves. A plant name is letters, digits and hyphens only, so a request cannot reach outside `data/plants/`.
+
+**Not in it** (the boundary of §1): asset attributes the model does not read, live data, discovery, drag-and-drop layout, and any view of a plant that is not about where decoys go.
