@@ -50,6 +50,19 @@ def _hashes(wb: dict) -> dict:
     return {f"{s}.csv": hashlib.sha256(to_csv(s, rows(wb, s)).encode("utf-8")).hexdigest() for s in SHEETS if s in wb}
 
 
+def profiles_as_drafted(plant) -> list[str]:
+    """§4.8: the assets whose profile is still word for word the draft. Listed
+    in the build report, not warned: the drafts come from the testbed's own
+    texts, so on the testbed every profile equals its draft by construction."""
+    drafts = {r["name"]: r for r in draft_profiles(plant)["rows"]}
+    out = []
+    for name, p in plant.profiles.items():
+        d = drafts.get(name)
+        if d and all(d.get(k) and (p.get(k) or "").strip() == d[k].strip() for k in ("role", "runs", "routine_activity")):
+            out.append(name)
+    return out
+
+
 def build_workbook(wb: dict, db_path: Path, overwrite: bool = False) -> dict:
     """Build; when it replaces an earlier build, the earlier one is kept as
     <name>.previous.db and its Screen 3 answers are carried over for every card
@@ -68,7 +81,7 @@ def build_workbook(wb: dict, db_path: Path, overwrite: bool = False) -> dict:
         db = build_db(plant, db_path, overwrite=overwrite)
     except BuildRefused as e:
         return {"ok": False, "issues": issues_json(issues), "refused": str(e)}
-    extra = {}
+    extra = {"profiles_as_drafted": profiles_as_drafted(plant)}
     if previous is not None:
         extra["review_carried"] = carry_review(previous, db)
     rep = report(plant, issues, _hashes(wb), extra)

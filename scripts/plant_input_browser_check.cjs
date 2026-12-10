@@ -114,6 +114,7 @@ async function waitChecks(page, re, what) {
     ok(/Built .*browser-check[\\/]plant\.db/.test(built), "Build writes data/plants/browser-check/plant.db");
     ok(/11 assets, 19 connections, 5 paths, 11 decoy candidates/.test(built),
        "the build counts the new asset, its connection and its decoy card");
+    ok(/\d+ profiles are word for word the drafts/.test(built), "the build says how many profiles are still the drafts");
 
     await page.locator(".pi-build").getByRole("button", { name: "Use this plant in the other screens" }).click();
     await page.waitForSelector(".pi-db strong");

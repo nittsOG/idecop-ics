@@ -79,6 +79,13 @@ def main() -> int:
         print(f"  {c['assets']} assets in {c['zones']} zones, {c['connections']} connections, {c['paths']} paths, "
               f"{c['candidates']} decoy candidates; {len(out['report']['defaults'])} defaults used; "
               f"{len(out['report']['warnings'])} warnings (build-report.json)")
+        drafted = out["report"]["profiles_as_drafted"]
+        if drafted:
+            print(f"  {len(drafted)} profiles are word for word the drafts, which are the testbed's own texts; "
+                  "for a real plant, replace them with its own (listed in build-report.json)")
+        if out["report"].get("review_carried"):
+            rc = out["report"]["review_carried"]
+            print(f"  Screen 3 answers kept for {len(rc['kept'])} cards, reopened for {len(rc['reopened'])}")
         return 0
     except SheetError as e:
         print(f"Cannot read the workbook: {e}")

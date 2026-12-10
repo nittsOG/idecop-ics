@@ -31,7 +31,7 @@ It then builds the database, installs the frontend's packages, and checks the re
 | Environment | Python 3.14, every package at its locked version, and Node.js 24 | `.venv/` in the repository, not tracked by git |
 | Database | One SQLite file. It holds the network, the five attack paths, the ten candidate cards and your confirmations | `data/deception_placement.db`, not tracked by git |
 | Backend | The FastAPI server. The screens read and write the database only through it | `http://127.0.0.1:8000`, terminal 1 |
-| Frontend | The screens you use in the browser: Dashboard (Screen 1) and Plausibility Review (Screen 3) | `http://localhost:5173`, terminal 2 |
+| Frontend | The screens you use in the browser: Dashboard (Screen 1), Plausibility Review (Screen 3), and since D46 and D55 the Sensitivity Sweep and Plant input | `http://localhost:5173`, terminal 2 |
 | Scripts | Command-line checks, the comparison runs, and the review's export and import | `scripts/` |
 
 **Three tracked files define the environment.**
@@ -227,6 +227,19 @@ With the backend and the frontend running (§4, §5), click **Sensitivity Sweep*
 3. Read the six charts and the table under them. Random is the mean of its 30 placements (seed 42), computed when the screen asks: a stored random run is a single trial (D17), so the screen never reads one.
 
 **Checked.** `uv run python scripts/screen2_selftest.py` tests the comparison route on a copy of your database, with that copy's runs removed first, so your own runs are untouched.
+
+---
+
+## 9. Plant input: a plant's own data (D55)
+
+With the backend and the frontend running (§4, §5), click **Plant input**. The full rules are in `docs/04-plant-data-input.md`, and the operator's steps in `data/plants/README.md`.
+1. Choose a plant, or click **New plant** to copy the template (or **Copy** to copy the open plant). The testbed and the template are read-only.
+2. Enter the plant on the **Map**: **Add zone**, select a zone and **Add asset**, then **Connect** and click two assets. The side panel edits whatever you click. The **Checks** list under the graph updates after every change; click a line to go to the problem.
+3. Fill in **Plant facts**, then **Draft empty profiles** and **Generate paths**, and edit both.
+4. **Build**, then **Use this plant in the other screens**. The Plausibility Review and the Dashboard now use the plant's database; **Use the testbed** switches back.
+5. Review every card in the Plausibility Review, then export it with `uv run python scripts/review_io.py export --db data/plants/<plant>/plant.db --out data/plants/<plant>/review.csv`. A plant's review is never exported into `data/review/`.
+
+**Checked.** `uv run python scripts/plant_input_selftest.py` (81 checks; it needs the testbed's database). `node scripts/plant_input_browser_check.cjs` drives the screen in a browser with both servers running; it needs Playwright for Node, which the setup script does not install.
 
 ---
 

@@ -143,12 +143,12 @@ On the testbed this gives all ten seeded scores exactly (0.78, 0.69, 0.69, 0.56,
 
 ### 4.7 Attack paths (generated)
 `draft` places the catalogue's 12 routes (`03-attack-catalogue.md`; `03-tuning-study.md` §3) on the plant's connections, using the frozen route code as it is (`src/tuning/routes.py`: `placements`, `instantiate`). A route fits wherever its machine types occur joined by recorded connections, either way, and each step carries the route's frozen tactic and technique (P1–P4's templates; D52's technique table).
-- **(proposed)** If all fitting placements together number 30 or fewer, every one becomes a path. Otherwise the tool takes 30 by the tuning study's round-robin (§4 there): the fitting routes in a shuffled order, each taking one placement per turn, preferring machines its earlier paths did not use. The shuffle uses `random.Random(20261210)`, and the cap and the seed go in the report. `--max-paths` changes the cap.
+- If all fitting placements together number 30 or fewer, every one becomes a path. Otherwise the tool takes 30 by the tuning study's round-robin (§4 there): the fitting routes in a shuffled order, each taking one placement per turn, preferring machines its earlier paths did not use. The shuffle uses `random.Random(20261210)`, and the cap and the seed go in the report. `--max-paths` changes the cap.
 - Paths are named T1…Tn. The analyst reviews them: delete, add or edit rows, then save as `paths.csv`.
 - Switches are never on a generated path, because R06 (jump host → switch → PLC) was dropped on 30 November 2026. An analyst may still write such a path.
 
 ### 4.8 Profile drafts
-`draft` writes each asset's role, software and routine activity from the tuning study's templates (`src/tuning/profiles.py`, the testbed's own texts by type; plan §2 (j1)), with the plant's machine names filled in. Where the templates do not cover an asset (an `Other` asset, or connections of a kind the templates do not know), the draft is left blank. **The drafts describe the testbed's products** (pfSense, OpenPLC, a Node-RED dashboard), so the engineer must replace them with the plant's own. `build` lists every profile still word for word the draft.
+`draft` writes each asset's role, software and routine activity from the tuning study's templates (`src/tuning/profiles.py`, the testbed's own texts by type; plan §2 (j1)), with the plant's machine names filled in. Where the templates do not cover an asset (an `Other` asset, or connections of a kind the templates do not know), the draft is left blank. **The drafts describe the testbed's products** (pfSense, OpenPLC, a Node-RED dashboard), so the engineer must replace them with the plant's own. `build` lists every profile still word for word the draft (`profiles_as_drafted` in the build report; the script and the screen say how many). This is a list, not a warning: the drafts are the testbed's own texts, so on the testbed every profile equals its draft.
 
 ### 4.9 Candidate cards
 One `candidate_locations` row per asset that has a detectability score (every asset except the Attacker, `Other` assets and assets in an `other` zone). Every card starts unscored and outside L, with `blind_first` = 0. The three blind cards are a study instrument of the testbed (D26), not plant data.
@@ -158,16 +158,21 @@ Computed at run time from the plant's own conduits (§7 (a)), by the frozen form
 
 ## 5. Checks
 
-`check` and `build` **refuse** (and name the row) when:
-- a required sheet or column is missing, a required value is blank, or a value is outside its list;
-- a name is duplicated, or a row names a zone or asset that does not exist;
-- there is not exactly one `external` zone, an asset is listed in it, or an FR set is incomplete or outside 1–4;
+`check` and `build` **refuse** (and name the sheet and row) when:
+- a required sheet or column is missing, a required value is blank, or a value is outside its list (zone kind, asset type, `outside`, `is_physical`);
+- a number is not a number, or is out of range (FR values 1–4, detectability 0–1, a process share);
+- a name is duplicated, or a row names a zone or asset that does not exist; an asset is named `Attacker` (the importer adds that node);
+- there is not exactly one `external` zone, an asset is listed in it, or an FR set is incomplete;
+- `assets.csv` or `connections.csv` is empty, or there is no plant fact;
+- a conduit joins a zone to itself or is listed twice;
 - a connection joins an asset to itself, is listed twice, starts at `Outside` but does not end at a Firewall, ends at `Outside`, or has `outside = yes` without starting at a perimeter firewall;
-- a connection crosses two zones with no conduit (the refusal lists the rows to add);
-- a path has fewer than two steps, or its target is not one of its steps (as `load_attack_paths` refuses), or names an asset that does not exist;
-- a profile field is blank, or a profile names an asset that does not exist.
+- a connection crosses two zones with no conduit (the refusal names the conduit to add; the screen offers it with one click);
+- at the build stage: there is no attack path; a path has fewer than two steps, two rows with one step number, a step that is not a whole number, a step with no tactic, rows that disagree on its description or target, or a target that is not one of its steps (as `load_attack_paths` refuses); a step names an asset that does not exist;
+- at the build stage: an asset has no profile or two, a profile field is blank, or a profile names an asset that does not exist.
 
-They **warn** (and go on) when: a conduit has no connection across it; an asset has no connection; a path moves between two assets with no recorded connection (D30 recorded connections so that P follows them, but §3 of the problem definition does not require it); process shares do not add up to 1; an `other` zone has no SL-T; a profile is still the draft.
+They **warn** (and go on) when: a column is not one of the sheet's (it is ignored); the external zone is given an SL-T (it holds only the Attacker node); an `outside = yes` mark points at an asset in a DMZ (it has no effect: a DMZ asset takes the DMZ's exposure anyway, §4.5); a conduit has no connection across it; an asset has no connection; a path moves between two assets with no recorded connection (D30 recorded connections so that P follows them, but §3 of the problem definition does not require it); some process shares are given but a controller has none, or the shares do not add up to 1; an `other` zone has no SL-T, so SL is 0 for its assets; an asset is not a decoy candidate (an `Other` asset, or any asset in an `other` zone), with the reason.
+
+A profile still word for word its draft is listed in the build report, not warned (§4.8).
 
 ## 6. How it is used
 
@@ -181,14 +186,18 @@ IDECOP_DB=data/plants/<plant>/plant.db   then start the API and the frontend as 
 python scripts/review_io.py export --db data/plants/<plant>/plant.db --out data/plants/<plant>/review.csv
 ```
 
+`build` refuses to replace an existing `plant.db` unless given `--overwrite`; it then keeps the old one as `plant.previous.db` and carries its Screen 3 answers over for every card whose facts did not change (§12). `--db PATH` writes elsewhere; it refuses the testbed's database, anything under `data/review/` or `data/freeze/`, and any name not ending in `.db`.
+
+**On the screen** the same steps are buttons (§12): open or copy a plant, edit the map, **Draft empty profiles**, **Generate paths**, **Build**, then **Use this plant in the other screens**, which switches the API to the plant's database without a restart (`POST /database`). Starting the API with `IDECOP_DB` set does the same from the outset.
+
 `build-report.json` records the SHA-256 of every sheet, every default used, each asset's detectability with its three factors, the path cap and seed, and every warning.
 
 ## 7. Five gaps in today's code, and how they are closed without touching frozen files
 
 - **(a) Criticality reads the testbed's conduits.** The frozen `compute_criticality` calls `load_conduit_sl(g)` with the testbed database's path (`src/graph_model/__init__.py:131-155`; the B2a thread's note). On a plant whose zones have other names, every ConduitSL would silently be 0. A new `plant_criticality(g, db_path)` computes the same formula with `load_conduit_sl(g, db_path)`. The self-test checks that it equals `compute_criticality` exactly on the testbed.
-- **(b) The API serves one fixed database** (`src/api/main.py:34`). It gains an `IDECOP_DB` setting and uses `plant_criticality`. With the setting unset, it behaves exactly as now.
+- **(b) The API serves one fixed database** (`src/api/main.py:34`). It gains an `IDECOP_DB` setting and a switch (`GET`/`POST /database`), and uses `plant_criticality`. With neither used, it behaves exactly as before; `/health` and `/graph` now say which database is served.
 - **(c) The review tool reads one fixed database and exports by default into the frozen `data/review/plausibility_review.csv`** (`scripts/review_io.py:53, 56`). `export` and `restore` gain `--db`; an export from a plant database to anywhere under `data/review/` is refused.
-- **(d) The explanation reads criticality through `compute_criticality`** (`src/explain/__init__.py:93`). On a plant database the API refuses an explanation with a message saying so; the Dashboard still shows the metric breakdown. Explanations stay testbed-only for now (§9).
+- **(d) The explanation reads criticality through `compute_criticality`** (`src/explain/__init__.py:93`). The API refuses an explanation (409, with a message) whenever the served database's conduit levels differ from the testbed's, which is exactly when the frozen function would give a wrong ConduitSL; on the testbed, or a plant with the testbed's zones and conduits, explanations work as before. The Dashboard still shows the metric breakdown.
 - **(e) The Dashboard draws only the testbed.** Its graph has fixed positions for the testbed's 11 node names (`src/frontend/src/Dashboard.jsx:18`), so it cannot draw any other plant. A shared graph component lays a plant out automatically (§12) and keeps the testbed's own picture when every name matches it.
 
 `src/api/main.py`, `scripts/review_io.py`, `src/explain/__init__.py` and `src/frontend/` are in neither manifest.
@@ -196,11 +205,19 @@ python scripts/review_io.py export --db data/plants/<plant>/plant.db --out data/
 ## 8. How it is shown to work
 
 1. **Round trip on the testbed.** `data/plants/testbed/` holds the testbed written as a workbook: its zones (External and the empty Process zone included), conduits, assets, connections (with their recorded weights), facts, profiles and P1–P5, with FR values and process shares given, not defaulted. `build` on it must give exactly what `scripts/setup.py`'s `snapshot` gives for a database built from `schema.sql` and `seed.sql`: every seeded table and every card's detectability. The one intended difference is `blind_first` on the three blind cards (§4.9).
-2. **One generated network from start to finish.** **(proposed)** The first trial network (90001 onwards; not a study network) that has an RTU and an exposed device, written as a workbook with every soft value left to its default: `draft`, `build`, the Filter 1 review in Screen 3 by the user (about 30–45 minutes, *likely*), and a Dashboard run at budgets 1–4. This exercises the defaults, path generation and profile drafts.
+2. **One generated network from start to finish.** The first trial network (90001 onwards; not a study network) that has an RTU and an exposed device, written as a workbook with every soft value left to its default: `draft`, `build`, the Filter 1 review in Screen 3 by the user (about 30–45 minutes, *likely*), and a Dashboard run at budgets 1–4. This exercises the defaults, path generation and profile drafts.
 3. **Self-test** `scripts/plant_input_selftest.py`: the round trip; every refusal in §5 on a broken copy of the testbed workbook; `plant_criticality` against `compute_criticality`; the rule table against the seeded scores and `03-tuning-study.md` §2.3; the screen's endpoints on the testbed workbook; and both freeze checks unchanged.
 4. **The screen in a browser.** A Playwright run opens the Plant input screen, adds an asset and a connection, sees the checks react, builds, and opens the Dashboard on the result.
 
 The second demonstration is entered through the screen, so it shows both routes in.
+
+**Results (10 December 2026, verified in the cloud container).**
+1. Round trip: every seeded table equals the seed build's; every card's detectability equals the seed's; only the three blind flags differ, as intended.
+2. `data/plants/example-90001/` is trial network 90001 (13 assets in three plant zones, two RTUs, an exposed workstation and an exposed PLC), imported and completed through the screen: 26 generated paths (all that fit), drafted profiles, every soft value defaulted (17 defaults), 0 errors and 0 warnings; the Dashboard and Screen 3 open on it. **Still to do: the user's Screen 3 review of its 13 cards, then the Dashboard run at budgets 1–4.**
+3. `scripts/plant_input_selftest.py`: all 81 checks pass, including the frozen path choice reproduced on all 80 study networks and the review carried over a rebuild.
+4. `scripts/plant_input_browser_check.cjs`: all 20 checks pass, with no error in the browser's console.
+
+Neither freeze check changed; `scripts/explain_selftest.py` (40 checks) and `scripts/screen2_selftest.py` (41) still pass after the API changes.
 
 ## 9. Limitations, declared
 
@@ -209,7 +226,7 @@ The second demonstration is entered through the screen, so it shows both routes 
 - Generated paths come only from the 12 catalogue routes and the seven types they use (switches and `Other` assets are never generated steps); the analyst must add anything the catalogue lacks.
 - The Filter 1 review is per asset and by hand, so it will not scale to hundreds of assets as it stands (`04-deployment-requirements.md` §7).
 - The input is a static snapshot. Nothing re-imports when the plant changes.
-- Explanations are not available on a plant database.
+- Explanations are refused on a plant whose conduit levels differ from the testbed's (§7 (d)).
 - **A real plant's workbook is a target map** (`04-deployment-requirements.md` §6). Only the two example folders are committed; `.gitignore` keeps every other folder under `data/plants/` and every `plant.db` out of the repository.
 
 ## 10. Decided items
@@ -227,6 +244,8 @@ Approved by the user on 10 December 2026 (decision cards at 17:43 and 17:53 UTC;
 ## 11. Build plan (eight days, to Friday 18 December)
 
 The user chose the version that takes about one day more than the week (about 4 weekend-units: 2.5 for the import, 1.5 for the screen; *likely*).
+
+**Progress.** The building ran ahead of this plan: days 2–8's code, self-test, browser check and documents were done on 10 December (commits on `plant-input` from 0efcd58). What remains is the user's part of day 7: the Screen 3 review of the example plant and the Dashboard run at budgets 1–4 (§8 item 2). The dates below are the plan as approved.
 
 | Day | Date | Work |
 |---|---|---|
@@ -253,8 +272,8 @@ A fourth screen, **Plant input**, beside the Dashboard, the Sensitivity Sweep an
 - *Tables:* plant facts, asset profiles and paths are edited as tables. **Generate paths** and **Draft profiles** run §4.7 and §4.8.
 - *Import, Export, Build:* Import reads CSV sheets chosen in the browser (sent as text, so no upload package is needed); Export writes them back; Build runs §6's `build` and offers to switch the API to the new database, so that Screen 3 and the Dashboard open on it. The testbed stays the default database.
 
-**Where it saves.** In the plant's folder under `data/plants/`, as the CSV sheets, so that Excel and the screen edit the same files. It never writes a built database: a change takes effect at the next Build. Rebuilding after a review should keep the Screen 3 answers of every card whose facts did not change and reopen the rest (`scripts/review_io.py restore`'s context-hash rule, D30; *likely*, to be confirmed on Day 5).
+**Where it saves.** In the plant's folder under `data/plants/`, as the CSV sheets, so that Excel and the screen edit the same files. It never writes a built database: a change takes effect at the next Build. Rebuilding after a review keeps the Screen 3 answers of every card whose facts did not change and reopens the rest (`scripts/review_io.py restore`'s context-hash rule, D30; *verified* by the self-test, which changes the HMI's profile and sees its card reopen while the Historian's answers stay).
 
-**New API endpoints** (all writes through the API, as `02-prototype-architecture.md` requires): `GET /plants`; `GET /plants/{plant}` and `PUT /plants/{plant}` (the workbook as JSON); `POST /plants/{plant}/check`, `/draft` and `/build`; `POST /plants/{plant}/import` and `GET /plants/{plant}/export` (CSV text); `POST /database` to choose which built database the API serves. A plant name is letters, digits and hyphens only, so a request cannot reach outside `data/plants/`.
+**New API endpoints** (all writes through the API, as `02-prototype-architecture.md` requires): `GET /plants`; `GET /plants/{plant}` and `PUT /plants/{plant}` (the workbook as JSON); `POST /plants/{plant}/check`, `/draft` and `/build`; `POST /plants/{plant}/import` and `GET /plants/{plant}/export` (CSV text); `POST /plants/{plant}/copy?to=` (New plant copies the template; Copy copies the open plant); `GET` and `POST /database` to see and choose which built database the API serves. The testbed's and the template's workbooks are read-only (409). A plant name is letters, digits and hyphens only, so a request cannot reach outside `data/plants/`.
 
 **Not in it** (the boundary of §1): asset attributes the model does not read, live data, discovery, drag-and-drop layout, and any view of a plant that is not about where decoys go.

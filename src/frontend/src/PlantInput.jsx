@@ -544,6 +544,10 @@ export default function PlantInput() {
           <p>{build.report.counts.assets} assets, {build.report.counts.connections} connections, {build.report.counts.paths} paths,
             {" "}{build.report.counts.candidates} decoy candidates; {build.report.defaults.length} defaults used
             {build.report.review_carried && `; Screen 3 answers kept for ${build.report.review_carried.kept.length}, reopened for ${build.report.review_carried.reopened.length}`}.</p>
+          {build.report.profiles_as_drafted?.length > 0 && (
+            <p className="pi-warn">{build.report.profiles_as_drafted.length} profiles are word for word the drafts, which are
+              the testbed's own texts. For a real plant, replace them with its own before the review.</p>
+          )}
           <button className="btn" onClick={() => switchDatabase(name)}>Use this plant in the other screens</button>
         </div>
       )}

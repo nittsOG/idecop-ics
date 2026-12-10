@@ -96,11 +96,12 @@ Six chapters. This is the standard shape for an M.Tech project report and maps c
 | 4.3 | Graph model implementation | `src/graph_model/` |
 | 4.4 | Optimiser implementation — all five methods, incl. distorted greedy (D23) | `src/optimizer/` |
 | 4.5 | API layer and contract | `src/api/main.py` |
-| 4.6 | User interface — three screens | `src/frontend/` *[D46: all three are built; Screen 2 is D46.]* |
+| 4.6 | User interface — three screens | `src/frontend/` *[D46: all three are built; Screen 2 is D46.] [D55: a fourth, Plant input.]* |
 | 4.7 | Explanation layer | `02-ai-role.md` — pending build *[D44: built (D42); its counted run and ratings are D44, with the result in `03-evaluation-methodology.md` §6.]* |
 | 4.8 | Plausibility-scoring assist | `02-ai-role.md`; `notebooks/plausibility_scoring.ipynb` — written in D26, not yet run *[D44: run once, on 24 October 2026 (D31).]* |
 | 4.9 | Testbed deployment | Pending build |
 | 4.10 | Verification and issues encountered | `00-decisions-log.md` D14–D19 |
+| 4.11 | Plant data input *(added by D55)* | `04-plant-data-input.md`; draft text in `05-thesis-plant-input.md` |
 
 **§4.10 is worth writing deliberately.** Three substantive problems surfaced only when the specification was built against: the unseeded graph, the incorrect MILP proxy, and the behaviour of the earliness term as a mean. These constitute a real argument for incremental verification, and they are the kind of content that distinguishes an implementation chapter from a manual.
 

@@ -18,15 +18,20 @@ This is the real barrier, and it is worth putting first. Every software dependen
 | `type(v)` | Asset class per asset — PLC, HMI, historian, workstation, firewall | Inventory, or inferred from protocol behaviour | Moderate |
 | `zone(v)` | IEC 62443 zone membership | Existing zone and conduit model | **Hard** if no formal segmentation model exists, which is common |
 | `level(v)` | Purdue level | Usually derivable once zones are known | Easy |
-| `E` — communication relationships | Which assets talk to which, with protocol and a weight | Passive network capture, firewall rules, switch configuration | Moderate. Passive capture is the realistic route; active scanning in OT is often prohibited |
+| `E` — communication relationships | Which assets talk to which, in which direction, with the protocol; and which assets a perimeter-firewall rule lets outside connections reach directly | Passive network capture, firewall rules, switch configuration | Moderate. Passive capture is the realistic route; active scanning in OT is often prohibited. *(D55: a weight may be recorded, but no term reads it, D33 A35.)* |
+| Conduits | Which pairs of zones a conduit joins | The same zone and conduit model | Easy once zones exist. *(Added by D55: ConduitSL, a quarter of Crit, reads them.)* |
 | `SL(v)` | IEC 62443-3-3 Security Level vector per zone | A completed IEC 62443-3-2 risk assessment | **Hard.** Many sites have not done one. Without it, this term has to be substituted or dropped |
 | `Damage(v)` | Share of process load the asset is responsible for | A control engineer, not a security team | Moderate — requires process knowledge the security function does not hold |
-| `P` — attack paths | Plausible attack scenarios against this specific architecture | Threat modelling against MITRE ATT&CK for ICS | Moderate. Quality of output depends directly on quality of P |
+| `P` — attack paths | Plausible attack scenarios against this specific architecture, each with its target and each step's tactic | Threat modelling against MITRE ATT&CK for ICS | Moderate. Quality of output depends directly on quality of P. *(D55: the tool can generate them from the incident catalogue's 12 routes, for the analyst to review.)* |
+| Operating profile | A few plant facts (shifts, monitoring, remote access, scheduled jobs) and each asset's role, software and routine activity | Operations manager and OT engineer | Moderate. *(Added by D55: Filter 1's review and its AI assist read them, D30. The tool drafts each asset's profile from the testbed's texts, which a plant must replace.)* |
+| Detectability `r(v)` | Filter 2's risk score per candidate | The rubric's rule (`02-detectability-rubric.md`), from zone, type and exposure | Easy. *(Added by D55: worked out by rule, with an optional per-asset override by the analyst.)* |
 | Plausibility scores | The four-criterion rubric applied per candidate asset | Security analyst, optionally AI-assisted first pass | Easy but manual |
 | `B` — budget | How many decoys the site will actually deploy. It caps the placement and never changes what a placement is worth (D25) | Management decision, constrained by licence cost and operational appetite | Easy |
 | `α…ε` — weights | Relative importance of coverage, earliness, criticality, risk, cost | Sensitivity sweep plus a policy decision by the asset owner | Moderate — the sweep is mechanical, the choice is not |
 
 **The honest summary of this table:** a site that already has an accurate asset inventory and a completed IEC 62443 risk assessment can supply these inputs in days. A site that has neither is looking at a multi-month prerequisite project that has nothing to do with deception.
+
+*10 December 2026 (D55): how a site now gives this data.* Until D55 every input was typed into `data/seed.sql` for the one testbed. A site now fills in seven CSV sheets (`data/plants/template/`), or enters the same data on the **Plant input** screen, where the plant is drawn as a graph; one set of checks serves both, and a build writes a database in the existing schema (`docs/04-plant-data-input.md`). What the site must give: zones with their kind and Purdue level, conduits, assets (name, type, zone), connections, and at least one plant fact. What has a declared default, marked in the build report: SL-T by zone kind, equal process shares over the controllers, each asset's Purdue level (its zone's), profile drafts and generated paths. What is worked out by rule: exposure, detectability, centrality, Crit and the candidate cards. Filter 1's review in Screen 3 stays by hand. **[verified]** on the testbed (the workbook builds the seed's database) and on one generated network entered through the screen; **[unverified]** on any real plant.
 
 ---
 
@@ -48,7 +53,7 @@ Current prototype stack. All open source, no paid dependency — the original br
 
 **Interface**
 - Node.js toolchain (build time only). In development it comes inside the pinned environment, from an unofficial build of Node.js (D29).
-- React + Vite — the three screens
+- React + Vite — the three screens, and since D55 a fourth, Plant input
 - Served as static files at runtime; no Node runtime needed in production
 
 **AI components, both optional**

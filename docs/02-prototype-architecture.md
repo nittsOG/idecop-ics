@@ -22,9 +22,11 @@ The last Phase B document. Pulls `02-data-model.md`, `02-optimization-formulatio
   plausibility_scoring.ipynb      Part B of 02-ai-role.md — lives outside /src entirely, never imported by it
 ```
 
+*D55 (10 December 2026):* a new `/src/plant_input` reads a plant's workbook (seven CSV sheets under `data/plants/<plant>/`), checks it, fills in defaults and rules, generates paths and profile drafts, and builds the plant's database; `scripts/plant_import.py` runs it from the command line, with `scripts/plant_input_selftest.py` and `scripts/plant_input_browser_check.cjs` as its checks. The frontend gains `PlantInput.jsx` (the fourth screen) and `PlantGraph.jsx`, the graph that Screen 1 and the new screen share (`docs/04-plant-data-input.md`).
+
 *Corrected by D28 to match the repository.* The Phase B list named `greedy.py`, `random_baseline.py` and `centrality.py`, which became `baselines.py` and `metrics.py`. It also gave the frontend Cytoscape.js, which the original brief listed as a candidate (§8) but which is not used. It omitted `/plausibility` and four scripts, and listed `/ai_explain` as if built.
 
-**One rule worth stating plainly:** `/api` is the only module with write access to the database. *(D26: this holds for the running system. Four offline setup steps also write: the notebook import, `scripts/review_io.py restore`, the legacy SQL for historical reproduction (at commit `ebcaaa4` only, since D33), and `graph_model`'s `write_computed_scores` when run as a script. See D13's note.)* `graph_model` and `optimizer` are libraries the API calls, not services with their own persistence logic — this keeps every write auditable at one layer instead of scattered across modules, and it's the same principle already enforced structurally for the AI components in `02-ai-role.md` (neither `ai_explain` nor the Colab notebook can write to a table that matters without going through a confirmed, API-mediated step).
+**One rule worth stating plainly:** `/api` is the only module with write access to the database. *(D26: this holds for the running system. Four offline setup steps also write: the notebook import, `scripts/review_io.py restore`, the legacy SQL for historical reproduction (at commit `ebcaaa4` only, since D33), and `graph_model`'s `write_computed_scores` when run as a script. See D13's note. D55 adds a fifth: a plant's build, from the script or through the API's `POST /plants/{plant}/build`, writes a new database in that plant's own folder; it refuses the testbed's database, `data/review/` and `data/freeze/`.)* `graph_model` and `optimizer` are libraries the API calls, not services with their own persistence logic — this keeps every write auditable at one layer instead of scattered across modules, and it's the same principle already enforced structurally for the AI components in `02-ai-role.md` (neither `ai_explain` nor the Colab notebook can write to a table that matters without going through a confirmed, API-mediated step).
 
 ## 2. API contract
 
@@ -48,6 +50,20 @@ Extends the sketch in `02-data-model.md` to the full set actually needed once al
 
 **Built so far:** `GET /graph`, `GET /assets`, `GET /candidates`, `GET /plant-facts` (D30), `POST /candidates/{asset_id}/confirm`, `GET /attack-paths`, `POST /optimize`, `GET /runs`, `GET /runs/{id}` and `GET /health` (`src/api/main.py`). **Not built:** `PUT /assets/{id}/damage-score` (Damage is still a placeholder, A37), `GET /runs/compare` (Screen 2) and `POST /runs/{id}/explain` (A6). *(D42: `POST /runs/{id}/explain` is built.)* *(D46: `GET /runs/compare` is built, and `PUT /assets/{id}/damage-score` is dropped.)*
 
+*D55 (10 December 2026), the plant input endpoints* (`docs/04-plant-data-input.md` §12), all used by the Plant input screen:
+
+| Method & path | Reads | Writes |
+|---|---|---|
+| `GET /plants` | the folders under `data/plants/` | — |
+| `GET /plants/{plant}`, `PUT /plants/{plant}` | the plant's CSV sheets, as JSON | `PUT`: the sheets (refused, 409, for the testbed and the template) |
+| `POST /plants/{plant}/copy?to=` | the plant's sheets | a new plant folder |
+| `POST /plants/{plant}/check`, `/draft` | the sheets sent | — (`draft` returns generated paths and profile drafts) |
+| `POST /plants/{plant}/build` | the saved sheets | `data/plants/{plant}/plant.db` (the old one kept as `plant.previous.db`, with its Screen 3 answers carried over where the card's facts did not change) |
+| `POST /plants/{plant}/import`, `GET /plants/{plant}/export` | CSV text | `import`: the sheets |
+| `GET /database`, `POST /database` | — | which built database the API serves (the testbed by default, or `IDECOP_DB`) |
+
+A plant name is letters, digits and hyphens, so no request reaches outside `data/plants/`. `GET /graph` now also returns the zones in order and the database served; `POST /optimize` and `GET /runs/compare` read criticality with the served database's conduits; `POST /runs/{id}/explain` is refused (409) when those conduits differ from the testbed's.
+
 `POST /optimize` never returns a placement directly in its response body beyond the `run_id` — the frontend always fetches the actual result via `GET /runs/{id}` afterward. Small deliberate choice: it means every placement the UI ever displays came from a row that's already durably stored, not from an in-flight response that could get lost on a page refresh mid-run.
 
 ## 3. Three screens, not one
@@ -68,6 +84,8 @@ The interface walkthrough earlier flagged this and left it open. Resolving it he
 - a blank is never filled with the AI's answer.
 
 A network view of the same review, with cards in a side panel, is an open design idea (A34).
+
+**Screen 4 — Plant input** *(D55, 10 December 2026; the user's change to the input specification).* A setup screen, like Screen 3, used before it: it edits a plant's workbook on a graph (zones as bands, assets as nodes, connections as arrows), with a side panel, a connect mode, live checks marked on the graph, tables for the plant facts, profiles and paths, CSV import and export, and Build. After a build it switches the API to the plant's database, so Screens 1–3 open on it. It holds only the fields the model reads, so it is not an inventory or visualisation tool (`01-original-brief.md` §4). Screen 1's graph is drawn by the same component: the testbed keeps its own fixed picture, and any other plant is laid out automatically, which the fixed positions could not do. Screen 1 also gains a budget choice of 1–6.
 
 Building order given weekend hours: Screen 3 first, since nothing else works without confirmed candidates in `L`; Screen 1 second, since it's both the most valuable demo asset and the one most already speced; Screen 2 last, since it's the simplest to build (charts over already-stored data, no live interaction) but only becomes meaningful once Phase D's sensitivity sweep is actually generating multiple runs to compare.
 
@@ -100,6 +118,8 @@ npm run dev  --prefix src/frontend       # the UI, separately; score the three b
 
 python scripts/import_plausibility_scores.py ai_suggestions.csv   # after the Colab notebook runs, once (D26 order)
 ```
+
+*(D55: `IDECOP_DB=data/plants/<plant>/plant.db` before `uvicorn` serves a plant's database from the start; the Plant input screen can also switch it while running.)*
 
 *(D42: the model is `qwen3:4b`, and Ollama runs on the Windows host for the Kali VM: `04-setup-guide.md` §7.)* *(D43: the model is now `qwen3:4b-q4_K_M`.)*
 

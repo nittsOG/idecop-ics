@@ -23,10 +23,11 @@ Everything below is real, executed code. The database is initialised and queried
 | `src/frontend/` | React + Vite interface |
 | `src/plausibility/` | Filter 1's rules (sequence, combination, reason) and the AI first-pass prompt, shared by the API, the scripts and the notebook (D26) |
 | `src/evaluation/` | Phase D's criteria outside F (D37): leave-one-path-out, the attack simulation and the coverage-only comparator; the design is `docs/03-evaluation-methodology.md` |
+| `src/plant_input/` | The plant data input (D55): reads a plant's seven CSV sheets, checks them, fills in the declared defaults and rules, generates paths and profile drafts, and builds the plant's own database. Outside the frozen packages, which it only reads; the specification is `docs/04-plant-data-input.md` |
 | `src/explain/` | The explanation layer (A6, D42): the facts, the prompt, the two checks and the template, and a small Ollama client. Outside the frozen packages, which it only reads |
 | `notebooks/` | `plausibility_scoring.ipynb` — the Colab AI first pass for Filter 1 (A20) |
-| `data/` | Schema and seed data; `legacy/` holds the pre-D26 candidate set as history: the numbers recorded before D26 reproduce with it only at commit `ebcaaa4` (D33); `review/` holds the committed Filter 1 review and the AI first pass's output (D31); `freeze/manifest.json` fingerprints the files that feed Phase D, and `scripts/evaluate.py` refuses to run if any of them has changed (D40); `results/phase-d.json` holds Phase D's results (D41), and `results/explanations.json` the four counted explanations and their ratings (D44) |
-| `scripts/` | `setup.py` — the one-time setup of the pinned environment, the database and the frontend's packages, with checks (D29); `run_comparison.py` — runs all five methods at one budget; `sweep.py` — the declared 20-cell grid behind every comparative number (D24); `structure_check.py` — exhaustive monotonicity/submodularity/modularity tests, including whether the gain part is modular (D25's claim rule); `import_plausibility_scores.py` and `review_io.py` — the notebook import and the review's committed record (D26); `evaluate.py` — Phase D's leave-one-path-out and attack simulation for every method, which refuses to run before the freeze (D37); `freeze.py` — writes the freeze manifest; `evaluation_selftest.py` — checks the evaluation code on a toy network; `explain_counted.py` — the four counted explanations (D39 item 8); `explain_selftest.py` — checks the explanation layer against a stand-in model; `screen2_selftest.py` — checks Screen 2's comparison route on a copy of the database (D46) |
+| `data/` | Schema and seed data; `legacy/` holds the pre-D26 candidate set as history: the numbers recorded before D26 reproduce with it only at commit `ebcaaa4` (D33); `review/` holds the committed Filter 1 review and the AI first pass's output (D31); `freeze/manifest.json` fingerprints the files that feed Phase D, and `scripts/evaluate.py` refuses to run if any of them has changed (D40); `results/phase-d.json` holds Phase D's results (D41), and `results/explanations.json` the four counted explanations and their ratings (D44); `plants/` holds plant workbooks (D55): the template, the testbed as a workbook and one example. A real plant's folder is never committed |
+| `scripts/` | `setup.py` — the one-time setup of the pinned environment, the database and the frontend's packages, with checks (D29); `run_comparison.py` — runs all five methods at one budget; `sweep.py` — the declared 20-cell grid behind every comparative number (D24); `structure_check.py` — exhaustive monotonicity/submodularity/modularity tests, including whether the gain part is modular (D25's claim rule); `import_plausibility_scores.py` and `review_io.py` — the notebook import and the review's committed record (D26); `evaluate.py` — Phase D's leave-one-path-out and attack simulation for every method, which refuses to run before the freeze (D37); `freeze.py` — writes the freeze manifest; `evaluation_selftest.py` — checks the evaluation code on a toy network; `explain_counted.py` — the four counted explanations (D39 item 8); `explain_selftest.py` — checks the explanation layer against a stand-in model; `screen2_selftest.py` — checks Screen 2's comparison route on a copy of the database (D46); `plant_import.py` — checks, drafts and builds a plant's workbook (D55); `plant_input_selftest.py` and `plant_input_browser_check.cjs` — its self-test and the Plant input screen's browser check |
 
 ---
 
@@ -38,8 +39,8 @@ Everything below is real, executed code. The database is initialised and queried
 - `src/graph_model/` — loads the real graph, computes betweenness centrality (genuinely computed, not placeholder) and `Crit(v)`. Centrality is unweighted, and SL and Damage are declared design inputs read from the database (D33); the module docstring explains both.
 - `src/optimizer/` — all five methods, scored by a single shared `score()` so results stay comparable.
 - `src/explain/` — the explanation layer (A6, D42, D43). It asks a local model to explain a stored run of the proposed method, checks every number and machine it names, and falls back to a template. Its four counted explanations were made once, on 25 November 2026 (D44).
-- `src/api/main.py` — `GET /health`, `/graph`, `/assets`, `/candidates`, `/plant-facts`, `/attack-paths`, `/runs`, `/runs/{id}`, `/runs/compare` (D46); `POST /optimize`, `/candidates/{asset_id}/confirm`, `/runs/{id}/explain` (D42).
-- `src/frontend/` — Screen 3 (plausibility review, rebuilt in D26: blind cards, path steps, four levels, reasons; since D30 each card shows the testbed's operating profile and the asset's full paths, the same context the AI's prompt gets), Screen 1 (single-run dashboard) and, since D46, Screen 2 (the sensitivity sweep).
+- `src/api/main.py` — `GET /health`, `/graph`, `/assets`, `/candidates`, `/plant-facts`, `/attack-paths`, `/runs`, `/runs/{id}`, `/runs/compare` (D46); `POST /optimize`, `/candidates/{asset_id}/confirm`, `/runs/{id}/explain` (D42). Since D55, the plant endpoints (`/plants…`) and `GET`/`POST /database`, which chooses the database the API serves (`docs/02-prototype-architecture.md` §2).
+- `src/frontend/` — Screen 3 (plausibility review, rebuilt in D26: blind cards, path steps, four levels, reasons; since D30 each card shows the testbed's operating profile and the asset's full paths, the same context the AI's prompt gets), Screen 1 (single-run dashboard) and, since D46, Screen 2 (the sensitivity sweep). Since D55, a fourth screen, Plant input, where a plant is entered or edited on a graph and built; the Dashboard draws any plant, not only the testbed.
 - `src/plausibility/`, `scripts/import_plausibility_scores.py`, `scripts/review_io.py` — Filter 1's rules in one place, the notebook import, and the review's committed record (D26).
 
 **Not built yet**
@@ -168,6 +169,18 @@ The frontend's two commands stay on separate lines because Windows PowerShell 5.
 5. Run `python scripts/review_io.py export --require-complete`, then commit `data/review/` with the notebook's two output files.
 
 `python scripts/review_io.py restore data/review/plausibility_review.csv` rebuilds the review on a fresh database. Run `python scripts/review_io.py check data/review/plausibility_review.csv` first, before deleting anything: it runs the same checks and changes nothing.
+
+**A plant's own data (D55).** On the **Plant input** screen, copy the template or the testbed, enter the plant on the graph, draft the profiles, generate the paths and click **Build**, then **Use this plant in the other screens**. Or, from the command line, with the steps in `data/plants/README.md`:
+
+```bash
+python scripts/plant_import.py check data/plants/<plant>       # the sheets' checks
+python scripts/plant_import.py draft data/plants/<plant>       # generated paths and profile drafts, to edit
+python scripts/plant_import.py build data/plants/<plant>       # writes data/plants/<plant>/plant.db
+python scripts/review_io.py export --db data/plants/<plant>/plant.db --out data/plants/<plant>/review.csv
+python scripts/plant_input_selftest.py                         # 81 checks; needs the testbed's database
+```
+
+Setting `IDECOP_DB=data/plants/<plant>/plant.db` before starting the backend serves the plant from the start. The plant input never writes the testbed's database, `data/seed.sql` or `data/review/`.
 
 **The evaluation scripts** run once the review has produced candidates with Filter 2 scores:
 

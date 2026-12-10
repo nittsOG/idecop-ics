@@ -219,6 +219,12 @@ def main() -> int:
         seedp = {r["name"]: r for r in rows(testbed, "asset_profiles")}
         ok(all(all(r[k] == seedp[r["name"]][k] for k in ("role", "runs", "routine_activity")) for r in dp["rows"]),
            "testbed: every profile draft equals the seed's text")
+        from src.plant_input.workflow import profiles_as_drafted
+        edited = copy.deepcopy(plant)
+        edited.profiles["HMI"] = dict(edited.profiles["HMI"], runs="Siemens WinCC on Windows 10.")
+        ok(len(profiles_as_drafted(plant)) == 10 and "HMI" not in profiles_as_drafted(edited)
+           and len(profiles_as_drafted(edited)) == 9,
+           "the build report lists every profile still word for word the draft, and drops one once edited")
         from src.tuning.routes import choose_paths, placements, ROUTE_IDS, paths_wanted, instantiate
         from src.tuning.generator import RandomDraws
         same = 0
