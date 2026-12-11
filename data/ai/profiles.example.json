@@ -1,0 +1,56 @@
+{
+  "active": null,
+  "profiles": [
+    {
+      "id": "groq-gpt-oss-120b",
+      "label": "GPT-OSS 120B on Groq (free)",
+      "base_url": "https://api.groq.com/openai/v1",
+      "model": "openai/gpt-oss-120b",
+      "api_key_env": "GROQ_API_KEY",
+      "cost": "free",
+      "on_premises": null,
+      "structured_output": "json_schema",
+      "temperature": 0,
+      "seed": 20261211,
+      "max_tokens": 3000,
+      "token_param": "max_completion_tokens",
+      "timeout_s": 120,
+      "extra_body": {"reasoning_effort": "medium", "include_reasoning": false},
+      "notes": "Recommended for dummy and example plants (D56; proposal section 5). Make a key at console.groq.com and switch on Zero Data Retention in Data Controls."
+    },
+    {
+      "id": "cerebras-gpt-oss-120b",
+      "label": "GPT-OSS 120B on Cerebras ($5 trial)",
+      "base_url": "https://api.cerebras.ai/v1",
+      "model": "gpt-oss-120b",
+      "api_key_env": "CEREBRAS_API_KEY",
+      "cost": "free",
+      "on_premises": null,
+      "structured_output": "json_schema",
+      "temperature": 0,
+      "seed": 20261211,
+      "max_tokens": 3000,
+      "token_param": "max_completion_tokens",
+      "timeout_s": 120,
+      "extra_body": {"reasoning_effort": "medium"},
+      "notes": "Backup: the same model. The trial is a one-time 5 USD credit for 30 days and needs a card."
+    },
+    {
+      "id": "ollama-local",
+      "label": "Qwen3 4B on this computer (Ollama)",
+      "base_url": "http://127.0.0.1:11434/v1",
+      "model": "qwen3:4b-q4_K_M",
+      "api_key_env": "",
+      "cost": "local",
+      "on_premises": null,
+      "structured_output": "json_schema",
+      "temperature": 0,
+      "seed": 20261211,
+      "max_tokens": 3000,
+      "token_param": "max_tokens",
+      "timeout_s": 300,
+      "extra_body": {"reasoning_effort": "none"},
+      "notes": "Sends nothing off this computer. A 4B model judges less well than the cloud models above."
+    }
+  ]
+}

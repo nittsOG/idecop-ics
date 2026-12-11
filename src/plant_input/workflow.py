@@ -84,6 +84,10 @@ def build_workbook(wb: dict, db_path: Path, overwrite: bool = False) -> dict:
     extra = {"profiles_as_drafted": profiles_as_drafted(plant)}
     if previous is not None:
         extra["review_carried"] = carry_review(previous, db)
+        # D56: the AI run history moves with the plant; each card keeps its
+        # suggestion's source when carry_review kept its answers.
+        from src.ai_suggest.store import carry_history
+        extra["ai_history_carried"] = carry_history(previous, db, extra["review_carried"]["kept"])
     rep = report(plant, issues, _hashes(wb), extra)
     return {"ok": True, "db": str(db), "issues": issues_json(issues), "report": rep}
 

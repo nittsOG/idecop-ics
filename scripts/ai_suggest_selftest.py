@@ -1,0 +1,489 @@
+"""
+Self-test of AI suggestions through model profiles (D56; docs/04-ai-suggestions-proposal.md).
+
+    uv run python scripts/ai_suggest_selftest.py
+
+Runs against a stand-in model server (scripts/ai_standin_server.py) on this
+computer, so it needs no network, no GPU and no key. It needs the testbed's
+database (data/deception_placement.db, built by scripts/setup.py). It writes
+only to a temporary folder (profiles and secrets files there, through
+IDECOP_AI_PROFILES and IDECOP_SECRETS_FILE) and to temporary plants under
+data/plants/, which it removes. It changes no frozen file, computes no
+evaluation measure, and never touches the testbed's AI columns.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import shutil
+import sqlite3
+import stat
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "scripts"))
+
+TMP = Path(tempfile.mkdtemp(prefix="ai-selftest-"))
+os.environ["IDECOP_AI_PROFILES"] = str(TMP / "profiles.json")
+os.environ["IDECOP_SECRETS_FILE"] = str(TMP / "secrets.env")
+os.environ.pop("IDECOP_AI_ONPREM_ONLY", None)
+os.environ.pop("STANDIN_KEY", None)
+
+import ai_standin_server as standin  # noqa: E402
+from fastapi import HTTPException  # noqa: E402
+
+import src.api.main as api  # noqa: E402
+from src.ai_suggest import client, keys, profiles, runner, schema, store  # noqa: E402
+from src.plant_input import PLANTS_DIR, TESTBED_DB  # noqa: E402
+from src.plant_input import workflow as wf  # noqa: E402
+from src.plausibility import KEYS  # noqa: E402
+from src.plausibility.prompt import SYSTEM_PROMPT, asset_context, messages  # noqa: E402
+
+passed = []
+
+
+def ok(cond, what):
+    if not cond:
+        raise SystemExit(f"FAIL  {what}")
+    passed.append(what)
+    print(f"ok  {what}")
+
+
+def refused(fn, *args, code=None, **kw):
+    try:
+        fn(*args, **kw)
+    except HTTPException as e:
+        return e.status_code if code is None else e.status_code == code
+    return False
+
+
+def control(**kw):
+    standin.STATE.update({"queue": kw.get("queue", []), "delay": kw.get("delay", 0.0)})
+    if "key" in kw:
+        standin.STATE["key"] = kw["key"]
+
+
+NOSLEEP = lambda s: None  # noqa: E731
+DUMMY, REAL = "example-ai-selftest", "ai-selftest-real"
+SECRET = "sk-selftest-SECRET-0123456789abcdef"
+
+
+def build_plant(name):
+    f = PLANTS_DIR / name
+    shutil.rmtree(f, ignore_errors=True)
+    shutil.copytree(PLANTS_DIR / "example-90001", f, ignore=shutil.ignore_patterns("*.db", "ai-runs", "*.json"))
+    out = wf.build_folder(f)
+    assert out["ok"], out
+    return f / "plant.db"
+
+
+def cards(db):
+    c = store.connect(db)
+    try:
+        return {r["asset_id"]: dict(r) for r in c.execute("SELECT cl.*, a.name, a.asset_type FROM candidate_locations cl "
+                                                           "JOIN assets a ON a.asset_id = cl.asset_id")}
+    finally:
+        c.close()
+
+
+def frozen_hashes():
+    m = json.loads((ROOT / "data" / "freeze" / "manifest.json").read_text())
+    files = m.get("files", m)
+    return {p: hashlib.sha256((ROOT / p).read_bytes()).hexdigest() for p in files}
+
+
+def main():
+    srv = standin.serve(0)
+    port = srv.server_address[1]
+    base = f"http://127.0.0.1:{port}/v1"
+    testbed_before = hashlib.sha256(TESTBED_DB.read_bytes()).hexdigest()
+    frozen_before = frozen_hashes()
+    before_db = api.DB_PATH
+    try:
+        # ---- 1. profiles
+        ex = profiles.load()
+        ok(ex["active"] is None and [p["id"] for p in ex["profiles"]][:2] == ["groq-gpt-oss-120b", "cerebras-gpt-oss-120b"],
+           "the example profiles load, Groq's gpt-oss-120b first, none active")
+        g = ex["profiles"][0]
+        ok(g["base_url"] == "https://api.groq.com/openai/v1" and g["model"] == "openai/gpt-oss-120b"
+           and g["structured_output"] == "json_schema" and g["api_key_env"] == "GROQ_API_KEY",
+           "the recommended profile is D56's: Groq, openai/gpt-oss-120b, strict JSON schema, key by name")
+        good = {"id": "t1", "label": "T", "base_url": base, "model": "m"}
+        for bad, why in [({**good, "id": "Bad Id"}, "a short name with spaces"),
+                         ({**good, "base_url": "https://user:pw@api.example.com/v1"}, "a password in the address"),
+                         ({**good, "base_url": "https://api.example.com/v1?key=abc"}, "a key in the address"),
+                         ({**good, "base_url": "ftp://x/v1"}, "a non-HTTP address"),
+                         ({**good, "api_key_env": "sk-live-123"}, "a key pasted where its name belongs"),
+                         ({**good, "extra_body": {"model": "x"}}, "extra settings that replace the model"),
+                         ({**good, "max_tokens": 10}, "an answer length below 100"),
+                         ({**good, "surprise": 1}, "an unknown field")]:
+            try:
+                profiles.validate(bad)
+                ok(False, f"a profile with {why} is refused")
+            except profiles.ProfileError:
+                ok(True, f"a profile with {why} is refused")
+        ok(profiles.on_premises(profiles.validate(good)), "127.0.0.1 counts as on-premises")
+        ok(not profiles.on_premises(profiles.validate({**good, "base_url": "https://api.groq.com/openai/v1"})),
+           "a cloud address does not")
+        ok(not profiles.on_premises(profiles.validate({**good, "base_url": "http://192.168.80.1:11434/v1"}))
+           and profiles.on_premises(profiles.validate({**good, "base_url": "http://192.168.80.1:11434/v1",
+                                                       "on_premises": True})),
+           "a LAN server counts as on-premises only when the profile says so")
+
+        # ---- 2. keys
+        keys.save("STANDIN_KEY", "from-file-value-1")
+        ok(keys.lookup("STANDIN_KEY") == ("from-file-value-1", "secrets file"), "a key is found in the secrets file")
+        os.environ["STANDIN_KEY"] = "from-env-value-2"
+        ok(keys.lookup("STANDIN_KEY") == ("from-env-value-2", "environment"), "the environment comes before the file")
+        del os.environ["STANDIN_KEY"]
+        keys.save("STANDIN_KEY", SECRET)
+        text = (TMP / "secrets.env").read_text()
+        ok(text.count("STANDIN_KEY=") == 1 and SECRET in text, "saving a key again replaces it")
+        if os.name == "posix":
+            ok(stat.S_IMODE((TMP / "secrets.env").stat().st_mode) == 0o600, "the secrets file is readable by its owner only")
+        ok(keys.status("STANDIN_KEY") == {"name": "STANDIN_KEY", "needed": True, "found": True, "source": "secrets file"},
+           "the key's status names where it is, never its value")
+        ok(SECRET not in keys.mask(f"Bearer {SECRET} and {SECRET}") and "***" in keys.mask(f"x {SECRET}"),
+           "keys are masked out of any text")
+        try:
+            keys.save("BAD NAME", "x")
+            ok(False, "a key name with a space is refused")
+        except keys.KeyError_:
+            ok(True, "a key name with a space is refused")
+
+        # ---- 3. the answer schema
+        def walk(node, path="root"):
+            if isinstance(node, dict):
+                if node.get("type") == "object":
+                    assert node.get("additionalProperties") is False, path
+                    assert sorted(node["required"]) == sorted(node["properties"]), path
+                for bad in ("pattern", "format", "minItems", "maxItems", "nullable", "oneOf", "allOf"):
+                    assert bad not in node, (path, bad)
+                for k, v in node.items():
+                    if k == "properties":   # property names are data, not keywords
+                        for name, sub in v.items():
+                            walk(sub, f"{path}.properties.{name}")
+                    else:
+                        walk(v, f"{path}.{k}")
+            elif isinstance(node, list):
+                for i, v in enumerate(node):
+                    walk(v, f"{path}[{i}]")
+        walk(schema.ANSWER_SCHEMA)
+        ok(True, "the answer schema keeps the strict rules: every field required, no extras, no unsupported keyword")
+        ok(set(schema.ANSWER_SCHEMA["properties"]) == {"feasibility", "interaction", "intelligence_yield",
+                                                        "malice_fidelity"},
+           "the schema has exactly the frozen OUTPUT_SHAPE's four criteria")
+
+        # ---- 4. the client
+        prof = profiles.validate({**good, "api_key_env": "STANDIN_KEY", "temperature": 0, "seed": 7,
+                                  "token_param": "max_completion_tokens",
+                                  "extra_body": {"reasoning_effort": "medium"}})
+        control(key=SECRET)
+        standin.STATE["requests"].clear()
+        r = client.chat(prof, [{"role": "user", "content": "Return the JSON object {\"ok\": true} and nothing else."}],
+                        sleep=NOSLEEP)
+        body = standin.STATE["requests"][-1]["body"]
+        ok(body["response_format"]["type"] == "json_schema" and body["response_format"]["json_schema"]["strict"] is True,
+           "the request asks for the strict JSON schema")
+        ok(body["temperature"] == 0 and body["seed"] == 7 and body["max_completion_tokens"] == prof["max_tokens"]
+           and "max_tokens" not in body and body["reasoning_effort"] == "medium",
+           "temperature, seed, the length setting's name and extra settings are sent as the profile says")
+        ok(r["content"] == '{"ok": true}', "the key goes in the Authorization header and the answer is read")
+        control(queue=["429", "500"])
+        r = client.chat(prof, [{"role": "user", "content": "Return the JSON object {\"ok\": true} and nothing else."}],
+                        sleep=NOSLEEP)
+        ok(r["attempts"] == 3, "429 and 500 are retried, and the third try answers")
+        control(queue=["401"])
+        try:
+            client.chat(prof, [{"role": "user", "content": "x"}], sleep=NOSLEEP)
+            ok(False, "a refused key stops at once")
+        except client.TransportError as e:
+            ok(e.fatal and e.status == 401 and SECRET not in str(e), "a refused key stops at once, without the key in the message")
+        po = {**prof, "structured_output": "prompt_only"}
+        client.chat(po, [{"role": "user", "content": "Return the JSON object {\"ok\": true} and nothing else."}],
+                    sleep=NOSLEEP)
+        ok("response_format" not in standin.STATE["requests"][-1]["body"], "prompt_only sends no answer format")
+        missing = {**prof, "api_key_env": "NO_SUCH_KEY_X"}
+        try:
+            client.chat(missing, [{"role": "user", "content": "x"}], sleep=NOSLEEP)
+            ok(False, "a missing key is reported before any request")
+        except client.TransportError as e:
+            ok(e.fatal and "NO_SUCH_KEY_X" in str(e), "a missing key is reported before any request")
+
+        # ---- 5. Test
+        t = client.test(prof, sleep=NOSLEEP)
+        ok(t["ok"] and t["suggest"] is None, "Test passes on a working profile")
+        control(queue=["reject_schema"])
+        t = client.test(prof, sleep=NOSLEEP)
+        ok(t["ok"] and t["suggest"] == "json_object", "Test falls back when a server refuses the JSON schema, and says so")
+        prompt_bodies = [x["body"] for x in standin.STATE["requests"]]
+        ok(all("Plant facts" not in json.dumps(b) for b in prompt_bodies), "Test sends no plant data")
+
+        # ---- 6. Generate on a dummy plant, through the API
+        db = build_plant(DUMMY)
+        api.set_database(api.DatabasePayload(plant=DUMMY))
+        st = api.ai_status()
+        ok(st["allowed"] and st["dummy"] and st["active_profile"] is None, "Generate is allowed on an example- plant")
+        cloud = {**good, "id": "standin-cloud", "label": "Stand-in (as if cloud)", "api_key_env": "STANDIN_KEY",
+                 "on_premises": False, "token_param": "max_completion_tokens"}
+        api.ai_add_profile(api.AiProfilePayload(profile=cloud))
+        ok(refused(api.ai_add_profile, api.AiProfilePayload(profile=cloud), code=409), "two profiles cannot share a name")
+        ok(refused(api.ai_start_run, api.AiRunPayload(), code=409), "Generate needs an active profile")
+        api.ai_activate_profile("standin-cloud")
+        listed = api.ai_list_profiles()
+        ok(listed["active"] == "standin-cloud" and SECRET not in json.dumps(listed),
+           "the profile list names the active profile and never holds a key")
+        standin.STATE["requests"].clear()
+        rid = api.ai_start_run(api.AiRunPayload())["run_id"]
+        runner.wait(db)
+        run = api.ai_get_run(rid)
+        ok(run["status"] == "done" and run["n_ok"] == run["n_cards"] == 13 and run["n_applied"] == 13,
+           "a cloud profile runs without asking on dummy data, and all 13 cards get a suggestion")
+        ok(run["cloud_warning_accepted"] == 0, "no warning was needed or recorded on dummy data")
+        cs = cards(db)
+        ok(len(cs) == 13 and all(c["ai_model"] and "via standin-cloud (run 1)" in c["ai_model"] for c in cs.values()),
+           "each card's ai_model names the model, profile and run")
+        ok(all(not c["human_confirmed"] and c["criterion_decoy_exists"] is None for c in cs.values()),
+           "no reviewer answer is written: the AI columns only (D26)")
+        cand = api.list_candidates()
+        src = [c["ai_source"] for c in cand]
+        ok(all(s and s["profile_label"] == "Stand-in (as if cloud)" and s["model"] == "m" and s["generated_at"]
+               for s in src), "Screen 3's cards carry the profile, model and time of their suggestion")
+        conn = store.connect(db)
+        r0 = conn.execute("SELECT * FROM ai_runs WHERE run_id = ?", (rid,)).fetchone()
+        ok(r0["system_prompt_sha256"] == hashlib.sha256(SYSTEM_PROMPT.encode()).hexdigest()
+           and r0["schema_sha256"] == schema.schema_sha256() and r0["key_source"] == "secrets file",
+           "the run records the frozen prompt's hash, the schema's hash and where the key came from")
+        first = conn.execute("SELECT asset_id FROM ai_run_items WHERE run_id = ? ORDER BY asset_id LIMIT 1",
+                             (rid,)).fetchone()[0]
+        expected = messages(asset_context(conn, first))
+        conn.close()
+        sent = [x["body"]["messages"] for x in standin.STATE["requests"]]
+        ok(expected in sent, "the model is sent exactly the frozen prompt's messages for each card")
+        blob = db.read_bytes()
+        ok(SECRET.encode() not in blob, "the key is nowhere in the plant's database")
+        ok(SECRET not in json.dumps(api.ai_list_runs()) and SECRET not in json.dumps(cand),
+           "the key is in no API answer")
+
+        # ---- 7. Generate again: D26's rules
+        ids = sorted(a for a, c in cs.items() if c["asset_type"] != "Attacker")
+        a_conf, a_hand = ids[1], ids[2]
+        c_conf = cs[a_conf]
+        api.confirm_candidate(a_conf, api.ConfirmPayload(
+            decoy_exists=c_conf["ai_suggested_decoy_exists"], attacker_reach=c_conf["ai_suggested_attacker_reach"],
+            useful_signal=c_conf["ai_suggested_useful_signal"], reliable_indicator=c_conf["ai_suggested_reliable_indicator"],
+            reason="checked against the card"))
+        conn = store.connect(db)
+        conn.execute(f"UPDATE candidate_locations SET {', '.join(c + ' = NULL' for c in store.AI_COLS)}, "
+                     "ai_reasoning = NULL, ai_model = NULL WHERE asset_id = ?", (a_hand,))
+        conn.execute("DELETE FROM ai_card_source WHERE asset_id = ?", (a_hand,))
+        conn.commit()
+        conn.close()
+        api.confirm_candidate(a_hand, api.ConfirmPayload(decoy_exists="no", reason="scored by hand first"))
+        before = cards(db)
+        rid2 = api.ai_start_run(api.AiRunPayload())["run_id"]
+        runner.wait(db)
+        after = cards(db)
+        run2 = api.ai_get_run(rid2)
+        ok(run2["n_cards"] == 12, "a second Generate scores the open cards and the hand-scored one, not the confirmed one")
+        ok(after[a_conf]["ai_model"] == before[a_conf]["ai_model"], "a confirmed card keeps the suggestion it was confirmed against")
+        ok(after[a_hand]["ai_model"] and "(run 2)" in after[a_hand]["ai_model"]
+           and after[a_hand]["criterion_decoy_exists"] == "no" and after[a_hand]["human_confirmed"] == 1,
+           "a card scored by hand gets the AI's answer beside the reviewer's, which stay as they were")
+        ok(all("(run 2)" in after[a]["ai_model"] for a in ids if a not in (a_conf,)),
+           "the open cards show the fresh run")
+        items = {i["asset_id"]: i for i in run2["items"]}
+        ok(items[a_hand]["applied"].startswith("filled"), "the run says which cards were filled beside a hand score")
+        # a third run that only the store sees: the confirmed card gets a newer answer kept in history
+        conn = store.connect(db)
+        rid3 = store.insert_run(conn, started_at=store.now(), status="done", scope="generate", profile_id="x",
+                                profile_label="x", profile_json="{}", host="h", on_premises=1, model="m",
+                                system_prompt_sha256="0", n_cards=3)
+        from src.plausibility.prompt import context_hash
+        base_item = {c: None for c in store.AI_COLS}
+        store.insert_item(conn, rid3, {"asset_id": a_conf, "asset_name": c_conf["name"],
+                                       "context_sha256": context_hash(asset_context(conn, a_conf)), "status": "ok",
+                                       **{**base_item, "ai_suggested_decoy_exists": "no"}, "generated_at": store.now()})
+        open_ids = [a for a in ids if a not in (a_conf, a_hand)]
+        store.insert_item(conn, rid3, {"asset_id": open_ids[0], "asset_name": cs[open_ids[0]]["name"],
+                                       "context_sha256": "0000000000000000", "status": "ok",
+                                       **{**base_item, "ai_suggested_decoy_exists": "no"}, "generated_at": store.now()})
+        store.insert_item(conn, rid3, {"asset_id": open_ids[1], "asset_name": cs[open_ids[1]]["name"],
+                                       "context_sha256": context_hash(asset_context(conn, open_ids[1])),
+                                       "status": "failed", **base_item, "error": "bad", "generated_at": store.now()})
+        counts = store.apply_run(conn, rid3)
+        conn.close()
+        after3 = cards(db)
+        ok(counts["kept"] == 1 and after3[a_conf]["ai_model"] == before[a_conf]["ai_model"],
+           "a newer answer for a confirmed card stays in the history only")
+        ok(counts["changed"] == 1 and after3[open_ids[0]]["ai_model"] == after[open_ids[0]]["ai_model"],
+           "an answer made from other facts is not put on the card (D30)")
+        ok(counts["cleared"] == 1 and after3[open_ids[1]]["ai_model"] is None
+           and all(after3[open_ids[1]][c] is None for c in store.AI_COLS),
+           "an open card with no usable answer shows no suggestion, not an older one")
+        cand = {c["asset_id"]: c for c in api.list_candidates()}
+        ok(cand[a_conf]["ai_source"].get("newer_run_id") == rid3, "Screen 3 is told a newer answer exists for a confirmed card")
+
+        # ---- 8. failures inside a run
+        control(queue=["500"] * 8, key=SECRET)
+        rid4 = runner.start(db, profiles.get(profiles.load(), "standin-cloud"), "retry", sleep=NOSLEEP)
+        runner.wait(db)
+        run4 = api.ai_get_run(rid4)
+        bad = [i for i in run4["items"] if i["status"] == "failed"]
+        ok(run4["status"] == "done" and bad and "500" in (bad[0]["error"] or ""),
+           "a server that keeps failing fails that card only, with the reason, and the run goes on")
+        control(queue=["length", "length"])
+        conn = store.connect(db)
+        conn.execute(f"UPDATE candidate_locations SET {', '.join(c + ' = NULL' for c in store.AI_COLS)}, "
+                     "ai_reasoning = NULL, ai_model = NULL WHERE human_confirmed = 0")
+        conn.commit()
+        conn.close()
+        rid5 = runner.start(db, profiles.get(profiles.load(), "standin-cloud"), "retry", sleep=NOSLEEP)
+        runner.wait(db)
+        it5 = api.ai_get_run(rid5)["items"]
+        ok(it5[0]["status"] == "failed" and "cut off" in it5[0]["error"] and it5[0]["attempts"] == 2,
+           "an answer cut off at the length limit is retried once, then reported in plain words")
+        ok(all(i["status"] == "ok" for i in it5[1:]), "the other cards of that run are scored")
+        control(queue=["badjson", "badjson"])
+        rid6 = runner.start(db, profiles.get(profiles.load(), "standin-cloud"), "retry", sleep=NOSLEEP)
+        runner.wait(db)
+        it6 = api.ai_get_run(rid6)["items"]
+        ok(it6[0]["status"] == "failed" and "JSON" in it6[0]["error"],
+           "an unreadable answer gets the frozen run()'s one retry, then no suggestion")
+        control(key="a-different-key")
+        conn = store.connect(db)
+        conn.execute(f"UPDATE candidate_locations SET {', '.join(c + ' = NULL' for c in store.AI_COLS)}, "
+                     "ai_reasoning = NULL, ai_model = NULL WHERE human_confirmed = 0")
+        conn.commit()
+        conn.close()
+        rid7 = runner.start(db, profiles.get(profiles.load(), "standin-cloud"), "retry", sleep=NOSLEEP)
+        runner.wait(db)
+        run7 = api.ai_get_run(rid7)
+        ok(run7["status"] == "failed" and run7["n_done"] == 1 and "refused the key" in run7["message"]
+           and SECRET not in json.dumps(run7), "a refused key stops the run after the first card, and says why")
+        control(key=SECRET, delay=0.2)
+        rid8 = runner.start(db, profiles.get(profiles.load(), "standin-cloud"), "retry", sleep=NOSLEEP)
+        import time
+        time.sleep(0.3)
+        ok(refused(api.build_plant, DUMMY, code=409), "the plant cannot be rebuilt while a run is going")
+        ok(api.ai_cancel_run(rid8)["cancelling"] == rid8, "a run can be cancelled")
+        runner.wait(db)
+        run8 = api.ai_get_run(rid8)
+        ok(run8["status"] == "cancelled" and 0 < run8["n_done"] < run8["n_cards"],
+           "a cancelled run stops before the next card and keeps what it scored")
+        control(key=SECRET)
+        ok(refused(api.ai_cancel_run, rid8, code=409), "a finished run cannot be cancelled")
+
+        # ---- 9. a run left running by a stopped backend
+        conn = store.connect(db)
+        ghost = store.insert_run(conn, started_at=store.now(), status="running", scope="generate", profile_id="x",
+                                 profile_label="x", profile_json="{}", host="h", on_premises=1, model="m",
+                                 system_prompt_sha256="0")
+        conn.close()
+        runs = {r["run_id"]: r for r in api.ai_list_runs()["runs"]}
+        ok(runs[ghost]["status"] == "interrupted", "a run left running by a stopped backend is marked interrupted")
+
+        # ---- 10. export, and the rebuild keeps the history
+        exp = Path(api.ai_export_run(rid)["file"])
+        lines = exp.read_text(encoding="utf-8").splitlines()
+        ok(exp == PLANTS_DIR / DUMMY / "ai-runs" / f"run-{rid}.jsonl" and json.loads(lines[0])["run"]["run_id"] == rid
+           and len(lines) == 14 and SECRET not in exp.read_text(), "a run exports to the plant's ai-runs folder, without the key")
+        n_runs = len(api.ai_list_runs()["runs"])
+        before = {c["asset_id"]: c for c in api.list_candidates()}
+        out = wf.build_folder(PLANTS_DIR / DUMMY, overwrite=True)
+        carried = out["report"].get("ai_history_carried") or {}
+        ok(out["ok"] and carried.get("runs") == n_runs and len(api.ai_list_runs()["runs"]) == n_runs,
+           "a rebuild keeps the whole run history")
+        cand2 = {c["asset_id"]: c for c in api.list_candidates()}
+        with_src = sum(1 for c in cand2.values() if c["ai_source"] and c["ai_source"].get("run_id"))
+        for a in cand2:
+            if (cand2[a]["ai_model"] != before[a]["ai_model"]
+                    or (cand2[a]["ai_source"] or {}).get("run_id") != (before[a]["ai_source"] or {}).get("run_id")):
+                print(f"      card {a}: before {before[a]['ai_model']!r} run "
+                      f"{(before[a]['ai_source'] or {}).get('run_id')}, after {cand2[a]['ai_model']!r} run "
+                      f"{(cand2[a]['ai_source'] or {}).get('run_id')}")
+        if with_src != carried.get("sources"):
+            print(f"      sources after {with_src}, carried {carried}, before "
+                  f"{sum(1 for c in before.values() if c['ai_source'])}, kept {len(out['report'].get('review_carried', {}).get('kept', []))}")
+        ok(all(cand2[a]["ai_model"] == before[a]["ai_model"]
+               and (cand2[a]["ai_source"] or {}).get("run_id") == (before[a]["ai_source"] or {}).get("run_id")
+               for a in cand2)
+           and with_src == carried.get("sources") == sum(1 for c in before.values() if c["ai_source"]),
+           "after a rebuild each unchanged card keeps its suggestion and its source")
+
+        # ---- 11. a real plant: the warning, and the on-premises switch
+        build_plant(REAL)
+        api.set_database(api.DatabasePayload(plant=REAL))
+        try:
+            api.ai_start_run(api.AiRunPayload())
+            ok(False, "a cloud profile on a real plant needs the warning ticked")
+        except HTTPException as e:
+            ok(e.status_code == 409 and isinstance(e.detail, dict) and e.detail["code"] == "cloud_warning"
+               and e.detail["host"] == "127.0.0.1" and e.detail["sends"],
+               "a cloud profile on a real plant needs the warning ticked, which says what is sent and where")
+        rid9 = api.ai_start_run(api.AiRunPayload(accept_cloud_warning=True))["run_id"]
+        runner.wait(PLANTS_DIR / REAL / "plant.db")
+        ok(api.ai_get_run(rid9)["cloud_warning_accepted"] == 1 and api.ai_get_run(rid9)["status"] == "done",
+           "with the tick it runs, and the run records that the warning was accepted")
+        os.environ["IDECOP_AI_ONPREM_ONLY"] = "1"
+        ok(refused(api.ai_start_run, api.AiRunPayload(accept_cloud_warning=True), code=409)
+           and refused(api.ai_test_profile, "standin-cloud", code=409),
+           "IDECOP_AI_ONPREM_ONLY refuses every profile that is not on-premises")
+        local = {**good, "id": "standin-local", "label": "Stand-in (this computer)"}
+        api.ai_add_profile(api.AiProfilePayload(profile=local))
+        api.ai_activate_profile("standin-local")
+        control(key=None)
+        rid10 = api.ai_start_run(api.AiRunPayload())["run_id"]
+        runner.wait(PLANTS_DIR / REAL / "plant.db")
+        ok(api.ai_get_run(rid10)["status"] == "done" and api.ai_get_run(rid10)["on_premises"] == 1,
+           "an on-premises profile still runs under the switch, with no warning")
+        del os.environ["IDECOP_AI_ONPREM_ONLY"]
+
+        # ---- 12. the testbed refuses, and keeps its answers
+        api.set_database(api.DatabasePayload(plant=None))
+        ok(refused(api.ai_start_run, api.AiRunPayload(), code=409), "Generate is refused on the demo plant (testbed)")
+        ok(api.ai_list_runs() == {"runs": [], "running": None} and not api.ai_status()["allowed"],
+           "the demo plant shows no runs and says why Generate is off")
+        conn = sqlite3.connect(TESTBED_DB)
+        ok(not store.has_tables(conn), "the testbed's database never gets the history tables")
+        conn.close()
+        ok(all(c["ai_source"] is None for c in api.list_candidates()),
+           "the testbed's cards keep their imported suggestions, with no profile source")
+
+        # ---- 13. editing and deleting profiles
+        api.ai_edit_profile("standin-local", api.AiProfilePayload(profile={**local, "id": "standin-local-2"}))
+        ok(api.ai_list_profiles()["active"] == "standin-local-2", "renaming the active profile keeps it active")
+        api.ai_delete_profile("standin-local-2")
+        ok(api.ai_list_profiles()["active"] is None, "deleting the active profile leaves none active")
+        api.set_database(api.DatabasePayload(plant=REAL))
+        ok(api.ai_get_run(rid10)["profile_label"] == "Stand-in (this computer)",
+           "a deleted profile's runs keep their own copy of it")
+        saved = api.ai_save_key(api.AiKeyPayload(name="ANOTHER_KEY", value="v-123456789"))
+        ok(saved == {"saved": "ANOTHER_KEY", "file": str(TMP / "secrets.env")}, "the key box writes to the secrets file and returns no key")
+
+        # ---- 14. nothing frozen or committed changed
+        api.set_database(api.DatabasePayload(plant=None))
+        ok(hashlib.sha256(TESTBED_DB.read_bytes()).hexdigest() == testbed_before, "the testbed's database is byte for byte unchanged")
+        ok(frozen_hashes() == frozen_before, "every file in Phase D's manifest still matches")
+        r = subprocess.run([sys.executable, str(ROOT / "scripts" / "tuning_freeze.py"), "check"], capture_output=True,
+                           text=True, cwd=ROOT)
+        ok(r.returncode == 0, "both freeze checks pass")
+        ig = subprocess.run(["git", "-C", str(ROOT), "check-ignore", "-q", "data/ai/profiles.json"])
+        ig2 = subprocess.run(["git", "-C", str(ROOT), "check-ignore", "-q", "data/ai/profiles.example.json"])
+        ok(ig.returncode == 0 and ig2.returncode == 1, "git ignores the live profile list and keeps the example")
+    finally:
+        api.DB_PATH = before_db
+        srv.shutdown()
+        for name in (DUMMY, REAL):
+            shutil.rmtree(PLANTS_DIR / name, ignore_errors=True)
+        shutil.rmtree(TMP, ignore_errors=True)
+    print(f"\nALL {len(passed)} AI SUGGESTION CHECKS PASSED")
+
+
+if __name__ == "__main__":
+    main()

@@ -15,6 +15,12 @@ only reads stored runs and the frozen methods; it changes no input.
 docs/04-plant-data-input.md §12). The API serves the testbed's database unless
 the IDECOP_DB setting names another or POST /database switches to a built
 plant's; with neither, it behaves exactly as before.
+
+/ai/... serves AI suggestions for plants through model profiles (D56;
+docs/04-ai-suggestions-proposal.md): the profile list, a write-only key box,
+the Test button, and Generate runs, whose answers go only into the AI columns
+and the plant's own run history. They never change a confirmed answer, and the
+testbed's database refuses them.
 """
 import importlib.util
 import os
@@ -39,6 +45,7 @@ from src.explain import ollama as explain_ollama
 from src.plant_input.build import plant_criticality
 from src.plant_input import workflow as plant_wf
 from src.plant_input.sheets import read_folder, parse_csv, check_text, to_csv, to_json, SHEETS, SheetError
+from src.ai_suggest import store as ai_store
 
 TESTBED_DB = Path(__file__).resolve().parents[2] / "data" / "deception_placement.db"
 # The database the API serves (D55, §7 (b)). The self-tests point it at a copy by
@@ -50,7 +57,7 @@ app = FastAPI(title="iDECOP-ICS API", description="intelligent Deception Plannin
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://localhost:5173"],
-    allow_methods=["GET", "POST", "PUT"],
+    allow_methods=["GET", "POST", "PUT", "DELETE"],
     allow_headers=["*"],
 )
 
@@ -172,6 +179,9 @@ def list_candidates():
         ORDER BY p.path_id, s.step_order
     """).fetchall()
     contexts = {r["asset_id"]: asset_context(conn, r["asset_id"]) for r in rows}
+    # D56: where each card's suggestion came from (profile, model, time), from the
+    # plant's own run history. Empty on the testbed, whose answers were imported.
+    sources = ai_store.card_sources(conn)
     conn.close()
 
     by_asset = {}
@@ -184,6 +194,7 @@ def list_candidates():
         d["n_paths"] = len({st["path"] for st in d["path_steps"]})
         d["context"] = contexts[d["asset_id"]]
         d["ai_hidden"] = bool(d["blind_first"] and not d["blind_confirmed_at"])
+        d["ai_source"] = None if d["blind_first"] else sources.get(d["asset_id"])
         if d["ai_hidden"]:
             for k in KEYS:
                 d[f"ai_suggested_{k}"] = None
@@ -662,6 +673,10 @@ def build_plant(name: str):
     not change (D30's context hash) and reopened for the rest."""
     if read_only(name):
         raise HTTPException(409, f"The {name} workbook is read-only here; copy it under a new name first.")
+    running = ai_runner.active_run(_folder(name) / "plant.db")
+    if running is not None:
+        raise HTTPException(409, f"AI suggestions are being generated for {name} (run {running}). "
+                                 "Wait for the run to finish, or cancel it, then build again.")
     out = plant_wf.build_folder(_folder(name), overwrite=True)
     if not out["ok"]:
         raise HTTPException(422, {"message": out.get("refused") or "The workbook has errors.", "issues": out["issues"]})
@@ -712,3 +727,237 @@ def set_database(payload: DatabasePayload):
             raise HTTPException(404, f"{payload.plant} has not been built yet")
         DB_PATH = db.resolve()
     return database_info()
+
+
+# ---------------------------------------------------------------- AI suggestions (D56)
+# docs/04-ai-suggestions-proposal.md. Profiles say how to reach a model; keys are
+# looked up by name (src/ai_suggest/keys.py) and never sent to the browser. A
+# Generate run scores a plant's cards with the frozen prompt and rules and puts the
+# answers in the AI columns only (D26's rules, src/ai_suggest/store.py).
+
+from src.ai_suggest import keys as ai_keys, profiles as ai_profiles, runner as ai_runner  # noqa: E402
+from src.ai_suggest.client import test as ai_test  # noqa: E402
+
+DUMMY_PREFIX = "example-"   # D56 item 4: dummy data, where a cloud profile runs without asking
+WHAT_IS_SENT = ["asset names and types", "zones", "connections and their protocols",
+                "every attack path through each asset", "the plant facts and each asset's profile"]
+
+
+class AiProfilePayload(BaseModel):
+    profile: dict = Field(..., description="the fields of docs/04-ai-suggestions-proposal.md §2")
+
+
+class AiKeyPayload(BaseModel):
+    name: str
+    value: str
+
+
+class AiRunPayload(BaseModel):
+    scope: str = Field("generate", description="generate | retry")
+    profile_id: str | None = Field(None, description="defaults to the active profile")
+    accept_cloud_warning: bool = False
+
+
+def _ai_data() -> dict:
+    try:
+        return ai_profiles.load()
+    except ai_profiles.ProfileError as e:
+        raise HTTPException(422, str(e))
+
+
+def _ai_save(data: dict) -> None:
+    try:
+        ai_profiles.save(data)
+    except ai_profiles.ProfileError as e:
+        raise HTTPException(422, str(e))
+
+
+def _ai_profile(data: dict, pid: str) -> dict:
+    try:
+        return ai_profiles.get(data, pid)
+    except LookupError as e:
+        raise HTTPException(404, str(e))
+
+
+def _ai_where() -> dict:
+    """What Generate may do on the loaded database (D56 items 4 and 5)."""
+    info = database_info()
+    plant = info.get("plant")
+    if info["testbed"]:
+        why = ("The demo plant (testbed) keeps its AI suggestions: they are the study's record (D56). "
+               "Load a plant to generate suggestions; a copy of the testbed's workbook works too.")
+    elif plant is None:
+        why = "Generate works on a plant built on the Plant input screen; load one first."
+    else:
+        why = None
+    return {"database": info, "plant": plant, "dummy": bool(plant and plant.lower().startswith(DUMMY_PREFIX)),
+            "allowed": why is None, "why_not": why}
+
+
+@app.get("/ai/profiles")
+def ai_list_profiles():
+    data = _ai_data()
+    return {"active": data["active"], "profiles": [ai_profiles.public(p) for p in data["profiles"]],
+            "onprem_only": ai_profiles.onprem_only(), "profiles_file": str(ai_profiles.profiles_path()),
+            "secrets_file": str(ai_keys.secrets_path())}
+
+
+@app.post("/ai/profiles")
+def ai_add_profile(payload: AiProfilePayload):
+    data = _ai_data()
+    try:
+        p = ai_profiles.validate(payload.profile)
+    except ai_profiles.ProfileError as e:
+        raise HTTPException(422, str(e))
+    if any(x["id"] == p["id"] for x in data["profiles"]):
+        raise HTTPException(409, f"A profile named {p['id']} already exists; choose another short name.")
+    data["profiles"].append(p)
+    _ai_save(data)
+    return ai_profiles.public(p)
+
+
+@app.put("/ai/profiles/{pid}")
+def ai_edit_profile(pid: str, payload: AiProfilePayload):
+    data = _ai_data()
+    _ai_profile(data, pid)
+    try:
+        p = ai_profiles.validate(payload.profile)
+    except ai_profiles.ProfileError as e:
+        raise HTTPException(422, str(e))
+    if p["id"] != pid and any(x["id"] == p["id"] for x in data["profiles"]):
+        raise HTTPException(409, f"A profile named {p['id']} already exists; choose another short name.")
+    data["profiles"] = [p if x["id"] == pid else x for x in data["profiles"]]
+    if data["active"] == pid:
+        data["active"] = p["id"]
+    _ai_save(data)
+    return ai_profiles.public(p)
+
+
+@app.delete("/ai/profiles/{pid}")
+def ai_delete_profile(pid: str):
+    """Runs already made keep their own copy of the profile, so history is not affected."""
+    data = _ai_data()
+    _ai_profile(data, pid)
+    data["profiles"] = [x for x in data["profiles"] if x["id"] != pid]
+    if data["active"] == pid:
+        data["active"] = None
+    _ai_save(data)
+    return {"deleted": pid, "active": data["active"]}
+
+
+@app.post("/ai/profiles/{pid}/activate")
+def ai_activate_profile(pid: str):
+    data = _ai_data()
+    p = _ai_profile(data, pid)
+    data["active"] = p["id"]
+    _ai_save(data)
+    return {"active": p["id"]}
+
+
+@app.post("/ai/profiles/{pid}/test")
+def ai_test_profile(pid: str):
+    """One small request that sends no plant data (src/ai_suggest/client.py, test)."""
+    p = _ai_profile(_ai_data(), pid)
+    if ai_profiles.onprem_only() and not ai_profiles.on_premises(p):
+        raise HTTPException(409, "IDECOP_AI_ONPREM_ONLY is set, so only on-premises profiles may be used.")
+    return ai_test(p)
+
+
+@app.post("/ai/secrets")
+def ai_save_key(payload: AiKeyPayload):
+    """Write-only: stores a key in the secrets file outside the repository. Nothing reads it back out."""
+    try:
+        path = ai_keys.save(payload.name, payload.value)
+    except ai_keys.KeyError_ as e:
+        raise HTTPException(422, str(e))
+    return {"saved": payload.name.strip(), "file": str(path)}
+
+
+@app.get("/ai/status")
+def ai_status():
+    """Screen 3's AI panel: the active profile, and whether Generate may run here."""
+    data = _ai_data()
+    where = _ai_where()
+    act = ai_profiles.active(data)
+    run_id = ai_runner.active_run(DB_PATH)
+    return {**where, "active_profile": ai_profiles.public(act) if act else None,
+            "onprem_only": ai_profiles.onprem_only(), "running": run_id, "sends": WHAT_IS_SENT}
+
+
+@app.post("/ai/runs", status_code=202)
+def ai_start_run(payload: AiRunPayload):
+    where = _ai_where()
+    if not where["allowed"]:
+        raise HTTPException(409, where["why_not"])
+    if payload.scope not in ("generate", "retry"):
+        raise HTTPException(422, "scope must be generate or retry")
+    data = _ai_data()
+    p = _ai_profile(data, payload.profile_id) if payload.profile_id else ai_profiles.active(data)
+    if p is None:
+        raise HTTPException(409, "No AI profile is active. Choose one on the AI profiles screen.")
+    local = ai_profiles.on_premises(p)
+    if ai_profiles.onprem_only() and not local:
+        raise HTTPException(409, f"IDECOP_AI_ONPREM_ONLY is set, so {p['label']}, which sends data to "
+                                 f"{ai_profiles.host_of(p['base_url'])}, may not be used.")
+    if p["api_key_env"] and not ai_keys.lookup(p["api_key_env"])[1]:
+        raise HTTPException(409, f"The key {p['api_key_env']} for {p['label']} was not found. Add it on the AI "
+                                 "profiles screen (Save key), then try again.")
+    if not local and not where["dummy"] and not payload.accept_cloud_warning:
+        raise HTTPException(409, {"code": "cloud_warning", "plant": where["plant"],
+                                  "host": ai_profiles.host_of(p["base_url"]), "profile": p["label"],
+                                  "sends": WHAT_IS_SENT,
+                                  "message": f"This sends {where['plant']}'s data to "
+                                             f"{ai_profiles.host_of(p['base_url'])}. Tick the box to go ahead."})
+    try:
+        run_id = ai_runner.start(DB_PATH, p, payload.scope,
+                                 warning_accepted=bool(payload.accept_cloud_warning and not local))
+    except RuntimeError as e:
+        raise HTTPException(409, str(e))
+    return {"run_id": run_id}
+
+
+@app.get("/ai/runs")
+def ai_list_runs():
+    if not DB_PATH.exists() or database_info()["testbed"]:
+        return {"runs": [], "running": None}
+    conn = ai_store.connect(DB_PATH)
+    try:
+        ai_store.mark_interrupted(conn, ai_runner.active_ids(DB_PATH))
+        return {"runs": ai_store.list_runs(conn), "running": ai_runner.active_run(DB_PATH)}
+    finally:
+        conn.close()
+
+
+@app.get("/ai/runs/{run_id}")
+def ai_get_run(run_id: int):
+    conn = ai_store.connect(DB_PATH)
+    try:
+        r = ai_store.get_run(conn, run_id)
+    finally:
+        conn.close()
+    if r is None:
+        raise HTTPException(404, f"No AI run {run_id} on this plant")
+    return r
+
+
+@app.post("/ai/runs/{run_id}/cancel")
+def ai_cancel_run(run_id: int):
+    if not ai_runner.cancel(DB_PATH, run_id):
+        raise HTTPException(409, f"Run {run_id} is not running on the loaded plant.")
+    return {"cancelling": run_id}
+
+
+@app.post("/ai/runs/{run_id}/export")
+def ai_export_run(run_id: int):
+    """Writes data/plants/<plant>/ai-runs/run-<n>.jsonl. Real plants' folders are ignored by git."""
+    where = _ai_where()
+    if not where["plant"]:
+        raise HTTPException(409, "Load a plant first.")
+    conn = ai_store.connect(DB_PATH)
+    try:
+        path = ai_store.export_run(conn, run_id, _folder(where["plant"]) / "ai-runs")
+    except LookupError as e:
+        raise HTTPException(404, str(e))
+    finally:
+        conn.close()
+    return {"file": str(path)}

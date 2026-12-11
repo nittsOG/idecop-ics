@@ -27,3 +27,8 @@ data/plants/**/*.db
 data/plants/**/build-report.json
 data/plants/**/draft-report.json
 data/plants/**/*.draft.csv
+
+# AI model profiles (D56): the live list is per machine; only the example is committed.
+# Keys never live in the repository (they go in ~/.idecop/secrets.env or the environment).
+data/ai/profiles.json
+data/ai/*.tmp
