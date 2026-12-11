@@ -48,13 +48,35 @@ def _parse(text: str) -> dict:
     return out
 
 
+def _decode(raw: bytes) -> str:
+    """The secrets file's text. UTF-8, with or without a byte-order mark, and UTF-16
+    with one (what PowerShell 5.1's > and Out-File write on Windows) are all read;
+    anything else raises UnicodeDecodeError (review finding A9)."""
+    if raw.startswith((b"\xff\xfe", b"\xfe\xff")):
+        return raw.decode("utf-16")
+    return raw.decode("utf-8-sig")
+
+
+def file_problem() -> str | None:
+    """A plain reason when the secrets file exists but cannot be read, else None."""
+    p = secrets_path()
+    try:
+        _decode(p.read_bytes())
+    except (FileNotFoundError, NotADirectoryError):
+        return None
+    except UnicodeDecodeError:
+        return (f"{p} is not readable text. Save it as UTF-8 (for example in Notepad: Save as, Encoding UTF-8), "
+                "or delete it and save the key again on the AI profiles screen.")
+    except OSError as e:
+        return f"{p} could not be read ({e.strerror or e})."
+    return None
+
+
 def read_file() -> dict:
     p = secrets_path()
     try:
-        return _parse(p.read_text(encoding="utf-8"))
-    except (FileNotFoundError, NotADirectoryError):
-        return {}
-    except OSError:
+        return _parse(_decode(p.read_bytes()))
+    except (OSError, UnicodeDecodeError):
         return {}
 
 
@@ -74,9 +96,15 @@ def lookup(name: str) -> tuple[str | None, str | None]:
 def status(name: str) -> dict:
     """What the screen may show about a key: its name and where it was found, never its value."""
     if not name:
-        return {"name": "", "needed": False, "found": False, "source": None}
+        return {"name": "", "needed": False, "found": False, "source": None, "problem": None}
     _, source = lookup(name)
-    return {"name": name, "needed": True, "found": source is not None, "source": source}
+    return {"name": name, "needed": True, "found": source is not None, "source": source,
+            "problem": None if source else file_problem()}
+
+
+def in_environment(name: str) -> bool:
+    """Whether the environment holds this name, which then wins over the secrets file."""
+    return bool((os.environ.get(name or "") or "").strip())
 
 
 def save(name: str, value: str) -> Path:
@@ -96,9 +124,12 @@ def save(name: str, value: str) -> Path:
         os.chmod(p.parent, 0o700)
     except OSError:
         pass
+    problem = file_problem()
+    if problem:
+        raise KeyError_(problem + " Nothing was written.")
     lines = []
     if p.exists():
-        for line in p.read_text(encoding="utf-8").splitlines():
+        for line in _decode(p.read_bytes()).splitlines():
             head = line.split("=", 1)[0].strip()
             if head.startswith("export "):
                 head = head[len("export "):].strip()
@@ -113,6 +144,28 @@ def save(name: str, value: str) -> Path:
         pass
     os.replace(tmp, p)
     return p
+
+
+# Text shaped like a provider's key (OpenAI sk-, Groq gsk_, Cerebras csk-, xAI xai-, Google AIza),
+# used to refuse a key pasted into a profile's own fields (review finding A8).
+_KEYLIKE = re.compile(r"(?<![A-Za-z0-9])(?:sk|gsk|csk|xai)[-_][A-Za-z0-9_\-]{12,}|(?<![A-Za-z0-9])AIza[0-9A-Za-z_\-]{30,}")
+
+
+def known_values() -> list[str]:
+    """The keys this machine holds: every value in the secrets file, and every
+    environment variable named like a key whose value is long enough to be one."""
+    out = [v for v in read_file().values() if v and len(v) >= 8]
+    for name in {n for n in os.environ if n.endswith(("_API_KEY", "_KEY", "_TOKEN"))}:
+        v = (os.environ.get(name) or "").strip()
+        if len(v) >= 16:
+            out.append(v)
+    return out
+
+
+def looks_like_key(text) -> bool:
+    """True if the text holds a known key or something shaped like one."""
+    s = str(text or "")
+    return bool(_KEYLIKE.search(s)) or any(v in s for v in known_values())
 
 
 _SHAPES = re.compile(r"(?i)(bearer\s+)[A-Za-z0-9._\-]{8,}|\b(sk|gsk|csk|xai|AIza)[A-Za-z0-9_\-]{12,}")

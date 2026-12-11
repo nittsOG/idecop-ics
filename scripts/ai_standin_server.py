@@ -8,9 +8,11 @@ nothing; they exist only to exercise the plumbing.
     python scripts/ai_standin_server.py --port 8765 [--key KEY]
 
 POST /v1/chat/completions   an answer, or the next scripted failure
-POST /control               {"queue": ["429", "500", "401", "badjson", "length", "refusal",
-                             "reject_schema"], "delay": seconds, "key": "expected key or null"}
+POST /control               {"queue": ["429", "500", "401", "422", "badjson", "length", "refusal",
+                             "reject_schema", "reject_anyof", "redirect"], "delay": seconds,
+                             "key": "expected key or null"}
 GET  /requests              the requests received so far (bodies; the Authorization header masked)
+GET|POST /v1/elsewhere      where "redirect" points; records whether a key arrived there
 
 Used by scripts/ai_suggest_selftest.py (in process) and
 scripts/ai_suggest_browser_check.cjs (as a separate process).
@@ -24,7 +26,7 @@ import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-STATE = {"queue": [], "delay": 0.0, "key": None, "requests": [], "lock": threading.Lock()}
+STATE = {"queue": [], "delay": 0.0, "key": None, "requests": [], "elsewhere": [], "lock": threading.Lock()}
 
 
 def answer_for(user_text: str) -> dict:
@@ -59,15 +61,25 @@ class Handler(BaseHTTPRequestHandler):
 
     def _send(self, code, obj, headers=None):
         data = json.dumps(obj).encode("utf-8")
-        self.send_response(code)
-        self.send_header("Content-Type", "application/json")
-        self.send_header("Content-Length", str(len(data)))
-        for k, v in (headers or {}).items():
-            self.send_header(k, v)
-        self.end_headers()
-        self.wfile.write(data)
+        try:
+            self.send_response(code)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(data)))
+            for k, v in (headers or {}).items():
+                self.send_header(k, v)
+            self.end_headers()
+            self.wfile.write(data)
+        except (BrokenPipeError, ConnectionResetError):
+            pass   # the client gave up waiting (a timeout check); nothing to report
+
+    def _elsewhere(self):
+        with STATE["lock"]:
+            STATE["elsewhere"].append({"method": self.command, "auth": bool(self.headers.get("Authorization"))})
+        return self._send(200, {"choices": [{"message": {"content": "{}"}, "finish_reason": "stop"}]})
 
     def do_GET(self):
+        if self.path.rstrip("/") == "/v1/elsewhere":
+            return self._elsewhere()
         if self.path == "/requests":
             with STATE["lock"]:
                 return self._send(200, {"requests": STATE["requests"]})
@@ -87,6 +99,8 @@ class Handler(BaseHTTPRequestHandler):
                 if body.get("clear_requests"):
                     STATE["requests"] = []
             return self._send(200, {"ok": True})
+        if self.path.rstrip("/") == "/v1/elsewhere":
+            return self._elsewhere()
         if self.path.rstrip("/") != "/v1/chat/completions":
             return self._send(404, {"error": "not found"})
         auth = self.headers.get("Authorization") or ""
@@ -104,9 +118,16 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(500, {"error": {"message": "server error"}})
         if mode == "401":
             return self._send(401, {"error": {"message": "Invalid API Key"}})
+        if mode == "422":
+            return self._send(422, {"error": {"message": "could not be followed"}})
+        if mode == "redirect":
+            port = self.server.server_address[1]
+            return self._send(302, {}, {"Location": f"http://127.0.0.1:{port}/v1/elsewhere"})
         rf = body.get("response_format") or {}
         if mode == "reject_schema" and rf.get("type") == "json_schema":
             return self._send(400, {"error": {"message": "response_format json_schema is not supported"}})
+        if mode == "reject_anyof" and rf.get("type") == "json_schema" and "anyOf" in json.dumps(rf):
+            return self._send(400, {"error": {"message": "anyOf is not supported in this schema mode"}})
         msgs = body.get("messages") or []
         user = next((m["content"] for m in msgs if m.get("role") == "user"), "")
         if '{"ok": true}' in user:

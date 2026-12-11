@@ -29,9 +29,12 @@ from datetime import datetime, timezone
 from pathlib import Path
 import sqlite3
 
+from urllib.parse import urlsplit
+
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
+from starlette.responses import JSONResponse
 
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
@@ -54,12 +57,52 @@ DB_PATH = Path(os.environ["IDECOP_DB"]).resolve() if os.environ.get("IDECOP_DB")
 
 app = FastAPI(title="iDECOP-ICS API", description="intelligent Deception Planning and Placement Optimization for Industrial Control Systems")
 
+UI_ORIGINS = ["http://localhost:5173"]
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173"],
+    allow_origins=UI_ORIGINS,
     allow_methods=["GET", "POST", "PUT", "DELETE"],
     allow_headers=["*"],
 )
+
+LOCAL_NAMES = {"127.0.0.1", "localhost", "::1"}
+
+
+class LocalOnly:
+    """The backend answers this computer's own screens only (AI suggestions review,
+    finding A1). Since D56 it can hold model keys and send a plant's data to the server
+    a profile names, so another web page must not be able to use it:
+    - a request must be addressed to 127.0.0.1, localhost or ::1 (the Host header),
+      which stops a page that points its own name at this computer (DNS rebinding);
+    - a request that changes something and comes from a web page (it has an Origin)
+      must come from the app's own page, which stops cross-site requests that need no
+      CORS preflight, such as a POST with no body.
+    Scripts, the self-tests and curl send no Origin and are not affected."""
+
+    def __init__(self, inner):
+        self.inner = inner
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] != "http":
+            return await self.inner(scope, receive, send)
+        headers = {k.decode("latin-1").lower(): v.decode("latin-1") for k, v in scope.get("headers", [])}
+        host = headers.get("host")
+        try:
+            name = (urlsplit("//" + host).hostname or "").lower() if host else ""
+        except ValueError:
+            name = "?"
+        if host and name not in LOCAL_NAMES:
+            return await JSONResponse({"detail": "This backend answers only requests addressed to 127.0.0.1 or "
+                                                 "localhost, from this computer's own screens."},
+                                      status_code=403)(scope, receive, send)
+        origin = headers.get("origin")
+        if scope.get("method") not in ("GET", "HEAD", "OPTIONS") and origin is not None and origin not in UI_ORIGINS:
+            return await JSONResponse({"detail": f"Requests from {origin} are refused; use the app at "
+                                                 f"{UI_ORIGINS[0]}."}, status_code=403)(scope, receive, send)
+        await self.inner(scope, receive, send)
+
+
+app.add_middleware(LocalOnly)
 
 
 def get_db() -> sqlite3.Connection:
@@ -90,6 +133,9 @@ class ConfirmPayload(BaseModel):
     useful_signal: str | None = Field(None, description="Intelligence yield")
     reliable_indicator: str | None = Field(None, description="Malice fidelity")
     reason: str | None = Field(None, description="Required on a blind card, with no AI suggestion, after changing an AI answer, or for any Mostly No / No answer")
+    ai_model_seen: str | None = Field(None, description="D56: the card's ai_model as the screen showed it. When sent, "
+                                      "a card whose AI suggestion changed since (a Generate run finished) is refused "
+                                      "with 409, so no card is confirmed against a suggestion nobody saw")
 
 
 class OptimizePayload(BaseModel):
@@ -224,6 +270,11 @@ def confirm_candidate(asset_id: int, payload: ConfirmPayload):
         conn.close()
         raise HTTPException(404, f"No candidate_locations row for asset_id {asset_id}")
 
+    if ("ai_model_seen" in payload.model_fields_set and not row["blind_first"]
+            and (row["ai_model"] or None) != (payload.ai_model_seen or None)):
+        conn.close()
+        raise HTTPException(409, "The AI's suggestion on this card changed after the page was loaded (a Generate run "
+                                 "finished). The card now shows the new suggestion: check it, then confirm again.")
     n_paths = conn.execute("SELECT COUNT(DISTINCT path_id) FROM attack_path_steps WHERE asset_id = ?",
                            (asset_id,)).fetchone()[0]
     answers = {k: getattr(payload, k) for k in KEYS}
@@ -756,6 +807,8 @@ class AiRunPayload(BaseModel):
     scope: str = Field("generate", description="generate | retry")
     profile_id: str | None = Field(None, description="defaults to the active profile")
     accept_cloud_warning: bool = False
+    cloud_host: str | None = Field(None, description="the host the ticked warning named; when sent, it must be "
+                                   "the active profile's host (review finding A15)")
 
 
 def _ai_data() -> dict:
@@ -849,6 +902,9 @@ def ai_delete_profile(pid: str):
 def ai_activate_profile(pid: str):
     data = _ai_data()
     p = _ai_profile(data, pid)
+    if ai_profiles.onprem_only() and not ai_profiles.on_premises(p):
+        raise HTTPException(409, f"IDECOP_AI_ONPREM_ONLY is set, so {p['label']}, which sends data to "
+                                 f"{ai_profiles.host_of(p['base_url'])}, cannot be made active.")
     data["active"] = p["id"]
     _ai_save(data)
     return {"active": p["id"]}
@@ -870,7 +926,9 @@ def ai_save_key(payload: AiKeyPayload):
         path = ai_keys.save(payload.name, payload.value)
     except ai_keys.KeyError_ as e:
         raise HTTPException(422, str(e))
-    return {"saved": payload.name.strip(), "file": str(path)}
+    name = payload.name.strip()
+    # The environment is read first, so a key of the same name set there wins (finding A17).
+    return {"saved": name, "file": str(path), "environment_wins": ai_keys.in_environment(name)}
 
 
 @app.get("/ai/status")
@@ -902,12 +960,14 @@ def ai_start_run(payload: AiRunPayload):
     if p["api_key_env"] and not ai_keys.lookup(p["api_key_env"])[1]:
         raise HTTPException(409, f"The key {p['api_key_env']} for {p['label']} was not found. Add it on the AI "
                                  "profiles screen (Save key), then try again.")
-    if not local and not where["dummy"] and not payload.accept_cloud_warning:
-        raise HTTPException(409, {"code": "cloud_warning", "plant": where["plant"],
-                                  "host": ai_profiles.host_of(p["base_url"]), "profile": p["label"],
-                                  "sends": WHAT_IS_SENT,
-                                  "message": f"This sends {where['plant']}'s data to "
-                                             f"{ai_profiles.host_of(p['base_url'])}. Tick the box to go ahead."})
+    host = ai_profiles.host_of(p["base_url"])
+    other_host = payload.cloud_host is not None and payload.cloud_host != host
+    if not local and not where["dummy"] and (not payload.accept_cloud_warning or other_host):
+        raise HTTPException(409, {"code": "cloud_warning", "plant": where["plant"], "host": host,
+                                  "profile": p["label"], "sends": WHAT_IS_SENT,
+                                  "message": (f"The active profile now sends data to {host}, not {payload.cloud_host}. "
+                                              f"Tick the box again for {host}." if other_host else
+                                              f"This sends {where['plant']}'s data to {host}. Tick the box to go ahead.")})
     try:
         run_id = ai_runner.start(DB_PATH, p, payload.scope,
                                  warning_accepted=bool(payload.accept_cloud_warning and not local))

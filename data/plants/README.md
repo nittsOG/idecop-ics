@@ -71,7 +71,9 @@ every run, because of the following.
 >
 > 1. **Prefer a model on your own hardware.** A local server (Ollama, LM Studio or vLLM) on a machine inside the
 >    plant's perimeter sends nothing outside. Set `IDECOP_AI_ONPREM_ONLY=1` before starting the backend and it
->    refuses every other profile. Open-weight models make this possible: `gpt-oss-120b`, the model recommended for
+>    refuses every other profile. A server counts as on-premises only at a private address, or when listed in
+>    `IDECOP_AI_ONPREM_HOSTS` where the backend starts; marking a cloud service on-premises on the screen does not
+>    make it one. Open-weight models make this possible: `gpt-oss-120b`, the model recommended for
 >    testing, runs on one 80 GB GPU; smaller models fit smaller machines but judge less well.
 > 2. **If you must use a cloud service, read its current terms first**, for the plan you will actually use, because
 >    free and paid plans differ:

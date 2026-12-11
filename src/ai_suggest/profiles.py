@@ -14,6 +14,8 @@ import ipaddress
 import json
 import os
 import re
+import socket
+import time
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -70,8 +72,80 @@ def address_is_local(base_url: str) -> bool:
         return False
 
 
+def declared_hosts() -> set[str]:
+    """Hosts the deployment itself declares on-premises (IDECOP_AI_ONPREM_HOSTS, comma-separated),
+    for a site whose own servers have public addresses. Set where the backend starts, not on a screen."""
+    return {h.strip().lower() for h in os.environ.get("IDECOP_AI_ONPREM_HOSTS", "").split(",") if h.strip()}
+
+
+def _inside(ip_text: str) -> bool:
+    try:
+        ip = ipaddress.ip_address(ip_text.split("%", 1)[0])
+    except ValueError:
+        return False
+    if ip.version == 6 and ip.ipv4_mapped:
+        ip = ip.ipv4_mapped
+    return ip.is_loopback or ip.is_private or ip.is_link_local
+
+
+_DNS: dict[str, tuple[float, bool]] = {}
+
+
+def host_is_inside(host: str) -> bool:
+    """A private, loopback or link-local address, or a name that resolves only to such
+    addresses (looked up at most once a minute). A public address, or a name that cannot
+    be resolved, is not."""
+    h = (host or "").lower()
+    if not h:
+        return False
+    try:
+        ipaddress.ip_address(h.split("%", 1)[0])
+        return _inside(h)
+    except ValueError:
+        pass
+    hit = _DNS.get(h)
+    if hit and time.monotonic() - hit[0] < 60:
+        return hit[1]
+    try:
+        addrs = {info[4][0] for info in socket.getaddrinfo(h, None)}
+        inside = bool(addrs) and all(_inside(a) for a in addrs)
+    except (OSError, UnicodeError):
+        inside = False
+    _DNS[h] = (time.monotonic(), inside)
+    return inside
+
+
 def on_premises(p: dict) -> bool:
-    return bool(p.get("on_premises")) if p.get("on_premises") is not None else address_is_local(p.get("base_url", ""))
+    """Whether a profile's server is on this computer or the plant's own network (D56 item 4).
+    This computer's addresses, and hosts the deployment lists in IDECOP_AI_ONPREM_HOSTS, always are.
+    A profile marked on-premises by hand counts only if its host is a private address or
+    resolves only to private addresses, so a cloud service marked on-premises by mistake still
+    needs the off-site tick and is still refused under IDECOP_AI_ONPREM_ONLY (review finding A2).
+    A profile marked off-site is off-site."""
+    flag = p.get("on_premises")
+    if flag is False:
+        return False
+    url = p.get("base_url", "")
+    if address_is_local(url) or host_of(url).lower() in declared_hosts():
+        return True
+    return bool(flag) and host_is_inside(host_of(url))
+
+
+def address_inside(base_url: str) -> bool:
+    """Whether the address itself is this computer, a private network address or a host the
+    deployment lists, whatever the profile's own flag says. Plain http:// may carry a key
+    only to such an address (review finding A7)."""
+    h = host_of(base_url).lower()
+    return address_is_local(base_url) or h in declared_hosts() or host_is_inside(h)
+
+
+def on_premises_note(p: dict) -> str | None:
+    """Why a profile marked on-premises by hand still counts as off-site, in plain words."""
+    if p.get("on_premises") is True and not on_premises(p):
+        return (f"Marked on-premises, but {host_of(p.get('base_url', ''))} is not a private network address, "
+                "so it counts as off-site. A site whose own servers have public addresses lists them in "
+                "IDECOP_AI_ONPREM_HOSTS where the backend starts.")
+    return None
 
 
 def _num(value, name, lo, hi, integer=False, allow_none=False):
@@ -94,7 +168,7 @@ def validate(raw: dict) -> dict:
     """The profile, cleaned and complete, or ProfileError with a plain reason."""
     if not isinstance(raw, dict):
         raise ProfileError("A profile must be an object.")
-    unknown = set(raw) - set(FIELDS) - {"key", "on_premises_effective", "host"}
+    unknown = set(raw) - set(FIELDS) - {"key", "on_premises_effective", "on_premises_note", "host"}
     if unknown:
         raise ProfileError(f"Unknown field(s): {', '.join(sorted(unknown))}.")
     p = copy.deepcopy(DEFAULTS)
@@ -147,13 +221,20 @@ def validate(raw: dict) -> dict:
     if len(json.dumps(p["extra_body"])) > 4000:
         raise ProfileError("Extra settings are too long.")
     p["notes"] = str(p["notes"] or "")[:500]
+    # Profiles hold no secrets (proposal §3): refuse a key pasted into any of their own fields,
+    # which would otherwise reach the profile file, the browser and each run's record (finding A8).
+    for field, text in (("server address", p["base_url"]), ("model name", p["model"]), ("label", p["label"]),
+                        ("extra settings", json.dumps(p["extra_body"])), ("notes", p["notes"])):
+        if keys.looks_like_key(text):
+            raise ProfileError(f"The {field} seems to hold an API key. A profile holds only the key's name "
+                               "(for example GROQ_API_KEY); save the key itself with Save key.")
     return {k: p[k] for k in FIELDS}
 
 
 def public(p: dict) -> dict:
     """A profile as the screen sees it: no key, but whether one was found and where."""
     return {**p, "host": host_of(p["base_url"]), "on_premises_effective": on_premises(p),
-            "key": keys.status(p.get("api_key_env", ""))}
+            "on_premises_note": on_premises_note(p), "key": keys.status(p.get("api_key_env", ""))}
 
 
 def _initial() -> dict:

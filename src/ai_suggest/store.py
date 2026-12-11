@@ -16,7 +16,10 @@ carried over:
 3. a card whose facts changed since the answer was made (D30's context hash)
    gets nothing from it;
 4. an open card the run could not score is left with no suggestion, so an older
-   answer cannot pre-fill it.
+   answer cannot pre-fill it. A card where the run stopped on a profile error (a
+   refused key, an unknown model or a refused setting) was never answered by the
+   model, so it keeps what it had, like the cards the run never reached (review
+   finding A4).
 A blind card (D26) is never touched; plants have none (D55).
 """
 from __future__ import annotations
@@ -159,20 +162,27 @@ def insert_item(conn, run_id: int, item: dict) -> None:
     conn.commit()
 
 
-def apply_run(conn, run_id: int) -> dict:
-    """Put a finished run's answers on the cards, by the four rules above, in one transaction."""
+def apply_run(conn, run_id: int, leave=()) -> dict:
+    """Put a finished run's answers on the cards, by the four rules above, in one transaction.
+    `leave` names cards where the run stopped on a profile error; they are left as they were.
+    The transaction takes the write lock before its first read (BEGIN IMMEDIATE), so a card
+    confirmed meanwhile on Screen 3 waits for it instead of making it fail (finding A3)."""
+    leave = set(leave or ())
     counts = {"applied": 0, "filled": 0, "kept": 0, "changed": 0, "cleared": 0, "not_applied": 0}
     items = conn.execute("SELECT * FROM ai_run_items WHERE run_id = ? ORDER BY asset_id", (run_id,)).fetchall()
     run = conn.execute("SELECT * FROM ai_runs WHERE run_id = ?", (run_id,)).fetchone()
     tag = f"{run['model_reported'] or run['model']} via {run['profile_id']} (run {run_id})"
     try:
         conn.commit()
-        conn.execute("BEGIN")
+        conn.execute("BEGIN IMMEDIATE")
         for it in items:
             aid = it["asset_id"]
             card = conn.execute("SELECT * FROM candidate_locations WHERE asset_id = ?", (aid,)).fetchone()
             name = conn.execute("SELECT name FROM assets WHERE asset_id = ?", (aid,)).fetchone()
-            if card is None or name is None or name[0] != it["asset_name"]:
+            if aid in leave:
+                verdict, key = ("not applied: the run stopped here on a profile error before the model answered, "
+                                "so the card keeps what it had"), "not_applied"
+            elif card is None or name is None or name[0] != it["asset_name"]:
                 verdict, key = "not applied: the card no longer exists", "changed"
             elif card["blind_first"]:
                 verdict, key = "not applied: blind card", "not_applied"
@@ -248,15 +258,20 @@ def card_sources(conn) -> dict:
                    r.on_premises, json_extract(r.profile_json, '$.cost') AS cost, i.generated_at
             FROM ai_card_source s JOIN ai_runs r ON r.run_id = s.run_id
             JOIN candidate_locations cl ON cl.asset_id = s.asset_id AND cl.ai_model IS NOT NULL
-            LEFT JOIN ai_run_items i ON i.run_id = s.run_id AND i.asset_id = s.asset_id"""):
+            LEFT JOIN ai_run_items i ON i.run_id = s.run_id AND i.asset_name = s.asset_name"""):
         # A source is named only while the card still shows a suggestion: if the
         # suggestion was cleared by any other route, no stale source is shown.
         out[r["asset_id"]] = {"run_id": r["run_id"], "profile_id": r["profile_id"], "profile_label": r["profile_label"],
                               "model": r["model_reported"] or r["model"], "host": r["host"],
                               "on_premises": bool(r["on_premises"]), "cost": r["cost"],
                               "generated_at": r["generated_at"]}
-    for r in conn.execute("""SELECT asset_id, MAX(run_id) AS run_id FROM ai_run_items
-                             WHERE status = 'ok' AND applied LIKE 'kept:%' GROUP BY asset_id"""):
+    # A newer answer kept out of a confirmed card: matched by the asset's name, since a
+    # rebuild can renumber assets, and named only while the card is still confirmed, since
+    # a rebuild reopens a card whose facts changed (review finding A13).
+    for r in conn.execute("""SELECT a.asset_id, MAX(i.run_id) AS run_id
+                             FROM ai_run_items i JOIN assets a ON a.name = i.asset_name
+                             JOIN candidate_locations cl ON cl.asset_id = a.asset_id AND cl.human_confirmed = 1
+                             WHERE i.status = 'ok' AND i.applied LIKE 'kept:%' GROUP BY a.asset_id"""):
         src = out.get(r["asset_id"])
         if src is None or r["run_id"] > src["run_id"]:
             out.setdefault(r["asset_id"], {})["newer_run_id"] = r["run_id"]

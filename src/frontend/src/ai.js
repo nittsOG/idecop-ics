@@ -49,6 +49,7 @@ export const COST_LABEL = { free: "free", paid: "paid", local: "local" };
 export function keyLine(key) {
   if (!key?.needed) return "No key needed";
   if (key.found) return `Key ${key.name} found (${key.source})`;
+  if (key.problem) return `Key ${key.name} not found: ${key.problem}`;
   return `Key ${key.name} not found — add it with Save key below`;
 }
 
@@ -64,7 +65,9 @@ export const STATUS_LABEL = {
 export const CAUTION = [
   ["Prefer a model on your own hardware.",
     "A local server (Ollama, LM Studio or vLLM) on a machine inside the plant's perimeter sends nothing "
-    + "outside. Setting IDECOP_AI_ONPREM_ONLY=1 before starting the backend makes it refuse every other profile."],
+    + "outside. Setting IDECOP_AI_ONPREM_ONLY=1 before starting the backend makes it refuse every other profile. "
+    + "A server counts as on-premises only at a private address, or when listed in IDECOP_AI_ONPREM_HOSTS; "
+    + "marking a cloud service on-premises here does not make it one."],
   ["If you must use a cloud service, read its current terms first,",
     "for the plan you will actually use: does it train on what you send; can people read it; how long is it "
     + "kept, and can that be switched off; where are the servers, and is there a data processing agreement "

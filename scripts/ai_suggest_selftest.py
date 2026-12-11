@@ -69,7 +69,7 @@ def control(**kw):
 
 
 NOSLEEP = lambda s: None  # noqa: E731
-DUMMY, REAL = "example-ai-selftest", "ai-selftest-real"
+DUMMY, REAL, REVIEW = "example-ai-selftest", "ai-selftest-real", "example-ai-selftest-review"
 SECRET = "sk-selftest-SECRET-0123456789abcdef"
 
 
@@ -95,6 +95,240 @@ def frozen_hashes():
     m = json.loads((ROOT / "data" / "freeze" / "manifest.json").read_text())
     files = m.get("files", m)
     return {p: hashlib.sha256((ROOT / p).read_bytes()).hexdigest() for p in files}
+
+
+def asgi(method, path, headers):
+    """One request through the whole app, middleware included, without a server."""
+    import asyncio
+    sent = []
+
+    async def receive():
+        return {"type": "http.request", "body": b"", "more_body": False}
+
+    async def send(m):
+        sent.append(m)
+    scope = {"type": "http", "asgi": {"version": "3.0"}, "http_version": "1.1", "method": method, "path": path,
+             "raw_path": path.encode(), "query_string": b"", "root_path": "", "scheme": "http",
+             "headers": [(k.lower().encode(), v.encode()) for k, v in headers.items()],
+             "server": ("127.0.0.1", 8000), "client": ("127.0.0.1", 50000)}
+    asyncio.run(api.app(scope, receive, send))
+    return next(m["status"] for m in sent if m["type"] == "http.response.start")
+
+
+def review_checks(base):
+    """One check or more per finding of docs/04-ai-suggestions-review.md that changed code."""
+    import threading
+    import time
+    from src.plausibility.prompt import context_hash
+    # A1: only this computer's own screens
+    ok(asgi("GET", "/ai/status", {"host": "rebind.example.net:8000"}) == 403
+       and asgi("GET", "/ai/status", {"host": "127.0.0.1:8000"}) == 200
+       and asgi("GET", "/health", {"host": "localhost:8000"}) == 200,
+       "A1: a request addressed to another name (DNS rebinding) is refused; 127.0.0.1 and localhost answer")
+    ok(asgi("POST", "/ai/profiles/none-such/activate", {"host": "127.0.0.1:8000", "origin": "https://other.example"}) == 403
+       and asgi("POST", "/ai/profiles/none-such/activate", {"host": "127.0.0.1:8000", "origin": "http://localhost:5173"}) == 404
+       and asgi("POST", "/ai/profiles/none-such/activate", {"host": "127.0.0.1:8000"}) == 404,
+       "A1: a change sent from another web page is refused; the app's own page and scripts are not")
+    # A2: on-premises means a private address
+    g = profiles.validate({"id": "g", "base_url": "https://8.8.8.8/v1", "model": "m", "on_premises": True})
+    ok(not profiles.on_premises(g) and "counts as off-site" in profiles.public(g)["on_premises_note"],
+       "A2: a public server marked on-premises still counts as off-site, and the screen says why")
+    os.environ["IDECOP_AI_ONPREM_HOSTS"] = "8.8.8.8"
+    ok(profiles.on_premises(g) and profiles.public(g)["on_premises_note"] is None,
+       "A2: a host the deployment lists in IDECOP_AI_ONPREM_HOSTS counts as on-premises")
+    del os.environ["IDECOP_AI_ONPREM_HOSTS"]
+    ok(profiles.on_premises(profiles.validate({"id": "l", "base_url": "http://10.1.2.3:8000/v1", "model": "m",
+                                                "on_premises": True})), "A2: a private address marked on-premises is")
+    # A8: no key in a profile's own fields
+    for field, val in (("extra_body", {"api_token": "gsk_" + "a1B2c3D4e5F6g7H8i9J0"}), ("notes", "key " + SECRET),
+                       ("base_url", "https://api.example.com/sk-" + "proj1234567890abcdef/v1")):
+        try:
+            profiles.validate({"id": "k", "base_url": "https://api.example.com/v1", "model": "m", field: val})
+            ok(False, f"A8: a key pasted into the {field} is refused")
+        except profiles.ProfileError as e:
+            ok("API key" in str(e) and SECRET not in str(e), f"A8: a key pasted into the {field} is refused")
+    # A9: secrets files written by Windows tools
+    sec = TMP / "secrets.env"
+    keep = sec.read_bytes()
+    for enc in ("utf-8-sig", "utf-16"):
+        sec.write_bytes("A9_KEY=a9-value-123456\r\n".encode(enc))
+        ok(keys.lookup("A9_KEY") == ("a9-value-123456", "secrets file"), f"A9: a secrets file saved as {enc} is read")
+    sec.write_bytes(b"\x80\x81 A9_KEY=x")
+    st = keys.status("A9_KEY")
+    ok(not st["found"] and "not readable text" in st["problem"], "A9: an unreadable secrets file is named, not a crash")
+    try:
+        keys.save("A9_KEY", "v-123456789")
+        ok(False, "A9: Save key leaves an unreadable secrets file alone")
+    except keys.KeyError_:
+        ok(sec.read_bytes() == b"\x80\x81 A9_KEY=x", "A9: Save key leaves an unreadable secrets file alone")
+    sec.write_bytes(keep)
+
+    prof = profiles.validate({"id": "rv", "base_url": base, "model": "m", "api_key_env": "STANDIN_KEY"})
+    control(key=SECRET)
+    # A6: no redirect
+    standin.STATE["elsewhere"].clear()
+    control(queue=["redirect"], key=SECRET)
+    try:
+        client.chat(prof, [{"role": "user", "content": "x"}], sleep=NOSLEEP)
+        ok(False, "A6: a redirect is not followed")
+    except client.TransportError as e:
+        ok(e.fatal and "redirected" in str(e) and not standin.STATE["elsewhere"],
+           "A6: a redirect is not followed, so the key never reaches another address")
+    # A7: no key over plain http off this computer
+    n = len(standin.STATE["requests"])
+    try:
+        client.chat({**prof, "base_url": "http://api.example.invalid/v1"}, [{"role": "user", "content": "x"}], sleep=NOSLEEP)
+        ok(False, "A7: a key is never sent unencrypted off this computer")
+    except client.TransportError as e:
+        ok(e.fatal and "unencrypted" in str(e) and len(standin.STATE["requests"]) == n,
+           "A7: a key is never sent unencrypted off this computer")
+    # A10: 422 fails one answer; a timeout says so
+    control(queue=["422"], key=SECRET)
+    try:
+        client.chat(prof, [{"role": "user", "content": "x"}], sleep=NOSLEEP)
+        ok(False, "A10: a 422 fails that answer only")
+    except client.TransportError as e:
+        ok(not e.fatal and e.status == 422, "A10: a 422 fails that answer only, and the run goes on")
+    control(delay=0.6, key=SECRET)
+    try:
+        client.chat({**prof, "timeout_s": 0.2}, [{"role": "user", "content": "x"}], sleep=NOSLEEP)
+        ok(False, "A10: a timeout is worded as a timeout")
+    except client.TransportError as e:
+        ok("did not answer within 0.2 s" in str(e), "A10: a timeout is worded as a timeout, not as an unreachable server")
+    control(key=SECRET)
+    # A5: Test uses the real answer schema
+    control(queue=["reject_anyof"], key=SECRET)
+    t = client.test(prof, sleep=NOSLEEP)
+    sent = [r["body"] for r in standin.STATE["requests"][-2:]]
+    ok(t["suggest"] == "json_object" and "anyOf" in json.dumps(sent[0].get("response_format")),
+       "A5: Test sends the real answer schema, so a server that refuses it is caught by Test, not by Generate")
+
+    # Plant-level findings, on a plant of their own
+    db = build_plant(REVIEW)
+    api.set_database(api.DatabasePayload(plant=REVIEW))
+    api.ai_add_profile(api.AiProfilePayload(profile={"id": "rv-run", "label": "Review", "base_url": base, "model": "m",
+                                                     "api_key_env": "STANDIN_KEY", "on_premises": False}))
+    api.ai_activate_profile("rv-run")
+    rid = api.ai_start_run(api.AiRunPayload())["run_id"]
+    runner.wait(db)
+    first = min(cards(db))
+    had = cards(db)[first]["ai_model"]
+    # A4: a refused key keeps the first card's suggestion
+    control(key="another-key")
+    rid2 = api.ai_start_run(api.AiRunPayload())["run_id"]
+    runner.wait(db)
+    it = {i["asset_id"]: i for i in api.ai_get_run(rid2)["items"]}
+    ok(cards(db)[first]["ai_model"] == had and it[first]["applied"].startswith("not applied: the run stopped here"),
+       "A4: a run stopped by a refused key leaves the first card's earlier suggestion as it was")
+    control(key=SECRET)
+    # A11: Cancel ends the waits between retries at once
+    control(queue=["500"] * 40, key=SECRET)
+    t0 = time.monotonic()
+    rid3 = runner.start(db, profiles.get(profiles.load(), "rv-run"), "generate")
+    time.sleep(0.5)
+    api.ai_cancel_run(rid3)
+    runner.wait(db, timeout=30)
+    r3 = api.ai_get_run(rid3)
+    ok(r3["status"] == "cancelled" and time.monotonic() - t0 < 5 and cards(db)[first]["ai_model"] == had,
+       "A11: Cancel stops a run during its waits at once, and the card in progress keeps its suggestion")
+    control(key=SECRET)
+    # A3: a card confirmed while a run puts its answers on the cards
+    gate, inside = threading.Event(), threading.Event()
+    real = store.context_hash
+
+    def held(ctx):
+        inside.set()
+        gate.wait(5)
+        return real(ctx)
+    store.context_hash = held
+    try:
+        rid4 = api.ai_start_run(api.AiRunPayload())["run_id"]
+        inside.wait(20)
+        other = sorted(cards(db))[3]
+        res = {}
+        th = threading.Thread(target=lambda: res.update(c=api.confirm_candidate(
+            other, api.ConfirmPayload(decoy_exists="no", reason="scored by hand during the run"))))
+        th.start()
+        time.sleep(0.4)
+        gate.set()
+        th.join(20)
+        runner.wait(db)
+    finally:
+        store.context_hash = real
+    r4 = api.ai_get_run(rid4)
+    ok(r4["status"] == "done" and r4["n_applied"] > 0 and res.get("c", {}).get("human_confirmed") == 1,
+       "A3: a card confirmed while a run's answers go onto the cards waits its turn, and the run is not lost")
+    # A12: nothing to ask
+    for a, c in cards(db).items():
+        if not c["human_confirmed"]:
+            api.confirm_candidate(a, api.ConfirmPayload(
+                decoy_exists=c["ai_suggested_decoy_exists"], attacker_reach=c["ai_suggested_attacker_reach"],
+                useful_signal=c["ai_suggested_useful_signal"],
+                reliable_indicator=c["ai_suggested_reliable_indicator"], reason="accepted"))
+    n_runs = len(api.ai_list_runs()["runs"])
+    try:
+        api.ai_start_run(api.AiRunPayload())
+        ok(False, "A12: a run with nothing to ask is refused")
+    except HTTPException as e:
+        ok(e.status_code == 409 and "Nothing to ask" in e.detail and len(api.ai_list_runs()["runs"]) == n_runs,
+           "A12: a run with nothing to ask is refused in plain words and not recorded")
+    # A13: the newer-answer note follows the card and only while it is confirmed
+    conn = store.connect(db)
+    name = conn.execute("SELECT name FROM assets WHERE asset_id = ?", (first,)).fetchone()[0]
+    rk = store.insert_run(conn, started_at=store.now(), status="done", scope="generate", profile_id="x", profile_label="x",
+                          profile_json="{}", host="h", on_premises=1, model="m", system_prompt_sha256="0", n_cards=1)
+    store.insert_item(conn, rk, {"asset_id": first, "asset_name": name, "context_sha256": context_hash(asset_context(conn, first)),
+                                 "status": "ok", **{c: None for c in store.AI_COLS}, "ai_suggested_decoy_exists": "no",
+                                 "generated_at": store.now()})
+    store.apply_run(conn, rk)
+    conn.close()
+    ok({c["asset_id"]: c for c in api.list_candidates()}[first]["ai_source"].get("newer_run_id") == rk,
+       "A13: a confirmed card says a newer answer was kept out")
+    f = PLANTS_DIR / REVIEW / "asset_profiles.csv"
+    import csv
+    import io
+    rows = list(csv.DictReader(io.StringIO(f.read_text(encoding="utf-8-sig"))))
+    for row in rows:
+        if row["name"] == name:
+            row["role"] += " (changed by the self-test)"
+    buf = io.StringIO()
+    w = csv.DictWriter(buf, fieldnames=list(rows[0]), lineterminator="\n")
+    w.writeheader()
+    w.writerows(rows)
+    f.write_text(buf.getvalue(), encoding="utf-8")
+    assert wf.build_folder(PLANTS_DIR / REVIEW, overwrite=True)["ok"]
+    after = {c["asset_id"]: c for c in api.list_candidates()}
+    reopened = after[first]   # only its profile text changed, so its number is the same
+    ok(not reopened["human_confirmed"] and not (reopened["ai_source"] or {}).get("newer_run_id"),
+       "A13: after a rebuild reopens the card, it no longer says it was confirmed")
+    # A14: no confirmation against a suggestion the screen never showed
+    cs = cards(db)
+    target = next(a for a, c in cs.items() if not c["human_confirmed"])
+    ok(refused(api.confirm_candidate, target, api.ConfirmPayload(decoy_exists="no", reason="r",
+                                                                 ai_model_seen="an older suggestion"), code=409),
+       "A14: a card whose suggestion changed since the screen loaded is refused, not confirmed")
+    out = api.confirm_candidate(target, api.ConfirmPayload(decoy_exists="no", reason="r",
+                                                           ai_model_seen=cs[target]["ai_model"]))
+    ok(out["human_confirmed"] == 1, "A14: with the suggestion it showed, the card is confirmed as before")
+    # A15, A16, A17 on a plant that is not an example
+    build_plant(REAL)
+    api.set_database(api.DatabasePayload(plant=REAL))
+    try:
+        api.ai_start_run(api.AiRunPayload(accept_cloud_warning=True, cloud_host="api.other.example"))
+        ok(False, "A15: a tick given for another host is not accepted")
+    except HTTPException as e:
+        ok(e.status_code == 409 and e.detail["code"] == "cloud_warning" and "Tick the box again" in e.detail["message"],
+           "A15: a tick given for another host is not accepted")
+    os.environ["IDECOP_AI_ONPREM_ONLY"] = "1"
+    ok(refused(api.ai_activate_profile, "rv-run", code=409), "A16: under IDECOP_AI_ONPREM_ONLY an off-site profile cannot be made active")
+    del os.environ["IDECOP_AI_ONPREM_ONLY"]
+    os.environ["A17_KEY"] = "from-the-environment-1"
+    ok(api.ai_save_key(api.AiKeyPayload(name="A17_KEY", value="from-the-box-123"))["environment_wins"] is True
+       and api.ai_save_key(api.AiKeyPayload(name="A17_OTHER", value="from-the-box-456"))["environment_wins"] is False,
+       "A17: Save key says when the environment's key of that name is used first")
+    del os.environ["A17_KEY"]
+    blob = db.read_bytes() + (PLANTS_DIR / REAL / "plant.db").read_bytes()
+    ok(SECRET.encode() not in blob, "the key is still nowhere in either plant's database")
 
 
 def main():
@@ -146,7 +380,8 @@ def main():
         ok(text.count("STANDIN_KEY=") == 1 and SECRET in text, "saving a key again replaces it")
         if os.name == "posix":
             ok(stat.S_IMODE((TMP / "secrets.env").stat().st_mode) == 0o600, "the secrets file is readable by its owner only")
-        ok(keys.status("STANDIN_KEY") == {"name": "STANDIN_KEY", "needed": True, "found": True, "source": "secrets file"},
+        ok(keys.status("STANDIN_KEY") == {"name": "STANDIN_KEY", "needed": True, "found": True, "source": "secrets file",
+                                          "problem": None},
            "the key's status names where it is, never its value")
         ok(SECRET not in keys.mask(f"Bearer {SECRET} and {SECRET}") and "***" in keys.mask(f"x {SECRET}"),
            "keys are masked out of any text")
@@ -471,7 +706,11 @@ def main():
         ok(api.ai_get_run(rid10)["profile_label"] == "Stand-in (this computer)",
            "a deleted profile's runs keep their own copy of it")
         saved = api.ai_save_key(api.AiKeyPayload(name="ANOTHER_KEY", value="v-123456789"))
-        ok(saved == {"saved": "ANOTHER_KEY", "file": str(TMP / "secrets.env")}, "the key box writes to the secrets file and returns no key")
+        ok(saved == {"saved": "ANOTHER_KEY", "file": str(TMP / "secrets.env"), "environment_wins": False},
+           "the key box writes to the secrets file and returns no key")
+
+        # ---- 15. the review's findings (docs/04-ai-suggestions-review.md), each fixed
+        review_checks(base)
 
         # ---- 14. nothing frozen or committed changed
         api.set_database(api.DatabasePayload(plant=None))
@@ -488,7 +727,7 @@ def main():
     finally:
         api.DB_PATH = before_db
         srv.shutdown()
-        for name in (DUMMY, REAL):
+        for name in (DUMMY, REAL, REVIEW):
             shutil.rmtree(PLANTS_DIR / name, ignore_errors=True)
         shutil.rmtree(TMP, ignore_errors=True)
     print(f"\nALL {len(passed)} AI SUGGESTION CHECKS PASSED")

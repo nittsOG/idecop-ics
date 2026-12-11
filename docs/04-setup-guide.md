@@ -258,7 +258,7 @@ With the backend and the frontend running (§4, §5), click **Plant input**. The
 
 **Use it:**
 1. Load an example plant: **Plant input** → choose `example-90001` → **Build** → **Load this plant**.
-2. Open **Plausibility Review**. The AI panel at the top names the active profile. Click **Generate suggestions** and watch the progress line; each card takes a few seconds. **Cancel** stops after the card in progress and keeps what was scored.
+2. Open **Plausibility Review**. The AI panel at the top names the active profile. Click **Generate suggestions** and watch the progress line; each card takes a few seconds. **Cancel** stops before the next request (a request already sent is let finish) and keeps what was scored.
 3. When the run finishes, each open card shows the AI's answers and a line such as "Suggested by GPT-OSS 120B on Groq (free) · model openai/gpt-oss-120b · 12 Dec 2026, 15:42 IST · run 1". Check each card, change what you disagree with, write a reason where asked, and **Confirm**.
 4. Click **Generate fresh suggestions** at any time for a new run: open cards get the new answers, confirmed cards keep the one they were confirmed against. **Retry cards without a suggestion** asks again only about cards whose answer failed. **Run history** lists every run, and **Save a copy** writes a run to `data/plants/<plant>/ai-runs/` (ignored by git).
 
@@ -266,10 +266,11 @@ With the backend and the frontend running (§4, §5), click **Plant input**. The
 - **Free-tier limits.** Groq's free tier limits requests and tokens per minute and per day. When a limit is reached, the backend waits as Groq asks and carries on; a card that still fails shows no suggestion, so press **Retry cards without a suggestion** later. *Likely, not measured:* one run on example-90001's 13 cards uses some tens of thousands of tokens.
 - **Other models.** **Add profile** takes any OpenAI-compatible server: its address, the model's name and the *name* of its key. A local server such as Ollama (`http://127.0.0.1:11434/v1`) needs no key and sends nothing off your computer. **Test** tells you, step by step, what works.
 - **The testbed** (the demo plant) keeps the suggestions it already has, which are part of the study's record; Generate is switched off there. To try Generate on the testbed's network, copy its workbook under a name that starts with `example-`.
-- **On-premises only.** Start the backend with `IDECOP_AI_ONPREM_ONLY=1` and it refuses every profile that is not on your own computer or marked as on-premises.
+- **On-premises only.** Start the backend with `IDECOP_AI_ONPREM_ONLY=1` and it refuses every profile that is not on-premises. On-premises means this computer, a server you mark on-premises whose address is private (for example `192.168.80.1` or a name that resolves to one), or a host listed in `IDECOP_AI_ONPREM_HOSTS` (comma-separated) where the backend starts. A cloud service marked on-premises by mistake still counts as off-site, and the screen says so.
+- **Only this computer's screens.** The backend answers requests addressed to `127.0.0.1` or `localhost` only, and accepts changes only from the app's own page (`http://localhost:5173`), so another web page cannot use it to reach your keys. Scripts and curl are unaffected.
 - **Where things are kept.** Profiles: `data/ai/profiles.json` (ignored by git; `IDECOP_AI_PROFILES` names another file). Keys: the environment, then `~/.idecop/secrets.env` (`IDECOP_SECRETS_FILE` names another file). Runs: in the plant's own `plant.db`; a rebuild keeps them.
 
-**Checked.** `uv run python scripts/ai_suggest_selftest.py` (84 checks) and `node scripts/ai_suggest_browser_check.cjs` (22 checks, both servers running) use a stand-in model server, so they need no key, no network and no GPU. The browser check puts your profile list back as it was and never writes your own secrets file (it checks the key box only when the backend was started with `IDECOP_SECRETS_FILE` in the temporary folder).
+**Checked.** `uv run python scripts/ai_suggest_selftest.py` (113 checks) and `node scripts/ai_suggest_browser_check.cjs` (25 checks, both servers running) use a stand-in model server, so they need no key, no network and no GPU. The browser check puts your profile list back as it was and never writes your own secrets file (it checks the key box only when the backend was started with `IDECOP_SECRETS_FILE` in the temporary folder).
 
 ---
 

@@ -146,6 +146,19 @@ async function openScreen(page, label) {
     await form.getByRole("button", { name: "Cancel" }).click();
     consoleErrors.push(...consoleErrors.splice(seen).filter((m) => !/status of 422/.test(m)));
 
+    // review finding A2: a public server marked on-premises says it still counts as off-site
+    await api("/ai/profiles", { method: "POST", body: JSON.stringify({ profile: {
+      id: `${PID}-onprem`, label: "Marked on-premises", base_url: "https://8.8.8.8/v1", model: "m", on_premises: true } }) });
+    await openScreen(page, "AI profiles");
+    const marked = page.locator(`[data-profile="${PID}-onprem"]`);
+    await marked.waitFor();
+    ok(/counts as off-site/.test(await marked.locator("[data-onprem-note]").innerText())
+       && /off this computer, to 8\.8\.8\.8/.test(await marked.innerText()),
+       "a public server marked on-premises is shown as off-site, with the reason");
+    await api(`/ai/profiles/${PID}-onprem`, { method: "DELETE" });
+    await openScreen(page, "AI profiles");
+    await card.waitFor();
+
     await card.getByRole("button", { name: "Test" }).click();
     await card.locator(".aip-test-title").waitFor({ timeout: 15000 });
     ok(/Works/.test(await card.locator(".aip-test").innerText()), "Test reaches the model and reports that it works");
@@ -203,6 +216,21 @@ async function openScreen(page, label) {
                   "the cards show the second run");
     ok(true, "pressing Generate again makes a fresh run and the cards show it");
 
+    // review finding A11: Cancel says it was pressed, and the run stops
+    await fetch(`http://127.0.0.1:${STANDIN_PORT}/control`, {
+      method: "POST", body: JSON.stringify({ queue: [], delay: 1.0, key: null }),
+    });
+    await panel.getByRole("button", { name: "Generate fresh suggestions" }).click();
+    await page.locator(".aip-progress").waitFor({ timeout: 5000 });
+    await page.locator(".aip-progress").getByRole("button", { name: "Cancel" }).click();
+    await page.locator("[data-cancelling]").waitFor({ timeout: 5000 });
+    await page.locator("[data-last-run='3']").waitFor({ timeout: 30000 });
+    ok(/cancelled/.test(await page.locator("[data-last-run]").innerText()),
+       "Cancel says it was pressed, and the run ends cancelled");
+    await fetch(`http://127.0.0.1:${STANDIN_PORT}/control`, {
+      method: "POST", body: JSON.stringify({ queue: [], delay: 0.15, key: null }),
+    });
+
     // ---- a plant that is not an example: the off-site tick
     await api("/database", { method: "POST", body: JSON.stringify({ plant: REAL }) });
     await openScreen(page, "Plausibility Review");
@@ -224,6 +252,10 @@ async function openScreen(page, label) {
     ok(/demo plant \(testbed\) keeps the AI suggestions/.test(await page.locator("[data-ai-panel]").innerText())
        && (await page.getByRole("button", { name: /Generate/ }).count()) === 0,
        "the demo plant (testbed) explains why it has no Generate button");
+    const imported = page.locator(".ai-source[data-imported]");
+    ok((await imported.count()) > 0
+       && /Suggested by Qwen\/Qwen3-14B.*\(imported, before AI profiles\)/.test(await imported.first().innerText()),
+       "the demo plant's cards say their suggestions were imported, before AI profiles (review finding A18)");
 
     // ---- delete the profile
     await openScreen(page, "AI profiles");

@@ -106,7 +106,7 @@ function ProfileForm({ initial, isNew, onSaved, onCancel }) {
             <option value="local">local</option>
           </select>
         </Field>
-        <Field label="Where it runs" hint="Decides whether a real plant's data would leave your site.">
+        <Field label="Where it runs" hint="Decides whether a real plant's data would leave your site. On-premises counts only for a private network address; a cloud service stays off-site.">
           <select value={f.on_premises} onChange={set("on_premises")}>
             <option value="auto">Work it out from the address (this computer = on-premises)</option>
             <option value="yes">On-premises: a server inside the plant's own network</option>
@@ -225,6 +225,7 @@ function ProfileCard({ p, active, onprem, onChanged, onEdit, onDuplicate, onKey 
           Sends each card's facts off this computer, to {p.host}.
         </p>
       )}
+      {p.on_premises_note && <p className="aip-bad" data-onprem-note="yes">{p.on_premises_note}</p>}
       <p className={`aip-key${p.key.needed && !p.key.found ? " aip-bad" : ""}`}>
         {keyLine(p.key)}
         {p.key.needed && !p.key.found && (
@@ -264,7 +265,11 @@ function KeyBox({ name, setName, files, onSaved }) {
     try {
       const r = await call("/ai/secrets", { method: "POST", body: JSON.stringify({ name, value }) });
       setValue("");
-      setMsg(`Saved ${r.saved} in ${r.file}. It is not shown again; to change it, save a new one.`);
+      setMsg(`Saved ${r.saved} in ${r.file}. It is not shown again; to change it, save a new one.`
+        + (r.environment_wins
+          ? ` Note: ${r.saved} is also set in the environment the backend started with, which is used first;`
+            + " remove it there and restart the backend for this key to be used."
+          : ""));
       onSaved();
     } catch (e) {
       setError(e.message);

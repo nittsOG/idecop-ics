@@ -176,12 +176,20 @@ function CandidateCard({ candidate, onSaved }) {
     try {
       const body = Object.fromEntries(CRITERIA.map(([k]) => [k, answers[k]]));
       body.reason = reason.trim() || null;
+      // D56: the suggestion this card showed. If a Generate run has changed it since the page
+      // loaded, the backend refuses (409) and the cards reload, so nothing is confirmed against
+      // a suggestion nobody saw (review finding A14).
+      if (!candidate.blind_first) body.ai_model_seen = candidate.ai_model ?? null;
       const res = await fetch(`${API}/candidates/${candidate.asset_id}/confirm`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body),
       });
       const data = await res.json().catch(() => ({}));
+      if (res.status === 409) {
+        onSaved();
+        throw new Error(data.detail ?? "This card changed; check it again.");
+      }
       if (!res.ok) throw new Error(data.detail ?? `Server returned ${res.status}`);
       setEdits({});
       onSaved();
@@ -257,14 +265,19 @@ function CandidateCard({ candidate, onSaved }) {
       )}
       {!candidate.ai_hidden && candidate.ai_reasoning && (
         <div className="ai-block">
-          {src?.run_id && (
+          {src?.run_id ? (
             <p className="ai-source" title={candidate.ai_model ?? undefined}>
               Suggested by {src.profile_label} · model {src.model} · {when(src.generated_at)} · run {src.run_id}
               {src.on_premises ? "" : ` · sent to ${src.host}`}
             </p>
-          )}
+          ) : candidate.ai_model ? (
+            // A suggestion with no run record: the demo plant's, imported before AI profiles (proposal §9).
+            <p className="ai-source" data-imported="yes">
+              Suggested by {candidate.ai_model} (imported, before AI profiles)
+            </p>
+          ) : null}
           <p className="ai-label">
-            AI suggestion{candidate.ai_model && !src?.run_id ? ` (${candidate.ai_model})` : ""}
+            AI suggestion
             {candidate.blind_first
               ? " — shown after your blind confirmation. Your first answers below are kept as given; a later change alters only the final answers"
               : ""}

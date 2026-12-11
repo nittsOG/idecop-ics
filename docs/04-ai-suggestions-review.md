@@ -41,3 +41,31 @@ Severity: **High**: a key or a plant's data can leave the machine without the us
 | A22 | Info | The key box is a password field; a browser's password manager may offer to save what is pasted there (*unconfirmed*: headless Chromium shows no such prompt). The user can decline; no change. | — | `AIProfiles.jsx:283-284` |
 
 **Severity count:** 0 high, 2 medium, 16 low, 4 info. No finding changes a confirmed answer or lets an unconfirmed suggestion reach the optimiser: D26 holds in every probe.
+
+## 3. Fixes
+
+*Added by the fix commit, after every finding above was recorded (2baee01). Each fix has a check of its own in `scripts/ai_suggest_selftest.py` (section 15, "the review's findings") or `scripts/ai_suggest_browser_check.cjs`.*
+
+| # | Fix | Check |
+|---|---|---|
+| A1 | `LocalOnly` in `src/api/main.py`, for every endpoint: a request must be addressed to `127.0.0.1`, `localhost` or `::1` (else 403), and a request that changes something and carries an `Origin` must come from the app's page, `http://localhost:5173` (else 403). Scripts, the self-tests and curl send no `Origin` and are unaffected; the screens work as before. | Self-test: rebinding host refused, local hosts answer; a POST from another origin refused, from the app's page and from a script reaches the handler. All five browser checks' screens still work. |
+| A2 | `on_premises()`: this computer's addresses always count; a profile marked on-premises counts only if its host is a private, loopback or link-local address, or a name that resolves only to such addresses; hosts listed in `IDECOP_AI_ONPREM_HOSTS` (set where the backend starts, never on a screen) count too. A profile marked off-site stays off-site. The profile list carries `on_premises_note`, shown on the AI profiles screen and Screen 3's panel. | Self-test: `https://8.8.8.8/v1` marked on-premises counts as off-site with the note; with `IDECOP_AI_ONPREM_HOSTS=8.8.8.8` it counts; `10.1.2.3` marked on-premises counts. Browser: the note shows. |
+| A3 | `apply_run` takes the write lock before its first read (`BEGIN IMMEDIATE`), so a confirmation waits a moment instead of failing the run. | Self-test: a card confirmed while a run's answers go on is saved, and the run ends "done" with its answers applied. |
+| A4 | The card where a run stops on a profile error (refused key, unknown model, refused setting, redirect, plain-http key) is left as it was, like the cards the run never reached: "not applied: the run stopped here on a profile error before the model answered". This reads rule 4 ("an open card the run could not score") as a card the model was asked about; see the D56 addition. | Self-test: after a good run, a run with a wrong key leaves the first card's suggestion. |
+| A5 | Test sends the real answer schema with the profile's own settings and a made-up answer to copy (no plant data), and checks the reply with the frozen `parse_output()` and `derive()`. | Self-test: a server that refuses `anyOf` makes Test fall back to `json_object` and say so. |
+| A6 | The client never follows a redirect: it stops with "*host* redirected the request to …; the key was not sent there". | Self-test: nothing reaches the redirect's target. |
+| A7 | A key is sent over `http://` only to this computer, a private address or a listed host; otherwise the request stops before it is made, asking for the `https://` address. | Self-test: no request is made. |
+| A8 | `validate()` refuses a profile whose address, model name, label, extra settings or notes hold a known key or text shaped like one (`sk-`, `gsk_`, `csk-`, `xai-`, `AIza…`). | Self-test: three fields refused, without the key in the message. |
+| A9 | The secrets file is read as UTF-8 with or without a byte-order mark, or UTF-16 with one; an unreadable file is named in plain words in the key's status, and Save key refuses to overwrite it. | Self-test: both encodings read; an unreadable file reported and left alone. |
+| A10 | 422 fails that one answer and the run goes on; 413 is worded plainly; a timeout reads "*host* did not answer within *n* s, the profile's timeout". | Self-test: 422 not fatal; timeout wording. |
+| A11 | Cancel is checked before every request, and the waits between retries end at once on Cancel; a card cut short by Cancel is left as it was. The panel shows "Cancelling: the request already sent is let finish, then the run stops." | Self-test: Cancel during retry waits ends the run within seconds, the card keeping its suggestion. Browser: the Cancelling line, then "cancelled". |
+| A12 | A Generate or Retry with no card to ask is refused (409) in plain words and not recorded. | Self-test. |
+| A13 | The "newer AI answer" note is matched by asset name and shown only while the card is confirmed; the source line's time is matched by name too. | Self-test: after a rebuild reopens the card, no note. |
+| A14 | Screen 3 sends the suggestion it showed (`ai_model_seen`); if a run has changed it since, the backend refuses (409), the cards reload and the card says why. Optional, so other callers are unaffected. | Self-test: refused with an older suggestion, confirmed with the one shown. |
+| A15 | Screen 3 sends the host its tick named (`cloud_host`); a different host is refused with the warning again. | Self-test. |
+| A16 | `POST /ai/profiles/{id}/activate` is refused (409) for an off-site profile under `IDECOP_AI_ONPREM_ONLY`. | Self-test. |
+| A17 | Save key answers `environment_wins`, and the screen says the environment's key is used first. | Self-test. |
+| A18 | A card with a suggestion but no run record reads "Suggested by *model* (imported, before AI profiles)", as proposal §9 says. | Browser: on the demo plant. |
+| A19–A22 | No change (Info). | — |
+
+**Checks after the fixes** (all pass): `ai_suggest_selftest.py` 113/113 (84 before), `ai_suggest_browser_check.cjs` 25/25 (22 before), `plant_input_selftest.py` 96/96, `plant_input_browser_check.cjs` 35/35, `explain_selftest.py` 40/40, `screen2_selftest.py` 41/41; `tuning_freeze.py check` passes for both manifests, so no frozen file changed. Still not tried against a real model service: that is the user's run with a Groq key.

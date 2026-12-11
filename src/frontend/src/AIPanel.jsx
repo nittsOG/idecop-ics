@@ -90,6 +90,7 @@ export default function AIPanel({ onNavigate, onFinished }) {
   const [warning, setWarning] = useState(null);
   const [error, setError] = useState(null);
   const [busy, setBusy] = useState(false);
+  const [cancelling, setCancelling] = useState(false);
   const finished = useRef(onFinished);
   finished.current = onFinished;
 
@@ -118,6 +119,7 @@ export default function AIPanel({ onNavigate, onFinished }) {
         if (r.status === "running") setRunning(r);
         else {
           setRunning(null);
+          setCancelling(false);
           refresh();
           finished.current?.();
         }
@@ -133,9 +135,10 @@ export default function AIPanel({ onNavigate, onFinished }) {
     setWarning(null);
     setBusy(true);
     try {
-      const r = await call("/ai/runs", {
-        method: "POST", body: JSON.stringify({ scope, accept_cloud_warning: tick }),
-      });
+      // The tick names a host; the backend checks it is still the active profile's (finding A15).
+      const body = { scope, accept_cloud_warning: tick };
+      if (tick && status?.active_profile) body.cloud_host = status.active_profile.host;
+      const r = await call("/ai/runs", { method: "POST", body: JSON.stringify(body) });
       setRunning({ run_id: r.run_id, n_done: 0, n_cards: 0, status: "running" });
       setTick(false);
     } catch (e) {
@@ -149,6 +152,7 @@ export default function AIPanel({ onNavigate, onFinished }) {
   async function cancel() {
     try {
       await call(`/ai/runs/${runId}/cancel`, { method: "POST" });
+      setCancelling(true);
     } catch (e) {
       setError(e.message);
     }
@@ -194,7 +198,8 @@ export default function AIPanel({ onNavigate, onFinished }) {
         </p>
         {change}
       </div>
-      {keyMissing && <p className="aip-bad">{keyLine(p.key)} on the AI profiles screen.</p>}
+      {keyMissing && <p className="aip-bad">{keyLine(p.key)}{p.key.problem ? "" : " on the AI profiles screen."}</p>}
+      {p?.on_premises_note && <p className="aip-bad">{p.on_premises_note}</p>}
       {blocked && (
         <p className="aip-bad">
           This computer allows on-premises models only (IDECOP_AI_ONPREM_ONLY), so this profile cannot be used.
@@ -222,7 +227,9 @@ export default function AIPanel({ onNavigate, onFinished }) {
           {running.n_cards
             ? `Asking the AI about card ${Math.min(running.n_done + 1, running.n_cards)} of ${running.n_cards}…`
             : "Starting…"}{" "}
-          <button className="btn aip-small" onClick={cancel}>Cancel</button>
+          {cancelling
+            ? <span className="meta" data-cancelling="yes">Cancelling: the request already sent is let finish, then the run stops.</span>
+            : <button className="btn aip-small" onClick={cancel}>Cancel</button>}
         </p>
       ) : (
         <div className="aip-actions">

@@ -9,8 +9,10 @@ a remote model needs:
   connection error would end the whole run; here each card is scored by its own
   call to run(), and a connection error fails that card only, with the reason;
 - a refused key, an unknown model or a refused setting stops the run after the
-  card where it happened, so a wrong profile does not go through every card;
-- Cancel stops before the next card.
+  card where it happened, so a wrong profile does not go through every card; that
+  card keeps what it had, like the cards the run never reached (review finding A4);
+- Cancel stops before the next request, also during the waits between retries
+  (finding A11); a request already sent is let finish, and its card is left as it was.
 When the run ends, its answers are put on the cards by store.apply_run(). Progress
 records "scored" or "no usable answer" per card, never the answer itself.
 """
@@ -25,7 +27,7 @@ from pathlib import Path
 from src.plausibility.prompt import SYSTEM_PROMPT, asset_context, run as frozen_run
 
 from . import keys, store
-from .client import TransportError, chat
+from .client import Cancelled, TransportError, chat
 from .profiles import host_of, on_premises
 from .schema import answer_schema, schema_sha256
 
@@ -75,6 +77,10 @@ def start(db: Path, profile: dict, scope: str, *, warning_accepted: bool = False
             store.ensure_tables(conn)
             store.mark_interrupted(conn)
             cards = store.cards_for(conn, scope)
+            if not cards:   # finding A12: no empty run in the history
+                raise RuntimeError("Nothing to ask the AI: every card is confirmed and already has a suggestion."
+                                   if scope == "generate" else
+                                   "Every card already has a suggestion, so there is nothing to retry.")
             _, key_source = keys.lookup(profile.get("api_key_env") or "")
             run_id = store.insert_run(
                 conn, started_at=store.now(), status="running", scope=scope, profile_id=profile["id"],
@@ -100,19 +106,26 @@ def _work(db: Path, run_id: int, profile: dict, cards: list[int], cancel_ev: thr
     tag = f"{profile['model']} via {profile['id']} (run {run_id})"
     n_ok = n_failed = n_done = 0
     status, message, reported = "done", None, None
+    leave = []   # cards a profile error stopped at: they keep what they had (finding A4)
+    cancelled = ("cancelled", "Cancelled before every card was scored; the scored ones were kept.")
+
+    def nap(seconds):
+        # The waits between retries end at once on Cancel (finding A11); tests pass their own sleep.
+        if sleep is not None:
+            sleep(seconds)
+        else:
+            cancel_ev.wait(seconds)
+
     try:
         for aid in cards:
             if cancel_ev.is_set():
-                status, message = "cancelled", "Cancelled before every card was scored; the scored ones were kept."
+                status, message = cancelled
                 break
             ctx = asset_context(conn, aid)
             meta = []
 
             def generate(messages, _meta=meta):
-                kwargs = {"schema": schema}
-                if sleep is not None:
-                    kwargs["sleep"] = sleep
-                r = chat(profile, messages, **kwargs)
+                r = chat(profile, messages, schema=schema, sleep=nap, stop=cancel_ev.is_set)
                 _meta.append(r)
                 return r["content"] if not r.get("refusal") else ""
 
@@ -150,6 +163,10 @@ def _work(db: Path, run_id: int, profile: dict, cards: list[int], cancel_ev: thr
                         "completion_tokens": None, "model_reported": None, "generated_at": store.now()}
                 if e.fatal:
                     fatal = keys.mask(str(e))
+                    leave.append(aid)
+            except Cancelled:
+                status, message = cancelled
+                break
             store.insert_item(conn, run_id, item)
             n_done += 1
             n_ok += item["status"] == "ok"
@@ -159,7 +176,7 @@ def _work(db: Path, run_id: int, profile: dict, cards: list[int], cancel_ev: thr
             if fatal:
                 status, message = "failed", f"Stopped after {ctx['name']}: {fatal}"
                 break
-        counts = store.apply_run(conn, run_id)
+        counts = store.apply_run(conn, run_id, leave=leave)
         if message is None:
             message = (f"{n_ok} of {len(cards)} card(s) scored"
                        + (f", {n_failed} without a usable answer" if n_failed else "")
