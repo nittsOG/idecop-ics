@@ -4,6 +4,8 @@
 
 *Revised the same evening (user, 18:47 UTC): "colab was temporary we can just remove that part and replace it with the ai model", and a request for a free model API suited to the task. The Colab job-file route is removed, and §5 recommends a free API from a comparison of six services' own pages.*
 
+*Revised again (user, 19:06 UTC): "since we are testing on dummy data there is no problem with this issue, as for the real plant we will [add] some cautions in documentation and md file about this issue about carefully selecting the ai model". Choice 4 is answered: cloud models are fine on dummy and example data. §8.1 is the caution for real plants, and §12 plans it into the user documents and the deployment notes.*
+
 Confidence markers: **verified** (read in the code or in the primary page, `sources.md` #1106–#1135), **likely** (reasoned, not tested), **unconfirmed**.
 
 ---
@@ -30,9 +32,9 @@ FastAPI backend (src/api/main.py)  ──  new module src/ai_suggest/
 Model server (cloud or local)  — chosen by the active profile
 ```
 
-**Recommended free model (§5).** **`openai/gpt-oss-120b` on Groq's free tier.** It is a strong open-weight reasoning model (117B parameters, Apache 2.0), Groq enforces the answer's JSON shape exactly for it, and Groq's service agreement forbids training on what you send. **Backup:** the same model on Cerebras, which keeps nothing you send, but whose free offer is a one-time $5 credit for 30 days that needs a card. **The catch:** any cloud service receives the plant's map. Fine for the example plants; a real plant should use the same open model on its own hardware.
+**Recommended free model (§5).** **`openai/gpt-oss-120b` on Groq's free tier.** It is a strong open-weight reasoning model (117B parameters, Apache 2.0), Groq enforces the answer's JSON shape exactly for it, and Groq's service agreement forbids training on what you send. **Backup:** the same model on Cerebras, which keeps nothing you send, but whose free offer is a one-time $5 credit for 30 days that needs a card. **The catch:** any cloud service receives the plant's map. Fine for the dummy and example plants, as you decided; for a real plant, §8.1's caution applies, and the same open model can run on the plant's own hardware.
 
-**What you decide (§11).** Seven choices, each with a recommendation. The ones that matter most: whether a cloud profile may be used on plant data (recommended: yes, with a warning tick every run, plus an on-premises-only switch for a real deployment); that the demo plant keeps its existing answers and refuses Generate (recommended); and whether you review example-90001 by hand first and press Generate after (recommended, because it then gives a blind comparison on all 13 cards).
+**What you decide (§11).** Seven choices, each with a recommendation; you have answered one (cloud models are fine on dummy data, with a written caution for real plants, §8.1). The others that matter most: that the demo plant keeps its existing answers and refuses Generate (recommended); and whether you review example-90001 by hand first and press Generate after (recommended, because it then gives a blind comparison on all 13 cards).
 
 **Effort.** About **2.2 weekend-units** of build work (range 1.8 to 3; *likely*), including tests, an independent review and the documents. On plant-input's record (four weekend-units built in a day), that is one to two days of thread work. Your own time: about 15 minutes of decisions, 15 minutes to make a Groq key and press Test, then the Screen 3 review you already owe. It fits inside plant-input's window (ends Friday 18 December) and leaves 19–29 December for the thesis before the guide's review on 30 December.
 
@@ -236,9 +238,28 @@ Progress messages say only "scored" or "no usable answer" per card, never the an
 `04-deployment-requirements.md` §6 says a plant's inputs are "a target map" and that "no cloud service touches any of it, including the plausibility-assist step, which must move on-premises or be done manually". The brief (§8) prefers a local open model with "no paid API dependency in the core project". The proposal keeps both as the deployment rule and lets the prototype offer the choice you asked for:
 
 - **Every profile shows where the data goes.** A profile that is not on-premises carries a "sends data off this machine" badge.
-- **A warning before a cloud run.** Generate with such a profile on a plant shows what is sent (asset names and types, zones, connections, attack paths, plant facts) and to which host, and needs a tick each run; the tick is recorded in `ai_runs`. §5's table says what each free service does with it.
+- **A warning before a cloud run on a real plant.** On dummy data, meaning the plants whose folder name starts with `example-` (give a copy of the testbed such a name to count it), Generate runs without asking, as the user decided. On any other plant, Generate with such a profile shows what is sent (asset names and types, zones, connections, attack paths, plant facts) and to which host, points to §8.1's caution, and needs a tick each run; the tick is recorded in `ai_runs`. §5's table says what each free service does with the data.
 - **An on-premises-only switch.** `IDECOP_AI_ONPREM_ONLY=1` makes the backend refuse every profile that is not on-premises. A deployment that follows §6 sets it; §6 would say so.
 - **No paid dependency.** Nothing requires a paid service: the recommended profile is free, a local server always works, and Screen 3 works with no AI at all, as now.
+
+### 8.1 Caution for a real plant: choose the AI model carefully
+
+This text goes, in these words or close to them, into the operator's guide (`data/plants/README.md`), the setup guide's new AI profiles section, `04-deployment-requirements.md` §6, and the help text of the AI profiles screen (§12).
+
+> **Before you use an AI model on a real plant's data**
+>
+> When you press Generate, the backend sends each card's facts to the model the active profile names: asset names and types, zones, connections, every attack path through the asset, and the plant facts. Together these are a map of the plant for an attacker (`04-deployment-requirements.md` §6). Testing on dummy data needs no care. A real plant does.
+>
+> 1. **Prefer a model on your own hardware.** A local server (Ollama, LM Studio or vLLM) on a machine inside the plant's perimeter sends nothing outside. Set `IDECOP_AI_ONPREM_ONLY=1` and the backend refuses every other profile. Open-weight models make this possible: `gpt-oss-120b`, the model recommended for testing, runs on one 80 GB GPU; smaller models fit smaller machines but judge less well.
+> 2. **If you must use a cloud service, read its current terms first**, for the plan you will actually use, because free and paid plans differ:
+>    - Does it **train** on what you send? Some free tiers do (on 11 December 2026, Gemini's free tier and Mistral's Experiment plan).
+>    - Can **people read** it? Gemini's free tier allows human review.
+>    - How long is it **kept**, and can that be switched off (for example Groq's Zero Data Retention)?
+>    - Where are the **servers**, and is there a **data processing agreement** that your organisation can sign?
+> 3. **Never use a free tier that trains on inputs or allows human review for a real plant.**
+> 4. **Get approval.** The plant's security owner decides, under the site's own policy (IEC 62443 or its equivalent), whether this data may leave the site, and to whom.
+> 5. **Terms change.** Check them again before each new use. Each run records the profile and host it used (§7), so you can show afterwards where the data went.
+> 6. **The AI never decides.** Whatever model you choose, a person confirms every card, and only confirmed answers reach the optimiser (D26).
 
 ---
 
@@ -277,7 +298,7 @@ Progress messages say only "scored" or "no usable answer" per card, never the an
 | 1 | Build this design | as proposed · with changes · not now | **As proposed**: it reuses the frozen prompt and checks, so every model is held to the same rules. |
 | 2 | First model | Groq `gpt-oss-120b` (free) · Cerebras `gpt-oss-120b` ($5 trial, card) · another from §5 · a local server | **Groq `gpt-oss-120b`**, with Cerebras as backup (§5). The local Ollama profile ships in the examples, switched off, since you would rather not run the local model. |
 | 3 | Where keys live | environment + secrets file outside the repo, with a write-only box on screen · the same without the box · environment only | **With the box**: on Windows, setting environment variables is fiddly; the key still never leaves the secrets file. |
-| 4 | Cloud profiles on plant data | allowed with a warning tick each run, plus the on-premises switch · only on `example-*` plants · never | **Allowed with the tick**: it is your choice, as you asked, and the switch keeps §6 enforceable for a real deployment. |
+| 4 | Cloud profiles on plant data | **Answered by you (19:06 UTC):** cloud models are fine on dummy and example data; real plants get a written caution (§8.1) | Built as: no prompt on dummy data; on any other plant a warning tick each run; the on-premises-only switch for a deployment; §8.1's caution in the documents. |
 | 5 | The demo plant (testbed) | keep its existing answers, Generate refused · allow new runs into history only | **Keep and refuse**: its answers are the study's record and its cards are all confirmed. |
 | 6 | Order for example-90001 | review by hand now, Generate after · wait for Generate, then review with suggestions | **By hand first**: the review does not wait for the build, and the AI's answers then appear beside yours on all 13 cards, a blind comparison for the thesis. |
 | 7 | Scope | AI suggestions only · also the Explain button | **Suggestions only**: the explanation's model is declared and frozen (D43, `src/explain/ollama.py`), and its counted run is done. |
@@ -292,7 +313,7 @@ Progress messages say only "scored" or "no usable answer" per card, never the an
 | OpenAI-compatible adapter: structured output modes, transport retries, error messages, tests against a stand-in server | 0.3 |
 | Runner and storage: background run, progress, cancel, history tables, the apply rules, rebuild carry, export | 0.5 |
 | Screens: Screen 3's panel and card line, the AI profiles screen | 0.6 |
-| Self-test and browser-check additions, freeze checks, an independent review (as for plant-input), documents (D56, specification, `02-ai-role.md`, architecture, setup guide, deployment §6, README, the thesis draft) | 0.5 |
+| Self-test and browser-check additions, freeze checks, an independent review (as for plant-input), documents (D56, specification, `02-ai-role.md`, architecture, setup guide, deployment §6, README, the thesis draft), with §8.1's caution in the operator's guide, the setup guide, deployment §6 and the AI profiles screen | 0.5 |
 | **Total** | **about 2.2** (range 1.8 to 3) |
 
 **Confidence.** The build estimate is *likely*: the pieces are small and the hard part, the prompt and its checks, exists. How well gpt-oss-120b, or any model, scores the cards is *unconfirmed* until it is tried. Groq's free-tier limits are *unconfirmed* and can make a run slow.
