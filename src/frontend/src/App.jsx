@@ -3,6 +3,7 @@ import Dashboard from "./Dashboard.jsx";
 import PlausibilityReview from "./PlausibilityReview.jsx";
 import SensitivitySweep from "./SensitivitySweep.jsx";
 import PlantInput from "./PlantInput.jsx";
+import { TESTBED_LABEL, TESTBED_TIP } from "./messages.js";
 
 // The three screens of 02-prototype-architecture.md §3: the Dashboard (Screen 1),
 // the sensitivity sweep (Screen 2, D46) and the Plausibility Review (Screen 3),
@@ -35,8 +36,9 @@ export default function App() {
           <button key={key} onClick={() => setScreen(key)} aria-pressed={screen === key}>{s.label}</button>
         ))}
         {database && (
-          <span className="db-badge" style={{ marginLeft: "auto", fontSize: 12, color: database.testbed ? "#555" : "#0F6E56" }}>
-            Data: {database.testbed ? "the testbed" : `plant ${database.plant ?? database.path}`}
+          <span className="db-badge" title={database.testbed ? TESTBED_TIP : database.path}
+                style={{ marginLeft: "auto", fontSize: 12, color: database.testbed ? "#555" : "#0F6E56" }}>
+            Loaded: {database.testbed ? TESTBED_LABEL : database.plant ?? database.path}
           </span>
         )}
       </nav>

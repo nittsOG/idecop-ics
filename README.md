@@ -170,7 +170,7 @@ The frontend's two commands stay on separate lines because Windows PowerShell 5.
 
 `python scripts/review_io.py restore data/review/plausibility_review.csv` rebuilds the review on a fresh database. Run `python scripts/review_io.py check data/review/plausibility_review.csv` first, before deleting anything: it runs the same checks and changes nothing.
 
-**A plant's own data (D55).** On the **Plant input** screen, copy the template or the testbed, enter the plant on the graph, draft the profiles, generate the paths and click **Build**, then **Use this plant in the other screens**. Or, from the command line, with the steps in `data/plants/README.md`:
+**A plant's own data (D55).** On the **Plant input** screen, copy the template or the testbed, enter the plant on the graph, draft the profiles, generate the paths and click **Build**, then **Load this plant**. Or, from the command line, with the steps in `data/plants/README.md`:
 
 ```bash
 python scripts/plant_import.py check data/plants/<plant>       # the sheets' checks

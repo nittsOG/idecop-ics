@@ -30,7 +30,7 @@ The full rules are in `docs/04-plant-data-input.md`.
 2. **New plant** (copies `template/`) or **Copy** (copies the open plant). Name it with letters, digits and hyphens.
 3. On the **Map**: **Add zone**, select a zone and **Add asset**, then **Connect** and click two assets. Click anything to edit it in the side panel. Fix whatever the **Checks** list shows.
 4. **Plant facts**, then **Asset profiles** → **Draft empty profiles** (edit them: the drafts describe the testbed's products), then **Attack paths** → **Generate paths** (review them).
-5. **Build**, then **Use this plant in the other screens**. Check that the top bar says "Data: plant <name>" (a restart of the backend returns it to the testbed), then review every card in the Plausibility Review and run the Dashboard.
+5. **Build**, then **Load this plant**. Check that the top bar says "Loaded: <name>" (a restart of the backend returns it to the demo plant, the testbed), then review every card in the Plausibility Review and run the Dashboard.
 
 ## Steps on the command line
 

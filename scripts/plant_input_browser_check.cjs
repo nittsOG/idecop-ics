@@ -84,7 +84,10 @@ async function waitChecks(page, re, what) {
     await page.goto(UI);
     await page.waitForSelector('[data-asset="PLC-01"]', { timeout: 15000 });
     ok(await page.locator(".db-note").count() === 0, "the Dashboard opens on the testbed, with no plant note");
-    ok(/Data: the testbed/.test(await page.locator(".db-badge").innerText()), "every screen names its database: the testbed (F7)");
+    ok(/Loaded: demo plant \(testbed\)/.test(await page.locator(".db-badge").innerText()),
+       "every screen names what is loaded: the demo plant, the testbed (F7)");
+    ok(/built-in demo plant/.test(await page.locator(".db-badge").getAttribute("title") ?? ""),
+       "the top bar says what the testbed is, in its tooltip");
 
     await page.getByRole("button", { name: "Plant input" }).click();
     await page.getByLabel("Plant").selectOption("testbed");
@@ -130,7 +133,7 @@ async function waitChecks(page, re, what) {
     await page.getByRole("button", { name: "Draft empty profiles" }).click();
     await page.waitForSelector(".pi-message");
     const drafted = await page.locator(".pi-message").innerText();
-    ok(/describe the testbed's equipment, so rewrite them for this plant/.test(drafted),
+    ok(/describe the demo plant's \(testbed's\) equipment, so rewrite them for this plant/.test(drafted),
        "the screen says the drafts must be replaced with the plant's own text");
     // The new HMI forwards to no historian, so the template's 'what it runs' is left blank and
     // named, not written with a gap (review finding F2); the engineer writes it.
@@ -150,12 +153,14 @@ async function waitChecks(page, re, what) {
        "the build counts the new asset, its connection and its decoy card");
     ok(/\d+ asset descriptions are still the tool's sample text/.test(built), "the build says how many profiles are still the drafts");
 
-    await page.locator(".pi-build").getByRole("button", { name: "Use this plant in the other screens" }).click();
+    await page.locator(".pi-build").getByRole("button", { name: "Load this plant", exact: true }).click();
     await page.waitForFunction((n) => document.querySelector(".pi-db strong")?.innerText === n, PLANT, { timeout: 10000 })
       .catch(() => {});
     ok((await page.locator(".pi-db strong").innerText()) === PLANT, "the other screens now use the new plant");
-    ok((await page.locator(".db-badge").innerText()).includes(`plant ${PLANT}`),
+    ok((await page.locator(".db-badge").innerText()).includes(`Loaded: ${PLANT}`),
        "the top bar names the plant at once, before another screen is opened");
+    ok(await page.locator(".pi-db").getByRole("button", { name: "Load demo plant (testbed)" }).count() === 1,
+       "once a plant is loaded, a button loads the demo plant (testbed) again");
     ok(await page.locator(".pi-build").getByRole("button", { name: "Open Plausibility Review" }).count() === 1,
        "once switched, the build's next step is a button to the Plausibility Review");
 
@@ -181,7 +186,10 @@ async function waitChecks(page, re, what) {
     ok(await page.locator("h1", { hasText: "Plausibility review" }).count() === 1
        && (await page.locator(".asset-name").allInnerTexts()).includes(NEW),
        "the button opens the Plausibility Review, which lists the new asset's card for review");
-    ok((await page.locator(".db-badge").innerText()).includes(`plant ${PLANT}`), "the Plausibility Review names the plant's database (F7)");
+    ok((await page.locator(".db-badge").innerText()).includes(`Loaded: ${PLANT}`), "the Plausibility Review names the plant's database (F7)");
+    const reviewText = await page.locator(".app").innerText();
+    ok(/No AI suggestion — needs your answer/.test(reviewText) && !/notebook|route [AB]/i.test(reviewText),
+       "a card without an AI suggestion says plainly that it needs the reviewer's own answer");
 
     // Unsaved edits are not dropped silently (F6), and a new plant has an Attacker node (F4).
     await page.getByRole("button", { name: "Plant input" }).click();

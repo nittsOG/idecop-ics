@@ -6,6 +6,15 @@
 
 export const UNREACHABLE = "Can't reach the backend";
 
+// One word for choosing which plant every screen shows: "load" (user, 11 December 2026). The
+// testbed is named for what it is, the built-in demo plant, with a tooltip for anyone who asks.
+export const TESTBED_LABEL = "demo plant (testbed)";
+export const TESTBED_TIP = "The testbed is the project's built-in demo plant: the small reference network this "
+  + "optimiser was built and tested on (10 assets and 5 attack paths; testbed-architecture.md), with its "
+  + "Plausibility Review already done. Loading it changes no plant's data.";
+export const LOAD_TIP = "Every screen (the Dashboard, the Sensitivity Sweep and the Plausibility Review) then "
+  + "shows this plant's data.";
+
 // The part of a backend message between two fixed phrases, e.g. the asset names it lists.
 function between(text, start, end) {
   const i = text.indexOf(start);

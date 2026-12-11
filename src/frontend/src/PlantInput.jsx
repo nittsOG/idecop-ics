@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import PlantGraph from "./PlantGraph.jsx";
 import "./PlantInput.css";
 import Problem from "./Problem.jsx";
-import { UNREACHABLE } from "./messages.js";
+import { UNREACHABLE, TESTBED_LABEL, TESTBED_TIP, LOAD_TIP } from "./messages.js";
 
 // The Plant input screen (D55; docs/04-plant-data-input.md §12). It edits a
 // plant's workbook, the same CSV sheets that scripts/plant_import.py reads, and
@@ -207,8 +207,8 @@ export default function PlantInput({ onNavigate, onDatabase }) {
       const d = await call("/database", { method: "POST", body: JSON.stringify({ plant }) });
       setDatabase(d);
       onDatabase?.(d);
-      setMessage(plant ? `The Dashboard, the Sensitivity Sweep and the Plausibility Review now use ${plant}.`
-                       : "The Dashboard, the Sensitivity Sweep and the Plausibility Review use the testbed again.");
+      setMessage(plant ? `${plant} is loaded: the Dashboard, the Sensitivity Sweep and the Plausibility Review now show its data.`
+                       : `The ${TESTBED_LABEL} is loaded again in every screen.`);
     } catch (e) { setError(e.message); }
   }
 
@@ -230,8 +230,8 @@ export default function PlantInput({ onNavigate, onDatabase }) {
             return h && (h.role || h.runs || h.routine_activity) ? h : dr;
           });
         });
-        setMessage("Sample descriptions were filled in for the assets that had none. They describe the testbed's "
-                   + "equipment, so rewrite them for this plant." + (d.report.profiles.length ? " " + d.report.profiles.join(" ") : ""));
+        setMessage("Sample descriptions were filled in for the assets that had none. They describe the demo plant's "
+                   + "(testbed's) equipment, so rewrite them for this plant." + (d.report.profiles.length ? " " + d.report.profiles.join(" ") : ""));
       }
     } catch (e) { setError(e.message); } finally { setBusy(false); }
   }
@@ -402,7 +402,7 @@ export default function PlantInput({ onNavigate, onDatabase }) {
                  taken={(v) => sheets.zones.some((x, j) => j !== idx && x.zone === v)} onRename={(v) => renameZone(idx, v)} /></Field>
           <Field label="Kind"><Select value={z.kind} options={KINDS} disabled={readOnly} onChange={set("kind")} /></Field>
           <Field label="Purdue level"><Text value={z.purdue_level} disabled={readOnly} onChange={set("purdue_level")} /></Field>
-          <p className="pi-hint">SL-T, FR1–FR7 (1–4): leave all blank to use the testbed's values for this kind of zone.</p>
+          <p className="pi-hint">SL-T, FR1–FR7 (1–4): leave all blank to use the demo plant's (testbed's) values for this kind of zone.</p>
           <div className="pi-fr">
             {FR.map((f) => (
               <Field key={f} label={f}><Text value={z[f]} disabled={readOnly} onChange={set(f)} /></Field>
@@ -603,7 +603,7 @@ export default function PlantInput({ onNavigate, onDatabase }) {
         {drafted.length > 0 && (
           <p className="pi-warn" title={`Still the sample text: ${drafted.join(", ")} (build-report.json, profiles_as_drafted; §4.8).`}>
             {count(drafted.length, "asset description")} {drafted.length === 1 ? "is" : "are"} still the tool's sample
-            text, written for the testbed. For a real plant, rewrite them on the Asset profiles tab before the review.</p>
+            text, written for the demo plant (testbed). For a real plant, rewrite them on the Asset profiles tab before the review.</p>
         )}
         {active ? (
           <p className="pi-next">
@@ -613,8 +613,8 @@ export default function PlantInput({ onNavigate, onDatabase }) {
           </p>
         ) : (
           <p className="pi-next">
-            Next: switch the other screens to this plant, then confirm its decoy locations in the Plausibility Review.{" "}
-            <button className="btn" onClick={() => switchDatabase(name)}>Use this plant in the other screens</button>
+            Next: load this plant, then confirm its decoy locations in the Plausibility Review.{" "}
+            <button className="btn" title={LOAD_TIP} onClick={() => switchDatabase(name)}>Load this plant</button>
           </p>
         )}
       </div>
@@ -626,7 +626,7 @@ export default function PlantInput({ onNavigate, onDatabase }) {
       <div className="toolbar pi-toolbar">
         <select value={name ?? ""} onChange={(e) => e.target.value && !keepEdits() && openPlant(e.target.value)} aria-label="Plant">
           <option value="">Choose a plant…</option>
-          {plants.map((p) => <option key={p.name} value={p.name}>{p.name}{p.read_only ? " (read-only)" : ""}</option>)}
+          {plants.map((p) => <option key={p.name} value={p.name}>{p.name}{p.name.toLowerCase() === "testbed" ? " — the demo plant" : ""}{p.read_only ? " (read-only)" : ""}</option>)}
         </select>
         <button className="btn" onClick={() => newPlant("template")}>New plant</button>
         {name && <button className="btn" onClick={() => newPlant(name)}>Copy</button>}
@@ -645,8 +645,8 @@ export default function PlantInput({ onNavigate, onDatabase }) {
 
       {database && (
         <p className="pi-db">
-          The other screens show: <strong>{database.testbed ? "the testbed" : database.plant ?? database.path}</strong>
-          {!database.testbed && <button className="btn pi-small" onClick={() => switchDatabase(null)}>Switch back to the testbed</button>}
+          Loaded in every screen: <strong title={database.testbed ? TESTBED_TIP : undefined}>{database.testbed ? TESTBED_LABEL : database.plant ?? database.path}</strong>
+          {!database.testbed && <button className="btn pi-small" title={TESTBED_TIP} onClick={() => switchDatabase(null)}>Load {TESTBED_LABEL}</button>}
         </p>
       )}
       {message && <p className="pi-message">{message}</p>}
@@ -659,7 +659,7 @@ export default function PlantInput({ onNavigate, onDatabase }) {
       {build && buildPanel()}
 
       {!sheets ? (
-        <p className="pi-hint">Choose a plant, or start a new one from the template. The testbed is read-only here: copy it to try changes.</p>
+        <p className="pi-hint">Choose a plant, or start a new one from the template. The <span title={TESTBED_TIP}>testbed, the built-in demo plant,</span> is read-only here: copy it to try changes.</p>
       ) : (
         <>
           <div className="toolbar">

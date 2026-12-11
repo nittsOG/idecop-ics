@@ -68,7 +68,7 @@ function reasonTriggers(candidate, answers) {
   if (candidate.blind_first) t.push("blind card");
   else {
     const ai = CRITERIA.map(([k]) => candidate[`ai_suggested_${k}`] ?? null);
-    if (ai.every((v) => v === null)) t.push("no AI suggestion — this is a direct score");
+    if (ai.every((v) => v === null)) t.push("there is no AI suggestion");
     else {
       const changed = CRITERIA.filter(([k], i) => (answers[k] ?? null) !== ai[i]).map(([, n]) => n);
       if (changed.length) t.push(`you changed the AI's answer on ${changed.join(", ")}`);
@@ -193,8 +193,8 @@ function CandidateCard({ candidate, onSaved }) {
   let status;
   if (confirmed) status = candidate.passes_plausibility ? ["Confirmed — on the shortlist", "chip ok"] : ["Confirmed — excluded", "chip out"];
   else if (candidate.blind_first) status = ["Blind card — AI answer hidden until you confirm", "chip blind"];
-  else if (candidate.ai_model) status = ["AI first pass — check each answer", "chip ai"];
-  else status = ["No AI suggestion: score it yourself", "chip wait"];
+  else if (candidate.ai_model) status = ["AI suggestion — check each answer", "chip ai"];
+  else status = ["No AI suggestion — needs your answer", "chip wait"];
 
   const locked = afterNo(answers);
   return (
@@ -211,16 +211,15 @@ function CandidateCard({ candidate, onSaved }) {
 
       <AssetContext context={candidate.context} />
       {candidate.n_paths > 1 && (
-        <p className="hint">
-          On {candidate.n_paths} paths: judge Interaction for each path, record the lowest, and give each path's
-          level in your reason (weakest path decides, §4).
+        <p className="hint" title="The weakest path decides (formal-problem-definition.md §4).">
+          This asset is on {candidate.n_paths} attack paths. Judge Interaction on each path, choose the lowest
+          level as the answer, and name each path's level in your reason.
         </p>
       )}
 
       {!confirmed && !candidate.blind_first && !candidate.ai_model && (
-        <p className="hint" title="Route A waits for the scoring notebook's suggestions; scoring now is a direct (route B) score (D26).">
-          No AI suggestion for this card. You can answer the four questions yourself now and write a reason: a card
-          scored without an AI suggestion always needs one. On the testbed, AI suggestions come from the scoring notebook.
+        <p className="hint" title="A card scored without an AI suggestion is a direct score (route B, D26).">
+          No AI suggestion for this card, so it needs your own answers and a reason.
         </p>
       )}
 
@@ -249,7 +248,7 @@ function CandidateCard({ candidate, onSaved }) {
       {!candidate.ai_hidden && candidate.ai_reasoning && (
         <div className="ai-block">
           <p className="ai-label">
-            AI{candidate.ai_model ? ` (${candidate.ai_model})` : ""}
+            AI suggestion{candidate.ai_model ? ` (${candidate.ai_model})` : ""}
             {candidate.blind_first
               ? " — shown after your blind confirmation. Your first answers below are kept as given; a later change alters only the final answers"
               : ""}
@@ -339,10 +338,11 @@ export default function PlausibilityReview() {
         {confirmedCount} of {candidates.length} confirmed · {shortlisted} on the shortlist ·{" "}
         {blind.filter((c) => c.human_confirmed).length} of {blind.length} blind cards done
       </p>
-      <p className="rules">
-        Answer the four criteria in order; the first No ends the card. Write a reason on blind cards, when you
-        change an AI answer, and for any Mostly No or No. Level definitions and rules: formal-problem-definition.md
-        §4. The plant facts below and each card's profile describe the plant as designed; take them as given.
+      <p className="rules" title="Level definitions and rules: formal-problem-definition.md §4 (D26). Hover over a question's name to read it in full.">
+        For each asset, answer the four questions in order (the first No ends the card) and press Confirm. A
+        reason is required when a card has no AI suggestion, when you change an AI answer, for any Mostly No or
+        No, on a blind card, and when the asset is on several attack paths. The plant facts below and
+        each card's profile describe the plant as designed; take them as given.
       </p>
       {factsError && <p className="error">Could not load the plant facts: {factsError}</p>}
       {facts.length > 0 && (
