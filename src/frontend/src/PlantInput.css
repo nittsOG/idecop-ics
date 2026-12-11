@@ -34,3 +34,4 @@
 .pi-table td { padding: 2px 4px; }
 .pi-table td input { width: 100%; box-sizing: border-box; }
 .pi-profile, .pi-path { border: 1px solid #e2e2e2; border-radius: 10px; padding: 10px; background: #fff; }
+.pi-next { margin-top: 10px !important; }

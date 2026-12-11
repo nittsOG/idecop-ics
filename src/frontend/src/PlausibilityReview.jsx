@@ -194,7 +194,7 @@ function CandidateCard({ candidate, onSaved }) {
   if (confirmed) status = candidate.passes_plausibility ? ["Confirmed — on the shortlist", "chip ok"] : ["Confirmed — excluded", "chip out"];
   else if (candidate.blind_first) status = ["Blind card — AI answer hidden until you confirm", "chip blind"];
   else if (candidate.ai_model) status = ["AI first pass — check each answer", "chip ai"];
-  else status = ["No AI suggestion yet", "chip wait"];
+  else status = ["No AI suggestion: score it yourself", "chip wait"];
 
   const locked = afterNo(answers);
   return (
@@ -218,8 +218,9 @@ function CandidateCard({ candidate, onSaved }) {
       )}
 
       {!confirmed && !candidate.blind_first && !candidate.ai_model && (
-        <p className="hint">
-          Route A: wait for the notebook's suggestions. Scoring this card now is a direct (route B) score and needs a reason.
+        <p className="hint" title="Route A waits for the scoring notebook's suggestions; scoring now is a direct (route B) score (D26).">
+          No AI suggestion for this card. You can answer the four questions yourself now and write a reason: a card
+          scored without an AI suggestion always needs one. On the testbed, AI suggestions come from the scoring notebook.
         </p>
       )}
 

@@ -130,10 +130,11 @@ async function waitChecks(page, re, what) {
     await page.getByRole("button", { name: "Draft empty profiles" }).click();
     await page.waitForSelector(".pi-message");
     const drafted = await page.locator(".pi-message").innerText();
-    ok(/describe the testbed's products/.test(drafted), "the screen says the drafts must be replaced with the plant's own text");
+    ok(/describe the testbed's equipment, so rewrite them for this plant/.test(drafted),
+       "the screen says the drafts must be replaced with the plant's own text");
     // The new HMI forwards to no historian, so the template's 'what it runs' is left blank and
     // named, not written with a gap (review finding F2); the engineer writes it.
-    ok(/left blank where the template names a machine/.test(drafted) && /Asset-11 \(what it runs\)/.test(drafted),
+    ok(/mentions a machine this asset has no link to in this plant/.test(drafted) && /Asset-11 \(what it runs\)/.test(drafted),
        "a draft field whose template names a missing machine is left blank and named (F2)");
     await page.locator(".pi-profile", { hasText: NEW }).locator("label", { hasText: "What it runs" }).locator("textarea")
       .fill("The plant's own HMI software, written by the engineer.");
@@ -142,23 +143,44 @@ async function waitChecks(page, re, what) {
     await page.getByRole("button", { name: "Build" }).click();
     await page.waitForSelector(".pi-build", { timeout: 20000 });
     const built = (await page.locator(".pi-build").innerText()).replace(/\s+/g, " ");
-    ok(/Built .*browser-check[\\/]plant\.db/.test(built), "Build writes data/plants/browser-check/plant.db");
-    ok(/11 assets, 19 connections, 5 paths, 11 decoy candidates/.test(built),
+    const dbTitle = await page.locator(".pi-build strong").getAttribute("title");
+    ok(/browser-check is built \(data\/plants\/browser-check\/plant\.db\)/.test(built)
+       && /browser-check[\\/]plant\.db$/.test(dbTitle ?? ""), "Build writes data/plants/browser-check/plant.db and says so plainly");
+    ok(/It has 11 assets, 19 connections and 5 attack paths\. 11 of the assets are possible decoy locations/.test(built),
        "the build counts the new asset, its connection and its decoy card");
-    ok(/\d+ profiles are word for word the drafts/.test(built), "the build says how many profiles are still the drafts");
+    ok(/\d+ asset descriptions are still the tool's sample text/.test(built), "the build says how many profiles are still the drafts");
 
     await page.locator(".pi-build").getByRole("button", { name: "Use this plant in the other screens" }).click();
-    await page.waitForSelector(".pi-db strong");
+    await page.waitForFunction((n) => document.querySelector(".pi-db strong")?.innerText === n, PLANT, { timeout: 10000 })
+      .catch(() => {});
     ok((await page.locator(".pi-db strong").innerText()) === PLANT, "the other screens now use the new plant");
+    ok((await page.locator(".db-badge").innerText()).includes(`plant ${PLANT}`),
+       "the top bar names the plant at once, before another screen is opened");
+    ok(await page.locator(".pi-build").getByRole("button", { name: "Open Plausibility Review" }).count() === 1,
+       "once switched, the build's next step is a button to the Plausibility Review");
 
     await page.getByRole("button", { name: "Dashboard" }).click();
     await page.waitForSelector(`[data-asset="${NEW}"]`, { timeout: 15000 });
     ok((await page.locator(".db-note").innerText()).includes(PLANT), "the Dashboard opens on the plant and names it");
     ok(await page.locator(`[data-edge="${NEW}→PLC-01"]`).count() === 1, "the Dashboard's graph shows the new asset and its connection");
 
-    await page.getByRole("button", { name: "Plausibility Review" }).click();
-    await page.waitForFunction(() => /Asset-11/.test(document.body.innerText), null, { timeout: 15000 }).catch(() => {});
-    ok(/Asset-11/.test(await page.locator("body").innerText()), "the Plausibility Review lists the new asset's card for review");
+    // No card is confirmed yet, so Run is refused (D26). The refusal is worded for a person, the
+    // graph stays on screen, the backend's own text is kept under Details, and a button opens the
+    // review (user, 11 December 2026).
+    const seenRun = consoleErrors.length;
+    await page.locator(".toolbar").getByRole("button", { name: "Run", exact: true }).click();
+    await page.waitForSelector(".problem", { timeout: 10000 });
+    const refusal = (await page.locator(".problem").innerText()).replace(/\s+/g, " ");
+    ok(/No decoy locations are confirmed yet/.test(refusal) && await page.locator(`[data-asset="${NEW}"]`).count() === 1,
+       "Run with no confirmed decoy location says so plainly, and the Dashboard stays on screen");
+    ok(/No candidate locations yet: L is empty/.test(await page.locator(".problem-details p").textContent()),
+       "the backend's own refusal is kept under Details");
+    consoleErrors.push(...consoleErrors.splice(seenRun).filter((m) => !/status of 400/.test(m)));
+    await page.locator(".problem").getByRole("button", { name: "Open Plausibility Review" }).click();
+    await page.waitForSelector(".asset-name", { timeout: 15000 }).catch(() => {});
+    ok(await page.locator("h1", { hasText: "Plausibility review" }).count() === 1
+       && (await page.locator(".asset-name").allInnerTexts()).includes(NEW),
+       "the button opens the Plausibility Review, which lists the new asset's card for review");
     ok((await page.locator(".db-badge").innerText()).includes(`plant ${PLANT}`), "the Plausibility Review names the plant's database (F7)");
 
     // Unsaved edits are not dropped silently (F6), and a new plant has an Attacker node (F4).

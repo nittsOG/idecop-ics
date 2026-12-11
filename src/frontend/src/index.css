@@ -92,3 +92,12 @@ code {
   padding: 4px 8px;
   background: var(--code-bg);
 }
+
+/* A refusal or failure worded for a person (messages.js, Problem.jsx); the backend's own text is under Details. */
+.problem { border: 1px solid #e8b4b0; background: #fdf3f2; border-radius: 8px; padding: 10px 14px; margin: 10px 0; max-width: 760px; text-align: left; }
+.problem-title { margin: 0 0 4px; font-weight: 600; color: #b3261e; font-size: 15px; }
+.problem-text { margin: 0 0 8px; color: #333; font-size: 14px; line-height: 1.45; }
+.problem-action { margin: 0 0 6px; }
+.problem-details { font-size: 12px; color: #666; }
+.problem-details summary { cursor: pointer; }
+.problem-details p { margin: 4px 0 0; }

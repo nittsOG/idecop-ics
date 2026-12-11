@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import "./Dashboard.css";
 import PlantGraph from "./PlantGraph.jsx";
+import Problem from "./Problem.jsx";
+import { UNREACHABLE } from "./messages.js";
 
 // Screen 1 — the single-run dashboard, per 02-prototype-architecture.md §3.
 // Real graph + real optimizer results, via the tested /graph, /optimize,
@@ -28,13 +30,17 @@ function MetricCard({ label, value }) {
   );
 }
 
-export default function Dashboard() {
+export default function Dashboard({ onNavigate }) {
   const [graph, setGraph] = useState(null);
   const [method, setMethod] = useState("proposed_greedy");
   const [budget, setBudget] = useState(2);
   const [run, setRun] = useState(null);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
+  // A graph that cannot be loaded leaves nothing to show; a refused Run leaves the graph on
+  // screen with the reason above it (user, 11 December 2026: the refusal used to replace the
+  // whole Dashboard).
+  const [loadError, setLoadError] = useState(null);
+  const [runError, setRunError] = useState(null);
   const [explanation, setExplanation] = useState(null);
   const [explaining, setExplaining] = useState(false);
   const [explainError, setExplainError] = useState(null);
@@ -50,15 +56,15 @@ export default function Dashboard() {
           setGraph(data);
         },
         (e) => {
-          throw new Error(`Can't reach backend: ${e.message}`);
+          throw new Error(`${UNREACHABLE}: ${e.message}`);
         }
       )
-      .catch((e) => setError(e.message));
+      .catch((e) => setLoadError(e.message));
   }, []);
 
   async function runOptimize() {
     setLoading(true);
-    setError(null);
+    setRunError(null);
     setExplanation(null);
     setExplainError(null);
     try {
@@ -77,7 +83,10 @@ export default function Dashboard() {
       if (!runRes.ok) throw new Error(`runs/${run_id} returned ${runRes.status}`);
       setRun(await runRes.json());
     } catch (e) {
-      setError(e.message);
+      // The earlier run's numbers are not left beside the refusal of this one. A failed request
+      // (backend stopped) arrives here as a TypeError from fetch.
+      setRun(null);
+      setRunError(e instanceof TypeError ? `${UNREACHABLE}: ${e.message}` : e.message);
     } finally {
       setLoading(false);
     }
@@ -92,13 +101,13 @@ export default function Dashboard() {
       if (!res.ok) throw new Error(data.detail ?? `explain returned ${res.status}`);
       setExplanation(data);
     } catch (e) {
-      setExplainError(e.message);
+      setExplainError(e instanceof TypeError ? `${UNREACHABLE}: ${e.message}` : e.message);
     } finally {
       setExplaining(false);
     }
   }
 
-  if (error) return <div className="dash"><p className="error">{error}</p></div>;
+  if (loadError) return <div className="dash"><Problem message={loadError} /></div>;
   if (!graph) return <div className="dash"><p>Loading graph…</p></div>;
 
   const placedIds = new Set((run?.placements ?? []).map((p) => p.asset_id));
@@ -130,6 +139,8 @@ export default function Dashboard() {
           {loading ? "Running…" : "Run"}
         </button>
       </div>
+
+      {runError && <Problem message={runError} onNavigate={onNavigate} />}
 
       <div className="dash-grid">
         <div className="panel graph-panel">
@@ -170,11 +181,11 @@ export default function Dashboard() {
                     </button>
                   </>
                 )}
-                {explainError && <p className="error explain-error">{explainError}</p>}
+                {explainError && <div className="explain-error"><Problem message={explainError} /></div>}
               </div>
             </>
           ) : (
-            <p className="hint">Pick a method and hit Run.</p>
+            <p className="hint">Pick a method and a budget (the number of decoys), then press Run.</p>
           )}
         </div>
       </div>

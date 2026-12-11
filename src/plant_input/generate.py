@@ -116,9 +116,11 @@ def draft_profiles(plant: Plant) -> dict:
         texts, gaps = plant_profiles({"machines": keep, "edges": edges})
     except Exception as e:      # a topology even the guarded copy cannot describe
         texts, gaps = {}, {}
-        notes.append(f"the templates could not describe this plant ({type(e).__name__}); every draft is blank")
+        notes.append(f"The sample texts could not describe this plant ({type(e).__name__}), so every draft is "
+                     "blank: write the profiles yourself.")
     if skipped:
-        notes.append("connections the templates do not describe: " + "; ".join(skipped))
+        notes.append("The sample texts do not cover these connections, so the drafts leave them out: "
+                     + "; ".join(skipped) + ".")
     rows = []
     for a in plant.assets[1:]:
         aid = next(m["asset_id"] for m in net["machines"] if m["name"] == a["name"])
@@ -127,10 +129,10 @@ def draft_profiles(plant: Plant) -> dict:
                      "routine_activity": t and t.get("routine_activity")})
     blank = [r["name"] for r in rows if not (r["role"] or r["runs"] or r["routine_activity"])]
     if blank:
-        notes.append("blank drafts, to be written: " + ", ".join(blank))
+        notes.append("No sample text fits these assets, so write their profiles yourself: " + ", ".join(blank) + ".")
     label = {"role": "role", "runs": "what it runs", "routine_activity": "routine activity"}
     partly = [f"{net['names'][aid]} ({', '.join(label[k] for k in ks)})" for aid, ks in gaps.items()]
     if partly:
-        notes.append("left blank where the template names a machine this plant does not give the asset, to be "
-                     "written: " + "; ".join(partly))
+        notes.append("Some fields were left empty because their sample text mentions a machine this asset has no "
+                     "link to in this plant. Write these yourself: " + "; ".join(partly) + ".")
     return {"rows": rows, "notes": notes}

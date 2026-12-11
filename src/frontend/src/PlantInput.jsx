@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import PlantGraph from "./PlantGraph.jsx";
 import "./PlantInput.css";
+import Problem from "./Problem.jsx";
+import { UNREACHABLE } from "./messages.js";
 
 // The Plant input screen (D55; docs/04-plant-data-input.md §12). It edits a
 // plant's workbook, the same CSV sheets that scripts/plant_import.py reads, and
@@ -32,6 +34,10 @@ async function call(path, options = {}) {
 const blankSheets = () => ({ zones: [], conduits: [], assets: [], connections: [], plant_facts: [] });
 const clone = (o) => JSON.parse(JSON.stringify(o));
 const yes = (v) => ["yes", "y", "true", "1"].includes(String(v ?? "").toLowerCase());
+const count = (n, one, many = one + "s") => `${n} ${n === 1 ? one : many}`;
+// What each kind of default in the build report is, in plain words (checks.py, §6).
+const DEFAULT_KINDS = { "SL-T": "zone security targets", "process share": "process shares", "Purdue level": "Purdue levels" };
+const andList = (xs) => (xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`);
 
 function Field({ label, children }) {
   return <label className="pi-field"><span>{label}</span>{children}</label>;
@@ -81,7 +87,7 @@ function NameField({ value, taken, onRename, disabled }) {
   );
 }
 
-export default function PlantInput() {
+export default function PlantInput({ onNavigate, onDatabase }) {
   const [plants, setPlants] = useState([]);
   const [database, setDatabase] = useState(null);
   const [name, setName] = useState(null);
@@ -104,11 +110,12 @@ export default function PlantInput() {
     const data = await call("/plants");
     setPlants(data.plants);
     setDatabase(data.database);
+    onDatabase?.(data.database);
     return data.plants;
-  }, []);
+  }, [onDatabase]);
 
   useEffect(() => {
-    refreshPlants().catch((e) => setError(`Can't reach backend: ${e.message}`));
+    refreshPlants().catch((e) => setError(`${UNREACHABLE}: ${e.message}`));
   }, [refreshPlants]);
 
   const runCheck = useCallback(async (plant, s) => {
@@ -199,8 +206,9 @@ export default function PlantInput() {
     try {
       const d = await call("/database", { method: "POST", body: JSON.stringify({ plant }) });
       setDatabase(d);
-      setMessage(plant ? `The Plausibility Review and the Dashboard now use ${plant}'s database.`
-                       : "The Plausibility Review and the Dashboard use the testbed again.");
+      onDatabase?.(d);
+      setMessage(plant ? `The Dashboard, the Sensitivity Sweep and the Plausibility Review now use ${plant}.`
+                       : "The Dashboard, the Sensitivity Sweep and the Plausibility Review use the testbed again.");
     } catch (e) { setError(e.message); }
   }
 
@@ -208,11 +216,12 @@ export default function PlantInput() {
     setBusy(true); setError(null);
     try {
       const d = await call(`/plants/${name}/draft?max_paths=${maxPaths}`, { method: "POST", body: JSON.stringify({ sheets }) });
-      if (!d.ok) { setError("Drafts need the map to pass its checks first."); return; }
+      if (!d.ok) { setError("Fix the errors in the Checks list first: drafts need a map with no errors."); return; }
       if (what === "paths") {
         if (sheets.paths?.length && !window.confirm("Replace the current paths with generated ones?")) return;
         change((s) => { s.paths = d.paths.map((r) => { const c = { ...r }; delete c.route; return c; }); });
-        setMessage(`Generated ${new Set(d.paths.map((r) => r.path)).size} paths: ${d.report.paths.how}. Review them before you build.`);
+        setMessage(`Generated ${count(new Set(d.paths.map((r) => r.path)).size, "attack path")} (${d.report.paths.how}). `
+                   + "Look through them before you build.");
       } else {
         change((s) => {
           const have = new Map((s.asset_profiles ?? []).map((r) => [r.name, r]));
@@ -221,8 +230,8 @@ export default function PlantInput() {
             return h && (h.role || h.runs || h.routine_activity) ? h : dr;
           });
         });
-        setMessage("Profile drafts filled in where a profile was empty. They describe the testbed's products: "
-                   + "replace them with this plant's own." + (d.report.profiles.length ? " " + d.report.profiles.join(" ") : ""));
+        setMessage("Sample descriptions were filled in for the assets that had none. They describe the testbed's "
+                   + "equipment, so rewrite them for this plant." + (d.report.profiles.length ? " " + d.report.profiles.join(" ") : ""));
       }
     } catch (e) { setError(e.message); } finally { setBusy(false); }
   }
@@ -234,7 +243,7 @@ export default function PlantInput() {
       const sheet = f.name.replace(/\.csv$/i, "");
       if (SHEETS.includes(sheet)) payload[sheet] = await f.text();
     }
-    if (!Object.keys(payload).length) { setError("Choose CSV files named after the sheets, e.g. assets.csv."); return; }
+    if (!Object.keys(payload).length) { setError(`Choose CSV files named after the sheets (${SHEETS.map((x) => x + ".csv").join(", ")}).`); return; }
     try {
       await call(`/plants/${name}/import`, { method: "POST", body: JSON.stringify({ sheets: payload }) });
       await openPlant(name);
@@ -566,6 +575,52 @@ export default function PlantInput() {
     );
   }
 
+  // The build's result in plain words (user, 11 December 2026). The file path and the report's
+  // terms stay in tooltips; build-report.json keeps every detail.
+  function buildPanel() {
+    const r = build.report;
+    const c = r.counts;
+    const kinds = [...new Set(r.defaults.map((d) => DEFAULT_KINDS[d.what] ?? d.what))];
+    const carried = r.review_carried;
+    const drafted = r.profiles_as_drafted ?? [];
+    const active = database && !database.testbed && database.plant === name;
+    return (
+      <div className="pi-box pi-build">
+        <strong title={build.db}>{name} is built</strong> <span className="pi-hint">(data/plants/{name}/plant.db)</span>
+        <p>It has {count(c.assets, "asset")}, {count(c.connections, "connection")} and {count(c.paths, "attack path")}.
+          {" "}{c.candidates} of the assets are possible decoy locations, to be confirmed in the Plausibility Review.</p>
+        {r.defaults.length > 0 && (
+          <p className="pi-hint" title="build-report.json, next to the plant's sheets, lists each value and the rule that gave it (docs/04-plant-data-input.md §6).">
+            {count(r.defaults.length, "blank field")} {r.defaults.length === 1 ? "was" : "were"} filled with standard
+            values: {andList(kinds)}.</p>
+        )}
+        {carried && carried.kept.length + carried.reopened.length > 0 && (
+          <p title="A card is kept when none of its asset's facts changed (D30's context hash).">
+            Plausibility Review answers from the last build were kept for {count(carried.kept.length, "asset")}.
+            {carried.reopened.length > 0 && ` ${count(carried.reopened.length, "asset")} changed, so ${carried.reopened.length === 1 ? "its card is" : "their cards are"} open again.`}
+          </p>
+        )}
+        {drafted.length > 0 && (
+          <p className="pi-warn" title={`Still the sample text: ${drafted.join(", ")} (build-report.json, profiles_as_drafted; §4.8).`}>
+            {count(drafted.length, "asset description")} {drafted.length === 1 ? "is" : "are"} still the tool's sample
+            text, written for the testbed. For a real plant, rewrite them on the Asset profiles tab before the review.</p>
+        )}
+        {active ? (
+          <p className="pi-next">
+            Next: open the Plausibility Review and confirm which assets would make believable decoy locations. The
+            Dashboard can run once at least one is confirmed.{" "}
+            <button className="btn" onClick={() => onNavigate?.("review")}>Open Plausibility Review</button>
+          </p>
+        ) : (
+          <p className="pi-next">
+            Next: switch the other screens to this plant, then confirm its decoy locations in the Plausibility Review.{" "}
+            <button className="btn" onClick={() => switchDatabase(name)}>Use this plant in the other screens</button>
+          </p>
+        )}
+      </div>
+    );
+  }
+
   return (
     <div className="pi">
       <div className="toolbar pi-toolbar">
@@ -590,30 +645,18 @@ export default function PlantInput() {
 
       {database && (
         <p className="pi-db">
-          Screens use: <strong>{database.testbed ? "the testbed" : database.plant ?? database.path}</strong>
-          {!database.testbed && <button className="btn pi-small" onClick={() => switchDatabase(null)}>Use the testbed</button>}
+          The other screens show: <strong>{database.testbed ? "the testbed" : database.plant ?? database.path}</strong>
+          {!database.testbed && <button className="btn pi-small" onClick={() => switchDatabase(null)}>Switch back to the testbed</button>}
         </p>
       )}
       {message && <p className="pi-message">{message}</p>}
-      {error && <p className="error">{error}</p>}
+      {error && <Problem message={error} onNavigate={onNavigate} />}
       {exported && (
         <p className="pi-message">Download: {exported.map((x) => (
           <a key={x.sheet} href={x.url} download={`${x.sheet}.csv`}>{x.sheet}.csv </a>
         ))}</p>
       )}
-      {build && (
-        <div className="pi-box pi-build">
-          <strong>Built {build.db}</strong>
-          <p>{build.report.counts.assets} assets, {build.report.counts.connections} connections, {build.report.counts.paths} paths,
-            {" "}{build.report.counts.candidates} decoy candidates; {build.report.defaults.length} defaults used
-            {build.report.review_carried && `; Screen 3 answers kept for ${build.report.review_carried.kept.length}, reopened for ${build.report.review_carried.reopened.length}`}.</p>
-          {build.report.profiles_as_drafted?.length > 0 && (
-            <p className="pi-warn">{build.report.profiles_as_drafted.length} profiles are word for word the drafts, which are
-              the testbed's own texts. For a real plant, replace them with its own before the review.</p>
-          )}
-          <button className="btn" onClick={() => switchDatabase(name)}>Use this plant in the other screens</button>
-        </div>
-      )}
+      {build && buildPanel()}
 
       {!sheets ? (
         <p className="pi-hint">Choose a plant, or start a new one from the template. The testbed is read-only here: copy it to try changes.</p>
@@ -658,7 +701,7 @@ export default function PlantInput() {
             <strong>Checks</strong>{" "}
             {check ? (
               <span className={check.errors ? "error" : "pi-ok"}>
-                {check.errors} errors, {check.warnings} warnings ({check.stage === "build" ? "all sheets" : "the map; profiles and paths come next"})
+                {count(check.errors, "error")}, {count(check.warnings, "warning")} ({check.stage === "build" ? "all sheets checked" : "map only: profiles and paths are checked once you add them"})
               </span>
             ) : "…"}
             <ul>

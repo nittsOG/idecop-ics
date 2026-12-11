@@ -156,7 +156,7 @@ It prints `Local: http://localhost:5173/`. Open exactly that address. `uv run` p
 4. Each card shows the asset's role, what it runs, the routine activity that reaches it, its connections, and every step of each path through it, with the asset's own steps in bold.
    - The DMZ Jump Host card shows two paths, P2 and P5. Its own step in each is the first, `T0822 External Remote Services`.
    - On the HMI card, P1's last step reads `HMI · Impact · T0832 Manipulation of View ← this asset`.
-5. On the **Dashboard**, choosing a method and pressing Run shows `No candidate locations yet: L is empty until the A32 review ...`. That is expected until the review confirms an asset that passes Filter 1.
+5. On the **Dashboard**, choosing a method and pressing Run shows **No decoy locations are confirmed yet**, with a button that opens the Plausibility Review; the graph stays on screen. The backend's own text, `No candidate locations yet: L is empty until the A32 review ...`, is under **Details**. That is expected until the review confirms an asset that passes Filter 1.
 
 **The scripts behave the same way.** `uv run python scripts/run_comparison.py` prints `No candidate set yet. L is empty until the A32 review ...` and exits. `sweep.py` and `structure_check.py` do the same. This is expected until A32 is done.
 
@@ -236,10 +236,10 @@ With the backend and the frontend running (§4, §5), click **Plant input**. The
 1. Choose a plant, or click **New plant** to copy the template (or **Copy** to copy the open plant). The testbed and the template are read-only.
 2. Enter the plant on the **Map**: **Add zone**, select a zone and **Add asset**, then **Connect** and click two assets. The side panel edits whatever you click. The **Checks** list under the graph updates after every change; click a line to go to the problem.
 3. Fill in **Plant facts**, then **Draft empty profiles** and **Generate paths**, and edit both.
-4. **Build**, then **Use this plant in the other screens**. The Plausibility Review and the Dashboard now use the plant's database; **Use the testbed** switches back. The top bar of every screen says which database is in use ("Data: …"). Restarting the backend returns it to the testbed, so check that line before scoring a card.
+4. **Build**, then **Use this plant in the other screens**. The Dashboard, the Sensitivity Sweep and the Plausibility Review now use the plant's database; **Switch back to the testbed** returns them. The build's box then offers **Open Plausibility Review**, the next step. The top bar of every screen says which database is in use ("Data: …"). Restarting the backend returns it to the testbed, so check that line before scoring a card.
 5. Review every card in the Plausibility Review, then export it with `uv run python scripts/review_io.py export --db data/plants/<plant>/plant.db --out data/plants/<plant>/review.csv`. A plant's review is never exported into `data/review/`.
 
-**Checked.** `uv run python scripts/plant_input_selftest.py` (96 checks; it needs the testbed's database). `node scripts/plant_input_browser_check.cjs` drives the screen in a browser with both servers running; it needs Playwright for Node, which the setup script does not install.
+**Checked.** `uv run python scripts/plant_input_selftest.py` (96 checks; it needs the testbed's database). `node scripts/plant_input_browser_check.cjs` (32 checks) drives the screen in a browser with both servers running; it needs Playwright for Node, which the setup script does not install.
 
 ---
 

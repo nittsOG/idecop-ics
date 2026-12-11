@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import "./SensitivitySweep.css";
+import Problem from "./Problem.jsx";
+import { UNREACHABLE } from "./messages.js";
 
 // Screen 2 — the sensitivity-sweep comparison (02-prototype-architecture.md §3; D46).
 // For one budget and every weighting of the declared grid (scripts/sweep.py), it reads
@@ -64,7 +66,7 @@ async function fetchCompare(budget) {
   try {
     res = await fetch(`${API}/runs/compare?budget=${budget}`);
   } catch (e) {
-    throw new Error(`Can't reach backend: ${e.message}`);
+    throw new Error(`${UNREACHABLE}: ${e.message}`);
   }
   const body = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(body.detail ?? `The backend returned ${res.status}.`);
@@ -145,7 +147,7 @@ function SmallMultiple({ metric, weightings, valueOf, budget }) {
   );
 }
 
-export default function SensitivitySweep() {
+export default function SensitivitySweep({ onNavigate }) {
   const [budget, setBudget] = useState(2);
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
@@ -198,7 +200,7 @@ export default function SensitivitySweep() {
       setRefreshing(true);
       setData(await fetchCompare(budget));
     } catch (e) {
-      setError(e.message);
+      setError(e instanceof TypeError ? `${UNREACHABLE}: ${e.message}` : e.message);
     } finally {
       setRunning(null);
       setRefreshing(false);
@@ -238,7 +240,7 @@ export default function SensitivitySweep() {
         </button>
       </div>
 
-      {error && <p className="error">{error}</p>}
+      {error && <Problem message={error} onNavigate={onNavigate} />}
       {!showData && !error && <p className="hint">Loading…</p>}
 
       {showData && (
