@@ -2478,3 +2478,43 @@ The ten works are the eight anchors of §7 and the two T2 works of §7.4. Each p
 1116. **Anthropic, "OpenAI SDK compatibility".** `https://platform.claude.com/docs/en/api/openai-sdk`. 🟢. Base URL `https://api.anthropic.com/v1/`; "primarily intended to test and compare model capabilities, and is not considered a long-term or production-ready solution for most use cases"; `response_format`: "Only `json_schema` with `strict: true` is accepted"; `seed` "Ignored"; on Claude 4.7 and later "any value below 1 returns a 400 error" for `temperature`.
 
 1117. **Google Colab, "Frequently Asked Questions".** `https://research.google.com/colaboratory/faq.html`. 🟢 (stored copy of 11 December 2026). Disallowed on all managed runtimes: "file hosting, media serving, or other web service offerings not related to interactive compute with Colab", "connecting to remote proxies", and using multiple accounts to get around limits; on free runtimes, among others, "remote control such as SSH shells, remote desktops" and "bypassing the notebook UI to interact primarily via a web UI"; free notebooks run "at most 12 hours". Backs the proposal's finding that Colab cannot serve the browser as a live model server.
+
+### HHH. Free model APIs for the AI suggestions — for the proposal's §5 (11 December 2026)
+
+*Read 11 December 2026 by the same thread, after the user dropped the Colab route and asked for a free model API suited to the task (18:47 UTC). Through the fetch tool, which returns quoted excerpts; stored-copy dates are given. Negative results are logged too.*
+
+1118. **Groq, "Rate limits".** `https://console.groq.com/docs/rate-limits`. 🟢 (stored copy of 10–11 December 2026). "the limits shown below are the base limits for the Developer plan": `openai/gpt-oss-120b` and `qwen/qwen3.8-27b` each 30 requests/min, 1K/day, 8K tokens/min, 200K tokens/day. 🟡 The page gives no Free-tier figures (negative result).
+
+1119. **Groq, "Billing FAQs".** `https://console.groq.com/docs/billing-faqs`. 🟢 (stored copy of 11 December 2026). Upgrading goes "from the Free tier to the Developer tier"; for that "you'll need to provide a valid payment method"; the Developer tier has "Significantly increased rate limits"; no figures for either tier.
+
+1120. **Groq, "Structured Outputs".** `https://console.groq.com/docs/structured-outputs`. 🟢. Strict mode (`strict: true`, constrained decoding: "Never errors or produces invalid JSON") for `openai/gpt-oss-20b`, `openai/gpt-oss-120b`, `qwen/qwen3.8-27b` and `meta-models/muse-spark-open`; it requires every field in `required` and `additionalProperties: false`, nullable fields as `["string", "null"]`; best-effort mode is the default; "Streaming and tool use are not currently supported with Structured Outputs."
+
+1121. **Groq, "Your data".** `https://console.groq.com/docs/your-data`. 🟢 (stored copy of 10 December 2026). "By default, Groq does not retain customer data for inference requests"; temporary logs only for troubleshooting reliability or investigating abuse, "for up to 30 days"; "All customers may enable Zero Data Retention (ZDR) in Data Controls settings". Training is not mentioned on this page; #1122 covers it.
+
+1122. **Groq, "Services Agreement".** `https://console.groq.com/docs/legal/services-agreement`. 🟢 (stored copy of 10 December 2026). §4.2: "Groq is not permitted to use Inputs or Outputs for training or fine-tuning any AI Model Services or other models … unless explicitly granted permission or instructed by Customer"; "Groq does not access, use, store, or retain Inputs or Outputs except as necessary to provide the Cloud Services"; "Eligible Customers may enable Groq's zero data retention setting". Services "provided free of charge" fall under the agreement (§5.1, §14.2); it does not single out the free tier for §4.2.
+
+1123. **Groq, "Reasoning".** `https://console.groq.com/docs/reasoning`. 🟢 (stored copy of 11 December 2026). `reasoning_effort` (low, medium, high) "is only supported by GPT-OSS 20B and GPT-OSS 120B"; reasoning is returned in a separate `reasoning` field, excluded with `include_reasoning: false`; `reasoning_format` is not supported for gpt-oss. 🟡 It does not say whether reasoning tokens count toward `max_completion_tokens`.
+
+1124. **Cerebras, "Rate limits".** `https://inference-docs.cerebras.ai/support/rate-limits`. 🟢. Free Trial table: `gpt-oss-120b` 5 requests/min, 30K uncached tokens/min, 1M tokens/hour and /day; `qwen-3.8-27b` 300 requests/min with no hourly or daily token caps; `inkling-2-small` 15 requests/min.
+
+1125. **Cerebras, "Structured outputs".** `https://inference-docs.cerebras.ai/capabilities/structured-outputs`. 🟢. `response_format` `json_schema` with `strict: true` "uses constrained decoding"; supported by GPT OSS 120B (shared), Qwen 3.8 27B, Inkling 2 Small and others; `additionalProperties: false` required on every object; `anyOf` only below the root; `nullable: true` unsupported; counted schema text capped at 5,000 characters; `pattern`, `format`, `minItems`/`maxItems` unsupported.
+
+1126. **Cerebras, "Pricing".** `https://www.cerebras.ai/pricing`. 🟢 (paraphrased by the tool, not quoted). The free offer is a one-time $5 promotional credit that needs a valid payment method, does not charge or enrol in paid use, and expires 30 days after activation. Negative result: no ongoing free tier.
+
+1127. **Cerebras help centre, "Does Cerebras retain my data?".** `https://cerebras-inference.help.usepylon.com/articles/1811589793-does-cerebras-retain-my-data`. 🟢. Lists "Prompt content", "API requests or responses" and "User input or model output" as not retained; "No user-generated content is stored". Training and the free credit are not mentioned.
+
+1128. **Cerebras, "Privacy Policy".** `https://www.cerebras.ai/privacy-policy`. 🟢. Effective 27 August 2024. §6: "We do not retain inputs and outputs associated with our training, inference and chatbot Services." Training on inputs is not addressed; the policy "does not apply to Personal Data we process in our role as a data processor".
+
+1129. **OpenRouter, "Limits".** `https://openrouter.ai/docs/api/reference/limits`. 🟢. `:free` variants: 20 requests/min; 50 requests/day with fewer than 10 credits ever purchased, 1,000/day with at least 10.
+
+1130. **Google, Gemini API "Rate limits" (negative result).** `https://ai.google.dev/gemini-api/docs/rate-limits`. 🟢 (stored copy of 2 November 2026). No per-model Free-tier figures; limits "can be viewed in Google AI Studio".
+
+1131. **Google, Gemini API Additional Terms of Service, version effective 17 October 2025.** `https://ai.google.dev/gemini-api/terms-archive/terms_10_17_25`. 🟢 (stored copy of 1 November 2026). Unpaid Services: Google "uses the content you submit to the Services and any generated responses to provide, improve, and develop" its products; "human reviewers may read, annotate, and process your API input and output"; "Do not submit sensitive, confidential, or personal information to the Unpaid Services." Agrees with the preview page, #1115. It is an archive path, so whether it is the version in force was not established.
+
+1132. **Mistral help centre, "How can I try the API for free with the Experiment plan?".** `https://help.mistral.ai/en/articles/450104-how-can-i-try-the-api-for-free-with-the-experiment-plan`. 🟢. Needs a verified phone number, no card; "API requests made under the Experiment plan may be used to train Mistral's models." Limits not stated.
+
+1133. **GitHub Docs, "Prototyping with AI models" (negative result).** `https://docs.github.com/en/github-models/use-github-models/prototyping-with-ai-models`. 🟢 (stored copy of 8 December 2026). GitHub Models "fully retired" on 30 July 2026: playground, catalogue, inference API and bring-your-own-key no longer available.
+
+1134. **OpenAI, gpt-oss-120b model card on Hugging Face.** `https://huggingface.co/openai/gpt-oss-120b`. 🟢 (stored copy of 11 December 2026). "117B parameters with 5.1B active parameters"; licence Apache 2.0; reasoning effort low, medium, high; "for production, general purpose, high reasoning use cases that fit into a single 80GB GPU"; lists Structured Outputs among its capabilities. No benchmark on this project's task exists.
+
+1135. **Groq, "OpenAI compatibility".** `https://console.groq.com/docs/openai`. 🟢 (stored copy of 10 December 2026). `base_url` `https://api.groq.com/openai/v1`; `logprobs`, `logit_bias`, `top_logprobs`, `messages[].name` unsupported, `n` must be 1; "If you set a `temperature` value of 0, it will be converted to `1e-8`." `seed` is not mentioned.
