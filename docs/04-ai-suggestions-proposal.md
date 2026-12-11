@@ -1,6 +1,6 @@
 # AI suggestions for every plant, with model profiles — proposal
 
-**Status: proposed, 11 December 2026. Nothing here is built.** Written at the user's request (thread "Design AI suggestions with model profiles", 18:10 UTC): a Generate button in the browser that makes Screen 3's AI suggestions for whatever plant is loaded, saves them, and can be pressed again; AI model profiles that can be added, edited, deleted and switched, each pointing at a paid API, a free API or a local model, the user's choice; and Screen 3 showing the active profile and which profile, model and time produced each card's suggestion. Branch `plant-input`; the user merges. If approved, it is recorded as a new decision, **D56**, before any code (§10 lists what D56 changes).
+**Status: decided and built, 11 December 2026.** *The user chose "Build as recommended" at 19:20 UTC, recorded as D56 (a93ea49) before any code; built the same evening on `plant-input`. §13 records what was built, where it differs from the text below, and what was checked. The rest of this document is kept as proposed.* **Originally: proposed, 11 December 2026. Nothing here is built.** Written at the user's request (thread "Design AI suggestions with model profiles", 18:10 UTC): a Generate button in the browser that makes Screen 3's AI suggestions for whatever plant is loaded, saves them, and can be pressed again; AI model profiles that can be added, edited, deleted and switched, each pointing at a paid API, a free API or a local model, the user's choice; and Screen 3 showing the active profile and which profile, model and time produced each card's suggestion. Branch `plant-input`; the user merges. If approved, it is recorded as a new decision, **D56**, before any code (§10 lists what D56 changes).
 
 *Revised the same evening (user, 18:47 UTC): "colab was temporary we can just remove that part and replace it with the ai model", and a request for a free model API suited to the task. The Colab job-file route is removed, and §5 recommends a free API from a comparison of six services' own pages.*
 
@@ -324,3 +324,24 @@ This text goes, in these words or close to them, into the operator's guide (`dat
 3. An independent review thread, findings recorded before fixes, 14–15 December.
 4. Your check: make a Groq key, switch on Zero Data Retention, press Test, Generate on an example plant, look at Screen 3, by 17 December.
 5. Inside plant-input's window (ends Friday 18 December); you merge `plant-input` into `main` last, as before. That leaves 19–29 December for the thesis before the guide's review on 30 December.
+
+---
+
+## 13. What was built (11 December 2026)
+
+Built as §2–§8 and §11's recommended choices describe, on `plant-input`: backend in edf5e13, screens in b1872c1, documents in the commit after. **Verified** by the checks below; nothing here was tried against a real model service, which is the user's step (§12 item 4).
+
+**Where the build differs from the text above.**
+1. **Export is `POST /ai/runs/{id}/export`**, not `GET`, because it writes a file.
+2. **Run exports are ignored by git**, an example plant's included (`data/plants/**/ai-runs/` in `.gitignore`). §7 said an example plant's export could be committed as the thesis's record; that still works with `git add -f`, as a deliberate step.
+3. **A rebuild is refused while a run is going** on that plant (409), so a run never writes into a database the build is replacing.
+4. **A card names a source only while it shows a suggestion.** If its suggestion was cleared by another route, no stale "Suggested by" line is shown.
+5. **A rate limit that outlasts the retries** is reported as "*host*'s rate limit was reached (429), even after waiting", and the run goes on to the next card; **Retry cards without a suggestion** picks it up later.
+6. **The buttons.** Before a plant's first run Screen 3 shows **Generate suggestions**; after it, **Generate fresh suggestions** and **Retry cards without a suggestion**.
+
+**What was checked (all pass).**
+- `scripts/ai_suggest_selftest.py`, 84 checks, against `scripts/ai_standin_server.py` in process, with temporary profile and secrets files and two temporary plants: profile validation, key lookup and masking, the strict schema's rules, the request each profile sends, retries and plain errors (429, 500, 401, a missing key, a cut-off answer, an unreadable answer, a refusal), Test's format fallback, Generate through the API on an example plant (13 of 13 cards, the frozen prompt's exact messages sent, the prompt and schema hashes recorded, the key nowhere in the database or any answer), D26's rules (a confirmed card kept, a hand-scored card filled beside, a changed card skipped, a failed card cleared), cancel, a run interrupted by a stopped backend, export, a rebuild carrying the history, the off-site tick on a plant that is not an example, `IDECOP_AI_ONPREM_ONLY`, the testbed's refusal with its database byte for byte unchanged, and both freeze checks.
+- `scripts/ai_suggest_browser_check.cjs`, 22 checks in Chromium against the running servers and the stand-in on port 8765: add, Test, make active, duplicate and delete a profile; a bad address refused in plain words; Save key (only when the backend's secrets file is temporary); Generate on an example plant with progress and run history, and each card's source line; a fresh run; the off-site tick on another plant, recorded; the testbed's explanation; no console error. It restores the profile list as it found it.
+- Unchanged: `plant_input_selftest.py` 96/96, `plant_input_browser_check.cjs` 35/35, `explain_selftest.py` 40/40, `screen2_selftest.py` 41/41; `scripts/tuning_freeze.py check` passes for both manifests.
+
+**Waits on the user.** (1) The hand review of example-90001 (choice 6), as before. (2) Then a Groq key with Zero Data Retention switched on, **Test**, and **Generate** on example-90001 (`04-setup-guide.md` §10). Its outcome fills §4.11.7's *[to fill]* in `05-thesis-plant-input.md`: cards answered, time taken, and agreement with the hand review.

@@ -198,6 +198,13 @@ def main():
         r = client.chat(prof, [{"role": "user", "content": "Return the JSON object {\"ok\": true} and nothing else."}],
                         sleep=NOSLEEP)
         ok(r["attempts"] == 3, "429 and 500 are retried, and the third try answers")
+        control(queue=["429"] * 4)
+        try:
+            client.chat(prof, [{"role": "user", "content": "x"}], sleep=NOSLEEP)
+            ok(False, "a rate limit that lasts is reported in plain words")
+        except client.TransportError as e:
+            ok(not e.fatal and "rate limit was reached" in str(e), "a rate limit that lasts is reported in plain words, "
+               "and the run goes on to the next card")
         control(queue=["401"])
         try:
             client.chat(prof, [{"role": "user", "content": "x"}], sleep=NOSLEEP)

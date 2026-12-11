@@ -31,7 +31,7 @@ It then builds the database, installs the frontend's packages, and checks the re
 | Environment | Python 3.14, every package at its locked version, and Node.js 24 | `.venv/` in the repository, not tracked by git |
 | Database | One SQLite file. It holds the network, the five attack paths, the ten candidate cards and your confirmations | `data/deception_placement.db`, not tracked by git |
 | Backend | The FastAPI server. The screens read and write the database only through it | `http://127.0.0.1:8000`, terminal 1 |
-| Frontend | The screens you use in the browser: Dashboard (Screen 1), Plausibility Review (Screen 3), and since D46 and D55 the Sensitivity Sweep and Plant input | `http://localhost:5173`, terminal 2 |
+| Frontend | The screens you use in the browser: Dashboard (Screen 1), Plausibility Review (Screen 3), and since D46, D55 and D56 the Sensitivity Sweep, Plant input and AI profiles | `http://localhost:5173`, terminal 2 |
 | Scripts | Command-line checks, the comparison runs, and the review's export and import | `scripts/` |
 
 **Three tracked files define the environment.**
@@ -243,6 +243,36 @@ With the backend and the frontend running (§4, §5), click **Plant input**. The
 
 ---
 
+## 10. AI suggestions for a plant: AI profiles (D56)
+
+**What it does.** On the Plausibility Review, **Generate suggestions** asks an AI model to pre-fill every open card of the loaded plant with suggested answers and a reasoning. You still check and confirm every card yourself: a suggestion never reaches the optimiser on its own (D26). The model is whatever the active **AI profile** names: a free or paid cloud service, or a model on your own computer. The full design is in `docs/04-ai-suggestions-proposal.md`.
+
+**Read this first if the plant is real.** Generate sends each card's facts (asset names and types, zones, connections, attack paths, the plant facts) to the model's server. On an example plant (a folder whose name starts with `example-`) that needs no care. On any other plant, read the caution in `data/plants/README.md` (*AI suggestions*) before you choose a model; the screen asks you to tick a box on every such run.
+
+**Set up the free recommended model (Groq, `openai/gpt-oss-120b`), once:**
+1. Make a free account at `console.groq.com` (no card needed) and create an API key under **API Keys**. Copy it.
+2. In the Groq console, open **Settings → Data Controls** and switch on **Zero Data Retention**, so that Groq keeps nothing you send.
+3. With the backend and the frontend running (§4, §5), click **AI profiles**. On *GPT-OSS 120B on Groq (free)*, click **Save key**, paste the key into the box at the bottom (its name, `GROQ_API_KEY`, is filled in) and click **Save key**. The key goes into `~/.idecop/secrets.env` (on Windows `C:\Users\<you>\.idecop\secrets.env`), outside the project folder; it is never shown again. *Or* set the environment variable `GROQ_API_KEY` in terminal 1 before starting the backend; the environment is read first.
+4. Click **Test**. It sends one small request with no plant data and should say **Works**. If it says the server refused the answer format, click **Use that format**.
+5. Click **Make active**.
+
+**Use it:**
+1. Load an example plant: **Plant input** → choose `example-90001` → **Build** → **Load this plant**.
+2. Open **Plausibility Review**. The AI panel at the top names the active profile. Click **Generate suggestions** and watch the progress line; each card takes a few seconds. **Cancel** stops after the card in progress and keeps what was scored.
+3. When the run finishes, each open card shows the AI's answers and a line such as "Suggested by GPT-OSS 120B on Groq (free) · model openai/gpt-oss-120b · 12 Dec 2026, 15:42 IST · run 1". Check each card, change what you disagree with, write a reason where asked, and **Confirm**.
+4. Click **Generate fresh suggestions** at any time for a new run: open cards get the new answers, confirmed cards keep the one they were confirmed against. **Retry cards without a suggestion** asks again only about cards whose answer failed. **Run history** lists every run, and **Save a copy** writes a run to `data/plants/<plant>/ai-runs/` (ignored by git).
+
+**Good to know.**
+- **Free-tier limits.** Groq's free tier limits requests and tokens per minute and per day. When a limit is reached, the backend waits as Groq asks and carries on; a card that still fails shows no suggestion, so press **Retry cards without a suggestion** later. *Likely, not measured:* one run on example-90001's 13 cards uses some tens of thousands of tokens.
+- **Other models.** **Add profile** takes any OpenAI-compatible server: its address, the model's name and the *name* of its key. A local server such as Ollama (`http://127.0.0.1:11434/v1`) needs no key and sends nothing off your computer. **Test** tells you, step by step, what works.
+- **The testbed** (the demo plant) keeps the suggestions it already has, which are part of the study's record; Generate is switched off there. To try Generate on the testbed's network, copy its workbook under a name that starts with `example-`.
+- **On-premises only.** Start the backend with `IDECOP_AI_ONPREM_ONLY=1` and it refuses every profile that is not on your own computer or marked as on-premises.
+- **Where things are kept.** Profiles: `data/ai/profiles.json` (ignored by git; `IDECOP_AI_PROFILES` names another file). Keys: the environment, then `~/.idecop/secrets.env` (`IDECOP_SECRETS_FILE` names another file). Runs: in the plant's own `plant.db`; a rebuild keeps them.
+
+**Checked.** `uv run python scripts/ai_suggest_selftest.py` (84 checks) and `node scripts/ai_suggest_browser_check.cjs` (22 checks, both servers running) use a stand-in model server, so they need no key, no network and no GPU. The browser check puts your profile list back as it was and never writes your own secrets file (it checks the key box only when the backend was started with `IDECOP_SECRETS_FILE` in the temporary folder).
+
+---
+
 ## Every session after this
 
 The commands are the same on every operating system.
@@ -349,6 +379,10 @@ source .venv/bin/activate
 | `PROBLEM: … cannot switch thinking off (its thinking values are [True])` | The tag points to a thinking-only model, as plain `qwen3:4b` does (D43) | The counted run uses `qwen3:4b-q4_K_M`: `ollama pull qwen3:4b-q4_K_M`, then run `check` |
 | `PROBLEM: Thinking output appeared …` | The model cannot switch thinking off, or the Ollama version is too old | Check that the model is `qwen3:4b-q4_K_M`; otherwise update Ollama. Then run `check` |
 | Kali cannot reach Ollama although `OLLAMA_HOST` and §7.4's rule are set | A block rule for Ollama, created when a firewall prompt was cancelled, overrides the allow rule (#1058) | List the rules as in §7.4, then, in PowerShell opened as Administrator, `Disable-NetFirewallRule -Name <the rule's Name>` |
+| AI profiles: **Test** says `GROQ_API_KEY not found` | The key was saved under another name, or set in a terminal other than the backend's | Save it again with **Save key**, or set it in terminal 1 and restart the backend |
+| AI profiles: **Test** says the server refused the key | The key was copied incompletely, or was deleted in the provider's console | Make a new key and save it again; the old line is replaced |
+| Plausibility Review: cards without a suggestion after a run, with "rate limit" in **Run history → Cards** | The free tier's per-minute or per-day limit was reached | Wait, then **Retry cards without a suggestion** |
+| Plausibility Review: "the answer was cut off at 3000 tokens" | A card on many attack paths needs a longer answer | **AI profiles → Edit → Advanced settings**: raise **Answer length**, then retry |
 | Each explanation takes minutes | The model runs on the processor: the graphics card is busy or too small | Close other programs that use the graphics card. The counted run records the time as it is. On a laptop whose graphics card also draws the screen, part of the model may run on the processor anyway (D43 item 7) |
 
 ---

@@ -119,7 +119,8 @@ def chat(profile: dict, messages: list, *, schema: dict | None = None, sleep=tim
             detail = keys.mask(e.read().decode("utf-8", "replace")[:400], [key] if key else [])
             if e.code in PLAIN:
                 raise TransportError(f"{PLAIN[e.code]}: {detail}", status=e.code, fatal=True) from None
-            last = TransportError(f"{host} answered {e.code}: {detail}", status=e.code)
+            last = (TransportError(f"{host}'s rate limit was reached (429), even after waiting: {detail}", status=429)
+                    if e.code == 429 else TransportError(f"{host} answered {e.code}: {detail}", status=e.code))
             if e.code != 429 and e.code < 500:
                 raise TransportError(f"{host} answered {e.code}: {detail}", status=e.code, fatal=True) from None
             wait = _retry_after(e.headers)

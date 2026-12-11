@@ -12,6 +12,8 @@ Turns the architecture principle from `01-original-brief.md` §9 and D6 into act
 
 **Neither does:** choose, adjust, veto, or second-guess a placement. Explanation is never called before `/optimize` completes; plausibility-scoring assist is never called after it — it's a pre-processing step during testbed setup, not something the live system invokes. Neither has write access to the columns that matter without a human step in between: explanation writes only to `explanations` (which can't modify `placement_runs`), and plausibility-scoring assist writes only to `ai_suggested_*` columns (which can't modify the real `criterion_*` columns without confirmation — see §8).
 
+*[D56, 11 December 2026: for a plant built through Plant input, the plausibility-scoring assist is now invoked from the live system, on demand: Screen 3's **Generate suggestions** runs it in the background through the active AI profile (§7's note). It still runs before the optimiser uses the cards and still writes only the `ai_suggested_*`, `ai_reasoning` and `ai_model` columns, so a person's confirmation remains the only way a value reaches the columns the optimiser reads (D26). On the testbed it stays the one-off step described here.]*
+
 **Explicitly cut from this prototype's scope:** the original brief (§9) named "potentially interpret unstructured OT documentation" as a possible AI use. That's cut here, not deferred quietly — logged as D11. Nothing in the current pipeline produces or consumes unstructured OT documentation; adding it would mean inventing a use case to justify a capability, which the brief's own working principle (§16) warns against directly.
 
 ## Part A — Explanation layer
@@ -139,6 +141,8 @@ The notebook (`notebooks/plausibility_scoring.ipynb`, written in D26) therefore:
 - uses non-thinking mode and greedy decoding, so a rerun on the same setup should give the same text. GPU kernels are not guaranteed to be deterministic, which is one reason the raw outputs are kept. Greedy decoding departs from the model card's sampling recommendation for this mode (#364), and the departure is declared.
 
 Qwen3-8B is the pre-declared fallback if 14B cannot load. Every suggestion records which model produced it.
+
+*[D56, 11 December 2026: for a plant built through Plant input (D55), the assist is no longer a one-off Colab job. Screen 3's **Generate suggestions** calls a model on demand through the active **AI profile**: one OpenAI-compatible adapter (`src/ai_suggest/`) reaches a free or paid cloud service or a local server, as the user chooses; Groq's free `openai/gpt-oss-120b` is the recommended profile for testing (`docs/04-ai-suggestions-proposal.md` §5). The prompt, the answer rules and the parser are this section's and §8–§9's, reused unchanged from `src/plausibility/prompt.py` (frozen); only the transport differs, and a strict JSON schema now holds the model to `OUTPUT_SHAPE`. Each run is kept in the plant's database with the profile, the model the server reported, the hashes of the prompt and schema, and each card's raw output. The testbed's Qwen3-14B record above is unchanged, and Generate is switched off on the testbed. §10's review step applies unchanged: a suggestion only pre-fills a card.]*
 
 ### 8. Input and the human-confirmation gate
 

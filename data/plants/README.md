@@ -52,6 +52,44 @@ The full rules are in `docs/04-plant-data-input.md`.
 
 Both routes edit the same sheets, so the screen and Excel can be used on one plant in turn.
 
+## AI suggestions (D56)
+
+Once a plant is built and loaded, the Plausibility Review's **Generate suggestions** asks an AI model to pre-fill
+every open card with suggested answers. You still check and confirm every card. The model is the one the active
+profile on the **AI profiles** screen names; `docs/04-setup-guide.md` §10 sets up the free recommended one. Runs are
+kept in the plant's own `plant.db`, and **Save a copy** writes one to `ai-runs/` in the plant's folder, which git ignores.
+
+On an `example-*` plant (dummy data) Generate runs without asking. On any other plant it asks you to tick a box on
+every run, because of the following.
+
+> **Before you use an AI model on a real plant's data**
+>
+> When you press Generate, the backend sends each card's facts to the model the active profile names: asset names
+> and types, zones, connections, every attack path through the asset, and the plant facts. Together these are a map
+> of the plant for an attacker (`docs/04-deployment-requirements.md` §6). Testing on dummy data needs no care. A real
+> plant does.
+>
+> 1. **Prefer a model on your own hardware.** A local server (Ollama, LM Studio or vLLM) on a machine inside the
+>    plant's perimeter sends nothing outside. Set `IDECOP_AI_ONPREM_ONLY=1` before starting the backend and it
+>    refuses every other profile. Open-weight models make this possible: `gpt-oss-120b`, the model recommended for
+>    testing, runs on one 80 GB GPU; smaller models fit smaller machines but judge less well.
+> 2. **If you must use a cloud service, read its current terms first**, for the plan you will actually use, because
+>    free and paid plans differ:
+>    - Does it **train** on what you send? Some free tiers do (on 11 December 2026, Gemini's free tier and
+>      Mistral's Experiment plan).
+>    - Can **people read** it? Gemini's free tier allows human review.
+>    - How long is it **kept**, and can that be switched off (for example Groq's Zero Data Retention)?
+>    - Where are the **servers**, and is there a **data processing agreement** that your organisation can sign?
+> 3. **Never use a free tier that trains on inputs or allows human review for a real plant.**
+> 4. **Get approval.** The plant's security owner decides, under the site's own policy (IEC 62443 or its
+>    equivalent), whether this data may leave the site, and to whom.
+> 5. **Terms change.** Check them again before each new use. Each run records the profile and the address it used,
+>    so you can show afterwards where the data went.
+> 6. **The AI never decides.** Whatever model you choose, a person confirms every card, and only confirmed answers
+>    reach the optimiser (D26).
+
+The sources for these statements are in `docs/04-ai-suggestions-proposal.md` §5 (`docs/sources.md` #1118–#1135).
+
 ## The plant facts: five questions
 
 Answer each in one or two sentences, one fact per row of `plant_facts.csv`, stating how the plant is (no judgement about decoys):
