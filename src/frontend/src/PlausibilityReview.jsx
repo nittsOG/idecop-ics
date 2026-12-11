@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import "./App.css";
+import AIPanel from "./AIPanel.jsx";
+import { when } from "./ai.js";
 
 // Screen 3 — plausibility review (Filter 1, formal-problem-definition.md §4).
 // D26: route A (the AI's answers pre-fill each card, you confirm or change them)
@@ -197,6 +199,7 @@ function CandidateCard({ candidate, onSaved }) {
   else status = ["No AI suggestion — needs your answer", "chip wait"];
 
   const locked = afterNo(answers);
+  const src = candidate.ai_source;
   return (
     <div className={`card${candidate.blind_first ? " card-blind" : ""}`}>
       <div className="card-header">
@@ -245,10 +248,23 @@ function CandidateCard({ candidate, onSaved }) {
         })}
       </div>
 
+      {/* D56: a plant's card names where its suggestion came from: the profile, the model, the time and the run. */}
+      {src?.newer_run_id && (
+        <p className="ai-newer">
+          A newer AI answer (run {src.newer_run_id}) was not put on this card, because you had already confirmed
+          it. See run {src.newer_run_id} in the run history above.
+        </p>
+      )}
       {!candidate.ai_hidden && candidate.ai_reasoning && (
         <div className="ai-block">
+          {src?.run_id && (
+            <p className="ai-source" title={candidate.ai_model ?? undefined}>
+              Suggested by {src.profile_label} · model {src.model} · {when(src.generated_at)} · run {src.run_id}
+              {src.on_premises ? "" : ` · sent to ${src.host}`}
+            </p>
+          )}
           <p className="ai-label">
-            AI suggestion{candidate.ai_model ? ` (${candidate.ai_model})` : ""}
+            AI suggestion{candidate.ai_model && !src?.run_id ? ` (${candidate.ai_model})` : ""}
             {candidate.blind_first
               ? " — shown after your blind confirmation. Your first answers below are kept as given; a later change alters only the final answers"
               : ""}
@@ -289,7 +305,7 @@ function CandidateCard({ candidate, onSaved }) {
   );
 }
 
-export default function PlausibilityReview() {
+export default function PlausibilityReview({ onNavigate }) {
   const [candidates, setCandidates] = useState(null);
   const [facts, setFacts] = useState([]);
   const [factsError, setFactsError] = useState(null);
@@ -344,6 +360,7 @@ export default function PlausibilityReview() {
         No, on a blind card, and when the asset is on several attack paths. The plant facts below and
         each card's profile describe the plant as designed; take them as given.
       </p>
+      <AIPanel onNavigate={onNavigate} onFinished={load} />
       {factsError && <p className="error">Could not load the plant facts: {factsError}</p>}
       {facts.length > 0 && (
         <div className="plant">

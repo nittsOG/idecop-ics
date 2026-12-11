@@ -3,17 +3,20 @@ import Dashboard from "./Dashboard.jsx";
 import PlausibilityReview from "./PlausibilityReview.jsx";
 import SensitivitySweep from "./SensitivitySweep.jsx";
 import PlantInput from "./PlantInput.jsx";
+import AIProfiles from "./AIProfiles.jsx";
 import { TESTBED_LABEL, TESTBED_TIP } from "./messages.js";
 
 // The three screens of 02-prototype-architecture.md §3: the Dashboard (Screen 1),
 // the sensitivity sweep (Screen 2, D46) and the Plausibility Review (Screen 3),
-// and the Plant input screen (D55, docs/04-plant-data-input.md §12). A screen may open another
+// the Plant input screen (D55, docs/04-plant-data-input.md §12) and the AI profiles screen (D56,
+// docs/04-ai-suggestions-proposal.md §2), which chooses the model behind Screen 3's suggestions. A screen may open another
 // (onNavigate), e.g. the Dashboard's "Open Plausibility Review" when no decoy location is confirmed.
 const SCREENS = {
   dashboard: { label: "Dashboard", render: (go) => <Dashboard onNavigate={go} /> },
   sweep: { label: "Sensitivity Sweep", render: (go) => <SensitivitySweep onNavigate={go} /> },
-  review: { label: "Plausibility Review", render: () => <PlausibilityReview /> },
+  review: { label: "Plausibility Review", render: (go) => <PlausibilityReview onNavigate={go} /> },
   plant: { label: "Plant input", render: (go, setDb) => <PlantInput onNavigate={go} onDatabase={setDb} /> },
+  ai: { label: "AI profiles", render: (go) => <AIProfiles onNavigate={go} /> },
 };
 
 const API = "http://127.0.0.1:8000";

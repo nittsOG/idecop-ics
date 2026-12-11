@@ -475,7 +475,9 @@ def main():
         ok(r.returncode == 0, "both freeze checks pass")
         ig = subprocess.run(["git", "-C", str(ROOT), "check-ignore", "-q", "data/ai/profiles.json"])
         ig2 = subprocess.run(["git", "-C", str(ROOT), "check-ignore", "-q", "data/ai/profiles.example.json"])
-        ok(ig.returncode == 0 and ig2.returncode == 1, "git ignores the live profile list and keeps the example")
+        ig3 = subprocess.run(["git", "-C", str(ROOT), "check-ignore", "-q", "data/plants/example-90001/ai-runs/run-1.jsonl"])
+        ok(ig.returncode == 0 and ig2.returncode == 1 and ig3.returncode == 0,
+           "git ignores the live profile list and run exports (even an example plant's), and keeps the example list")
     finally:
         api.DB_PATH = before_db
         srv.shutdown()

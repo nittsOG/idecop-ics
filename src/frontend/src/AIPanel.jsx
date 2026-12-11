@@ -1,0 +1,254 @@
+import { Fragment, useCallback, useEffect, useRef, useState } from "react";
+import "./AIProfiles.css";
+import { call, when, whereItRuns, keyLine, COST_LABEL, STATUS_LABEL } from "./ai.js";
+
+// Screen 3's AI panel (D56; docs/04-ai-suggestions-proposal.md §7). It names the active
+// profile, starts a run in the background, shows its progress, and lists every run made on
+// the loaded plant. A run writes only the AI's suggestion columns: a card you confirmed keeps
+// the suggestion it was confirmed against, and nothing reaches the optimiser until a person
+// confirms the card (D26).
+
+function RunItems({ runId }) {
+  const [items, setItems] = useState(null);
+  const [error, setError] = useState(null);
+  useEffect(() => {
+    call(`/ai/runs/${runId}`).then((r) => setItems(r.items)).catch((e) => setError(e.message));
+  }, [runId]);
+  if (error) return <p className="error">{error}</p>;
+  if (!items) return <p className="aip-hint">Loading…</p>;
+  return (
+    <ul className="aip-items">
+      {items.map((it) => (
+        <li key={it.asset_id} className={it.status === "ok" ? "" : "aip-bad"}>
+          {it.asset_name}: {it.status === "ok" ? "answered" : `no usable answer (${it.error})`}
+          {it.applied ? ` — ${it.applied}` : ""}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function History({ runs }) {
+  const [open, setOpen] = useState(null);
+  const [saved, setSaved] = useState({});
+  async function exportRun(id) {
+    try {
+      const r = await call(`/ai/runs/${id}/export`, { method: "POST" });
+      setSaved((s) => ({ ...s, [id]: `Saved to ${r.file}` }));
+    } catch (e) {
+      setSaved((s) => ({ ...s, [id]: e.message }));
+    }
+  }
+  if (!runs.length) return null;
+  return (
+    <details className="aip-history">
+      <summary>Run history ({runs.length})</summary>
+      <table>
+        <thead>
+          <tr><th>Run</th><th>Started</th><th>Profile and model</th><th>Cards</th><th>Result</th><th /></tr>
+        </thead>
+        <tbody>
+          {runs.map((r) => (
+            <Fragment key={r.run_id}>
+              <tr data-run={r.run_id}>
+                <td>{r.run_id}</td>
+                <td>{when(r.started_at)}</td>
+                <td title={`${r.host}${r.on_premises ? " (on-premises)" : ""}`}>
+                  {r.profile_label}<br /><span className="meta">{r.model_reported ?? r.model}</span>
+                </td>
+                <td>{r.n_ok} of {r.n_cards} answered{r.n_failed ? `, ${r.n_failed} without an answer` : ""}</td>
+                <td title={r.cloud_warning_accepted ? "The off-site warning was accepted for this run." : undefined}>
+                  {STATUS_LABEL[r.status] ?? r.status}{r.message ? `: ${r.message}` : ""}
+                </td>
+                <td>
+                  <button className="btn aip-small" onClick={() => setOpen(open === r.run_id ? null : r.run_id)}>
+                    {open === r.run_id ? "Hide cards" : "Cards"}
+                  </button>
+                  {r.status !== "running" && (
+                    <button className="btn aip-small" title="Writes the run, with the model's raw answers, into the plant's ai-runs folder."
+                            onClick={() => exportRun(r.run_id)}>Save a copy</button>
+                  )}
+                  {saved[r.run_id] && <div className="meta">{saved[r.run_id]}</div>}
+                </td>
+              </tr>
+              {open === r.run_id && (
+                <tr><td colSpan={6}><RunItems runId={r.run_id} /></td></tr>
+              )}
+            </Fragment>
+          ))}
+        </tbody>
+      </table>
+    </details>
+  );
+}
+
+export default function AIPanel({ onNavigate, onFinished }) {
+  const [status, setStatus] = useState(null);
+  const [runs, setRuns] = useState([]);
+  const [running, setRunning] = useState(null); // the run in progress, as GET /ai/runs/{id} returns it
+  const [tick, setTick] = useState(false);
+  const [warning, setWarning] = useState(null);
+  const [error, setError] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const finished = useRef(onFinished);
+  finished.current = onFinished;
+
+  const refresh = useCallback(async () => {
+    try {
+      const [s, r] = await Promise.all([call("/ai/status"), call("/ai/runs")]);
+      setStatus(s);
+      setRuns(r.runs);
+      if (s.running) setRunning((cur) => cur ?? { run_id: s.running, n_done: 0, n_cards: 0, status: "running" });
+    } catch (e) {
+      setError(e.message);
+    }
+  }, []);
+  useEffect(() => { refresh(); }, [refresh]);
+
+  // While a run is going, read its progress every second and a half; when it ends,
+  // reload the cards so the fresh suggestions show.
+  const runId = running?.run_id;
+  useEffect(() => {
+    if (!runId) return undefined;
+    let stopped = false;
+    const timer = setInterval(async () => {
+      try {
+        const r = await call(`/ai/runs/${runId}`);
+        if (stopped) return;
+        if (r.status === "running") setRunning(r);
+        else {
+          setRunning(null);
+          refresh();
+          finished.current?.();
+        }
+      } catch (e) {
+        setError(e.message);
+      }
+    }, 1500);
+    return () => { stopped = true; clearInterval(timer); };
+  }, [runId, refresh]);
+
+  async function start(scope) {
+    setError(null);
+    setWarning(null);
+    setBusy(true);
+    try {
+      const r = await call("/ai/runs", {
+        method: "POST", body: JSON.stringify({ scope, accept_cloud_warning: tick }),
+      });
+      setRunning({ run_id: r.run_id, n_done: 0, n_cards: 0, status: "running" });
+      setTick(false);
+    } catch (e) {
+      if (e.detail?.code === "cloud_warning") setWarning(e.detail);
+      else setError(e.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function cancel() {
+    try {
+      await call(`/ai/runs/${runId}/cancel`, { method: "POST" });
+    } catch (e) {
+      setError(e.message);
+    }
+  }
+
+  if (!status) {
+    return error ? <div className="aip-panel"><p className="error">{error}</p></div> : null;
+  }
+
+  const p = status.active_profile;
+  const change = onNavigate && (
+    <button className="btn" onClick={() => onNavigate("ai")}>{p ? "Change" : "Choose a profile"}</button>
+  );
+
+  if (!status.allowed) {
+    const text = status.database?.testbed
+      ? "The demo plant (testbed) keeps the AI suggestions it already has: they are part of the study's record. "
+        + "To generate suggestions, load a plant on the Plant input screen."
+      : "AI suggestions are generated for a plant built on the Plant input screen. Load one first.";
+    return (
+      <div className="aip-panel" data-ai-panel="off">
+        <div className="aip-panel-head">
+          <p title={status.why_not}><strong>AI suggestions:</strong> {text}</p>
+          {change}
+        </div>
+      </div>
+    );
+  }
+
+  const blocked = status.onprem_only && p && !p.on_premises_effective;
+  const keyMissing = p && p.key.needed && !p.key.found;
+  const offsite = p && !p.on_premises_effective;
+  const needsTick = offsite && !status.dummy;
+  const canRun = p && !blocked && !keyMissing && !running && !busy && (!needsTick || tick);
+  const last = runs.find((r) => r.status !== "running");
+
+  return (
+    <div className="aip-panel" data-ai-panel="on">
+      <div className="aip-panel-head">
+        <p>
+          <strong>AI profile:</strong>{" "}
+          {p ? <>{p.label} · {COST_LABEL[p.cost] ?? p.cost} · {whereItRuns(p)}</> : "none chosen yet"}
+        </p>
+        {change}
+      </div>
+      {keyMissing && <p className="aip-bad">{keyLine(p.key)} on the AI profiles screen.</p>}
+      {blocked && (
+        <p className="aip-bad">
+          This computer allows on-premises models only (IDECOP_AI_ONPREM_ONLY), so this profile cannot be used.
+        </p>
+      )}
+
+      {needsTick && !running && (
+        <div className="aip-warning" data-warning="cloud">
+          <p>
+            <strong>{status.plant} is not an example plant.</strong> Generate sends each card's facts (
+            {status.sends.join(", ")}) to <strong>{p.host}</strong>. Read the caution on the AI profiles screen
+            first.
+          </p>
+          <label>
+            <input type="checkbox" checked={tick} onChange={(e) => setTick(e.target.checked)} />
+            <span>I have checked that this plant's data may be sent to {p.host}, for this run.</span>
+          </label>
+        </div>
+      )}
+      {warning && !needsTick && <p className="aip-bad">{warning.message}</p>}
+
+      {running ? (
+        <p className="aip-progress">
+          <progress max={running.n_cards || 1} value={running.n_done} />
+          {running.n_cards
+            ? `Asking the AI about card ${Math.min(running.n_done + 1, running.n_cards)} of ${running.n_cards}…`
+            : "Starting…"}{" "}
+          <button className="btn aip-small" onClick={cancel}>Cancel</button>
+        </p>
+      ) : (
+        <div className="aip-actions">
+          <button className="btn btn-primary" disabled={!canRun} onClick={() => start("generate")}
+                  title="Asks the AI about every card you have not confirmed, and fills in beside cards you scored by hand. A card you confirmed keeps its suggestion.">
+            {runs.length ? "Generate fresh suggestions" : "Generate suggestions"}
+          </button>
+          {runs.length > 0 && (
+            <button className="btn" disabled={!canRun} onClick={() => start("retry")}
+                    title="Asks again only about the cards that have no suggestion now.">
+              Retry cards without a suggestion
+            </button>
+          )}
+        </div>
+      )}
+      {!running && runs.length > 0 && (
+        <p className="aip-hint">Unconfirmed cards then show the new suggestions; confirmed cards keep theirs.</p>
+      )}
+      {error && <p className="error">{error}</p>}
+      {last && !running && (
+        <p className="aip-last" data-last-run={last.run_id}>
+          Last run (run {last.run_id}, {when(last.finished_at ?? last.started_at)}, {last.profile_label}):{" "}
+          {STATUS_LABEL[last.status] ?? last.status}. {last.message}
+        </p>
+      )}
+      <History runs={runs} />
+    </div>
+  );
+}

@@ -32,3 +32,5 @@ data/plants/**/*.draft.csv
 # Keys never live in the repository (they go in ~/.idecop/secrets.env or the environment).
 data/ai/profiles.json
 data/ai/*.tmp
+# A run's export (POST /ai/runs/{id}/export) holds the plant's data and the model's raw answers.
+data/plants/**/ai-runs/
