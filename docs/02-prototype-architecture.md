@@ -69,7 +69,7 @@ Extends the sketch in `02-data-model.md` to the full set actually needed once al
 | Method & path | Reads | Writes |
 |---|---|---|
 | `GET /ai/profiles`; `POST /ai/profiles`; `PUT`, `DELETE /ai/profiles/{id}`; `POST /ai/profiles/{id}/activate` | `data/ai/profiles.json` (or `IDECOP_AI_PROFILES`) | the same file |
-| `POST /ai/profiles/{id}/test` | the profile and its key | — (one small request to the model, with no plant data) |
+| `POST /ai/profiles/{id}/test` | the profile and its key | the profile's last test, beside the profile list (a small check with no plant data, then one sample card from the demo plant through the frozen `run()`); `activate` runs the same test first and refuses (409) a profile that fails it, unless `force` is sent (the user's report of 12 December 2026) |
 | `POST /ai/secrets` | — | one line of the secrets file (write-only) |
 | `GET /ai/status` | the served database, the active profile | — |
 | `POST /ai/runs` (202) | the served plant's cards | the plant's `ai_runs`, `ai_run_items` and `ai_card_source` tables, created on first use; at the end of the run, the `ai_suggested_*`, `ai_reasoning` and `ai_model` columns of `candidate_locations` (D26's rules) |

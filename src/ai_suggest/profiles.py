@@ -10,12 +10,14 @@ data/ai/profiles.example.json, with no profile active.
 from __future__ import annotations
 
 import copy
+import hashlib
 import ipaddress
 import json
 import os
 import re
 import socket
 import time
+from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -168,7 +170,7 @@ def validate(raw: dict) -> dict:
     """The profile, cleaned and complete, or ProfileError with a plain reason."""
     if not isinstance(raw, dict):
         raise ProfileError("A profile must be an object.")
-    unknown = set(raw) - set(FIELDS) - {"key", "on_premises_effective", "on_premises_note", "host"}
+    unknown = set(raw) - set(FIELDS) - {"key", "on_premises_effective", "on_premises_note", "host", "last_test"}
     if unknown:
         raise ProfileError(f"Unknown field(s): {', '.join(sorted(unknown))}.")
     p = copy.deepcopy(DEFAULTS)
@@ -231,10 +233,55 @@ def validate(raw: dict) -> dict:
     return {k: p[k] for k in FIELDS}
 
 
-def public(p: dict) -> dict:
-    """A profile as the screen sees it: no key, but whether one was found and where."""
+def settings_hash(p: dict) -> str:
+    """Fingerprint of a profile's settings: a test counts only for the settings it tested."""
+    clean = validate(p)
+    return hashlib.sha256(json.dumps(clean, sort_keys=True).encode("utf-8")).hexdigest()[:16]
+
+
+TEST_FRESH_SECONDS = 15 * 60   # Make active reuses a passing test this recent, of the same settings
+
+
+def last_test(data: dict, p: dict) -> dict | None:
+    """The profile's last Test (from Test or Make active), and whether it still applies."""
+    t = (data.get("tests") or {}).get(p["id"])
+    if not t:
+        return None
+    return {**t, "current": t.get("settings") == settings_hash(p)}
+
+
+def record_test(p: dict, result: dict) -> dict:
+    """Keep a Test's outcome beside the profile list, so the screens can show it."""
+    first_bad = next((s for s in result.get("steps", []) if not s.get("ok") and not s.get("warning")), None)
+    entry = {"ok": bool(result.get("ok")), "at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+             "settings": settings_hash(p), "summary": (first_bad or {}).get("detail") if first_bad else None,
+             "seconds_per_card": result.get("seconds_per_card"), "model_reported": result.get("model_reported"),
+             "warnings": [s["detail"] for s in result.get("steps", []) if s.get("warning")]}
+    data = load()
+    if any(x["id"] == p["id"] for x in data["profiles"]):
+        data.setdefault("tests", {})[p["id"]] = entry
+        save(data)
+    return entry
+
+
+def is_fresh_pass(entry: dict | None) -> bool:
+    if not entry or not entry.get("ok") or not entry.get("current"):
+        return False
+    try:
+        age = (datetime.now(timezone.utc) - datetime.fromisoformat(entry["at"])).total_seconds()
+    except (KeyError, ValueError):
+        return False
+    return 0 <= age <= TEST_FRESH_SECONDS
+
+
+def public(p: dict, data: dict | None = None) -> dict:
+    """A profile as the screen sees it: no key, but whether one was found and where, and its last test."""
+    lt = last_test(data, p) if data is not None else None
+    if lt:
+        lt = {k: v for k, v in lt.items() if k != "settings"}
     return {**p, "host": host_of(p["base_url"]), "on_premises_effective": on_premises(p),
-            "on_premises_note": on_premises_note(p), "key": keys.status(p.get("api_key_env", ""))}
+            "on_premises_note": on_premises_note(p), "key": keys.status(p.get("api_key_env", "")),
+            "last_test": lt}
 
 
 def _initial() -> dict:
@@ -243,7 +290,7 @@ def _initial() -> dict:
         profiles = [validate(x) for x in data.get("profiles", [])]
     except (OSError, ValueError):
         profiles = []
-    return {"active": None, "profiles": profiles}
+    return {"active": None, "profiles": profiles, "tests": {}}
 
 
 def load() -> dict:
@@ -262,13 +309,19 @@ def load() -> dict:
         seen.add(p["id"])
         profiles.append(p)
     active = data.get("active")
-    return {"active": active if active in seen else None, "profiles": profiles}
+    tests = data.get("tests") if isinstance(data.get("tests"), dict) else {}
+    return {"active": active if active in seen else None, "profiles": profiles,
+            "tests": {k: v for k, v in tests.items() if k in seen and isinstance(v, dict)}}
 
 
 def save(data: dict) -> None:
     path = profiles_path()
     path.parent.mkdir(parents=True, exist_ok=True)
     out = {"active": data.get("active"), "profiles": [validate(p) for p in data["profiles"]]}
+    ids = {p["id"] for p in out["profiles"]}
+    tests = {k: v for k, v in (data.get("tests") or {}).items() if k in ids}
+    if tests:
+        out["tests"] = tests
     tmp = path.with_name(path.name + ".tmp")
     tmp.write_text(json.dumps(out, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     os.replace(tmp, path)

@@ -159,13 +159,38 @@ async function openScreen(page, label) {
     await openScreen(page, "AI profiles");
     await card.waitFor();
 
+    // The user's report of 12 December 2026: Make active must check that the model works.
+    ok((await card.locator("[data-last-test='none']").count()) === 1, "a new profile says it has not been tested");
+    const seenRefusal = consoleErrors.length;   // the refused Make active below is expected: the browser logs its 409
+    await fetch(`http://127.0.0.1:${STANDIN_PORT}/control`, {   // the check passes, the sample card fails twice
+      method: "POST", body: JSON.stringify({ queue: ["ok", "badjson", "badjson"], delay: 0.15, key: null }),
+    });
+    await card.getByRole("button", { name: "Make active" }).click();
+    await card.locator("[data-test-result='failed']").waitFor({ timeout: 15000 });
+    const refusedText = await card.locator(".aip-test").innerText();
+    ok(/Not made active/.test(refusedText) && /sample card/.test(refusedText) && (await card.locator(".chip.ok").count()) === 0,
+       "Make active tests the model first and refuses one that cannot answer a real card, showing each step");
+    await card.locator("[data-last-test='failed']").waitFor({ timeout: 5000 });
+    ok(true, "the failed test stays on the profile with its time and reason");
+    consoleErrors.push(...consoleErrors.splice(seenRefusal).filter((m) => !/status of 409/.test(m)));
+    await fetch(`http://127.0.0.1:${STANDIN_PORT}/control`, {
+      method: "POST", body: JSON.stringify({ queue: ["ok", "badjson", "badjson"], delay: 0.15, key: null }),
+    });
+    await card.getByRole("button", { name: "Make active anyway" }).click();
+    await card.locator(".chip.ok").waitFor({ timeout: 15000 });
+    ok((await card.locator("[data-last-test='failed']").count()) === 1, "Make active anyway works, and the card still says its test failed");
+    await fetch(`http://127.0.0.1:${STANDIN_PORT}/control`, {
+      method: "POST", body: JSON.stringify({ queue: [], delay: 0.15, key: null }),
+    });
+
     await card.getByRole("button", { name: "Test" }).click();
     await card.locator(".aip-test-title").waitFor({ timeout: 15000 });
-    ok(/Works/.test(await card.locator(".aip-test").innerText()), "Test reaches the model and reports that it works");
-
-    await card.getByRole("button", { name: "Make active" }).click();
-    await card.locator(".chip.ok").waitFor();
-    ok((await card.locator(".chip.ok").innerText()) === "Active", "Make active marks the profile active");
+    ok(/Works: the model answered a real card/.test(await card.locator(".aip-test").innerText()),
+       "Test reaches the model, has it answer one real card, and reports that it works");
+    await card.locator("[data-last-test='ok']").waitFor({ timeout: 5000 });
+    ok(/Last test passed .+ s a card/.test(await card.locator("[data-last-test]").innerText()),
+       "the profile then shows its last test passed, with the time a card took");
+    ok((await card.locator(".chip.ok").innerText()) === "Active", "the profile is active");
 
     await card.getByRole("button", { name: "Duplicate" }).click();
     ok((await form.getByLabel("Name shown on screens").inputValue()) === `${LABEL} (copy)`
@@ -191,6 +216,7 @@ async function openScreen(page, label) {
     const panel = page.locator("[data-ai-panel]");
     await panel.waitFor();
     ok(new RegExp(`AI profile: ${LABEL}`).test(await panel.innerText()), "Screen 3 names the active profile");
+    ok((await panel.locator("[data-panel-test='ok']").count()) === 1, "Screen 3 says the active profile passed its last test");
     ok((await page.locator("[data-warning]").count()) === 0, "an example plant needs no off-site tick");
     await panel.getByRole("button", { name: "Generate suggestions" }).click();
     await page.locator(".aip-progress").waitFor({ timeout: 5000 });

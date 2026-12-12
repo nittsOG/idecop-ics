@@ -253,8 +253,8 @@ With the backend and the frontend running (§4, §5), click **Plant input**. The
 1. Make a free account at `console.groq.com` (no card needed) and create an API key under **API Keys**. Copy it.
 2. In the Groq console, open **Settings → Data Controls** and switch on **Zero Data Retention**, so that Groq keeps nothing you send.
 3. With the backend and the frontend running (§4, §5), click **AI profiles**. On *GPT-OSS 120B on Groq (free)*, click **Save key**, paste the key into the box at the bottom (its name, `GROQ_API_KEY`, is filled in) and click **Save key**. The key goes into `~/.idecop/secrets.env` (on Windows `C:\Users\<you>\.idecop\secrets.env`), outside the project folder; it is never shown again. *Or* set the environment variable `GROQ_API_KEY` in terminal 1 before starting the backend; the environment is read first.
-4. Click **Test**. It sends one small request with no plant data and should say **Works**. If it says the server refused the answer format, click **Use that format**.
-5. Click **Make active**.
+4. Click **Test**. It first sends a small check with no plant data, then asks the model to answer one sample card from the demo plant (the testbed, which is public in the repository), exactly as Generate would. It should say **Works: the model answered a real card**, and how long the card took. If it says the server refused the answer format, click **Use that format**.
+5. Click **Make active**. It runs the same test first (a passing test of the same settings from the last 15 minutes counts), and a profile whose model fails is **not** made active: the card shows each step and what failed. **Make active anyway** is there for a server you know is only down for now. Each profile shows its last test ("Last test passed …: about 4 s a card", or why it failed), and so does the Plausibility Review for the active one.
 
 **Use it:**
 1. Load an example plant: **Plant input** → choose `example-90001` → **Build** → **Load this plant**.
@@ -270,7 +270,7 @@ With the backend and the frontend running (§4, §5), click **Plant input**. The
 - **Only this computer's screens.** The backend answers requests addressed to `127.0.0.1` or `localhost` only, and accepts changes only from the app's own page (`http://localhost:5173`), so another web page cannot use it to reach your keys. Scripts and curl are unaffected.
 - **Where things are kept.** Profiles: `data/ai/profiles.json` (ignored by git; `IDECOP_AI_PROFILES` names another file). Keys: the environment, then `~/.idecop/secrets.env` (`IDECOP_SECRETS_FILE` names another file). Runs: in the plant's own `plant.db`; a rebuild keeps them.
 
-**Checked.** `uv run python scripts/ai_suggest_selftest.py` (113 checks) and `node scripts/ai_suggest_browser_check.cjs` (25 checks, both servers running) use a stand-in model server, so they need no key, no network and no GPU. The browser check puts your profile list back as it was and never writes your own secrets file (it checks the key box only when the backend was started with `IDECOP_SECRETS_FILE` in the temporary folder).
+**Checked.** `uv run python scripts/ai_suggest_selftest.py` (125 checks) and `node scripts/ai_suggest_browser_check.cjs` (31 checks, both servers running) use a stand-in model server, so they need no key, no network and no GPU. The browser check puts your profile list back as it was and never writes your own secrets file (it checks the key box only when the backend was started with `IDECOP_SECRETS_FILE` in the temporary folder).
 
 ---
 
@@ -381,6 +381,8 @@ source .venv/bin/activate
 | `PROBLEM: Thinking output appeared …` | The model cannot switch thinking off, or the Ollama version is too old | Check that the model is `qwen3:4b-q4_K_M`; otherwise update Ollama. Then run `check` |
 | Kali cannot reach Ollama although `OLLAMA_HOST` and §7.4's rule are set | A block rule for Ollama, created when a firewall prompt was cancelled, overrides the allow rule (#1058) | List the rules as in §7.4, then, in PowerShell opened as Administrator, `Disable-NetFirewallRule -Name <the rule's Name>` |
 | AI profiles: **Test** says `GROQ_API_KEY not found` | The key was saved under another name, or set in a terminal other than the backend's | Save it again with **Save key**, or set it in terminal 1 and restart the backend |
+| AI profiles: **Make active** says "Not made active: the test failed", with "nothing is answering" | The model server is not running, for a local model usually Ollama or LM Studio not started, or the address or port is wrong | Start the server (Ollama: open it from the Start menu, or `ollama serve`), check the address, then press **Make active** again |
+| AI profiles: the test fails at "a sample card": "no usable answer" | The server answers but the model cannot produce a card's answer: too small a model, or a local server whose context length is too short for the prompt (a "may be cutting the prompt short" line says so) | Use a larger model, or raise the server's context length in its own settings, then **Test** again |
 | AI profiles: **Test** says the server refused the key | The key was copied incompletely, or was deleted in the provider's console | Make a new key and save it again; the old line is replaced |
 | Plausibility Review: cards without a suggestion after a run, with "rate limit" in **Run history → Cards** | The free tier's per-minute or per-day limit was reached | Wait, then **Retry cards without a suggestion** |
 | Plausibility Review: "the answer was cut off at 3000 tokens" | A card on many attack paths needs a longer answer | **AI profiles → Edit → Advanced settings**: raise **Answer length**, then retry |

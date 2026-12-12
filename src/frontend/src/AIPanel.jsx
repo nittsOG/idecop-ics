@@ -82,6 +82,22 @@ function History({ runs }) {
   );
 }
 
+// Whether the active profile's model was shown to work (Make active tests it first since the
+// user's report of 12 December 2026; a profile made active before that, or forced, may not have).
+function TestLine({ t }) {
+  if (!t)
+    return <p className="aip-warn" data-panel-test="none">This profile has not been tested. Test it on the AI profiles screen before you generate.</p>;
+  if (!t.current)
+    return <p className="aip-warn" data-panel-test="outdated">This profile's settings changed after its last test. Test it again on the AI profiles screen.</p>;
+  if (!t.ok)
+    return <p className="aip-bad" data-panel-test="failed">This profile's last test failed ({when(t.at)}): {t.summary} Generate will likely fail too.</p>;
+  return (
+    <p className="aip-hint" data-panel-test="ok">
+      Last test passed {when(t.at)}{t.seconds_per_card != null ? `: about ${Math.max(1, Math.round(t.seconds_per_card))} s a card` : ""}.
+    </p>
+  );
+}
+
 export default function AIPanel({ onNavigate, onFinished }) {
   const [status, setStatus] = useState(null);
   const [runs, setRuns] = useState([]);
@@ -200,6 +216,7 @@ export default function AIPanel({ onNavigate, onFinished }) {
       </div>
       {keyMissing && <p className="aip-bad">{keyLine(p.key)}{p.key.problem ? "" : " on the AI profiles screen."}</p>}
       {p?.on_premises_note && <p className="aip-bad">{p.on_premises_note}</p>}
+      {p && <TestLine t={p.last_test} />}
       {blocked && (
         <p className="aip-bad">
           This computer allows on-premises models only (IDECOP_AI_ONPREM_ONLY), so this profile cannot be used.

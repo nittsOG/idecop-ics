@@ -144,7 +144,7 @@ class Handler(BaseHTTPRequestHandler):
             finish = "stop"
         return self._send(200, {"id": "standin", "object": "chat.completion", "model": body.get("model"),
                                 "choices": [{"index": 0, "message": msg, "finish_reason": finish}],
-                                "usage": {"prompt_tokens": len(json.dumps(msgs)) // 4,
+                                "usage": {"prompt_tokens": 300 if mode == "shortctx" else len(json.dumps(msgs)) // 4,
                                           "completion_tokens": len(content or "") // 4}})
 
 

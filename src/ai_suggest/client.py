@@ -17,9 +17,11 @@ from __future__ import annotations
 
 import json
 import socket
+import sqlite3
 import time
 import urllib.error
 import urllib.request
+from pathlib import Path
 
 from . import keys
 from .profiles import address_inside
@@ -166,6 +168,9 @@ def chat(profile: dict, messages: list, *, schema: dict | None = None, sleep=tim
             if isinstance(e, TimeoutError) or isinstance(reason, TimeoutError):
                 last = TransportError(f"{host} did not answer within {timeout:g} s, the profile's timeout; a slow "
                                       "or busy model may need a longer one")
+            elif isinstance(e, ConnectionRefusedError) or isinstance(reason, ConnectionRefusedError):
+                last = TransportError(f"Cannot reach {host}: nothing is answering there. Is the model server "
+                                      "running (for a local model, is Ollama or LM Studio started)?")
             else:
                 last = TransportError(f"Cannot reach {host}: {keys.mask(reason)}")
         if attempt < len(RETRY_WAITS):
@@ -192,8 +197,79 @@ def _test_answer_ok(text: str) -> bool:
         return False
 
 
+# A working connection is not yet a working model: a model can copy the check's answer and
+# still fail a real card (too small, or a local server whose context length cuts the long
+# prompt short). So Test then asks for one real card, through the same frozen run() that
+# Generate uses. The card comes from the demo plant (testbed), built in memory from the
+# committed data/schema.sql and data/seed.sql; none of a loaded plant's data is sent.
+REPO = Path(__file__).resolve().parents[2]
+_SAMPLE: dict | None = None
+
+
+def sample_card() -> dict:
+    """The demo plant's shortest card that lies on an attack path (the same one every time)."""
+    global _SAMPLE
+    if _SAMPLE is None:
+        from src.plausibility.prompt import asset_context, assets_to_score, messages
+        conn = sqlite3.connect(":memory:")
+        try:
+            conn.executescript((REPO / "data" / "schema.sql").read_text(encoding="utf-8"))
+            conn.executescript((REPO / "data" / "seed.sql").read_text(encoding="utf-8"))
+            cards = [asset_context(conn, aid) for aid in assets_to_score(conn)]
+        finally:
+            conn.close()
+        on_path = [c for c in cards if c["paths"]] or cards
+        _SAMPLE = min(on_path, key=lambda c: (len(messages(c)[1]["content"]), c["asset_id"]))
+    return _SAMPLE
+
+
+def _sample_step(profile: dict, mode: str, sleep) -> tuple[dict, list]:
+    """Score the sample card as Generate would. Returns the step and any warnings."""
+    from src.plausibility.prompt import messages, run as frozen_run
+    ctx = sample_card()
+    trial = {**profile, "structured_output": mode}
+    schema = answer_schema() if mode == "json_schema" else None
+    meta = []
+
+    def generate(msgs):
+        r = chat(trial, msgs, schema=schema, sleep=sleep)
+        meta.append(r)
+        return r["content"] if not r.get("refusal") else ""
+
+    name = f"a sample card ({ctx['name']}, from the demo plant)"
+    try:
+        rows, raw = frozen_run([ctx], generate, "test", "test", "test", log=lambda *_: None)
+    except TransportError as e:
+        return {"step": "card", "ok": False, "detail": f"{name}: {e}"}, []
+    seconds = round(sum(m.get("elapsed_seconds") or 0 for m in meta), 1)
+    last = meta[-1] if meta else {}
+    warnings = []
+    chars = sum(len(m["content"]) for m in messages(ctx))
+    read = (last.get("usage") or {}).get("prompt_tokens")
+    if read and read < chars / 8:   # about 4 characters a token; half of that is far too few
+        warnings.append({"step": "context", "ok": False, "warning": True,
+                         "detail": f"the server read only {read} tokens of a prompt of about {chars // 4}; it may be "
+                                   "cutting the prompt short. Raise the server's context length (for a local server, "
+                                   "in its own settings), then test again"})
+    if rows[0]["parse_status"] == "ok":
+        levels = ", ".join(f"{label} {rows[0][col]}" for label, col in (
+            ("feasibility", "ai_suggested_decoy_exists"), ("interaction", "ai_suggested_attacker_reach"),
+            ("yield", "ai_suggested_useful_signal"), ("malice fidelity", "ai_suggested_reliable_indicator"))
+            if rows[0][col])
+        return {"step": "card", "ok": True, "seconds": seconds,
+                "detail": f"{name} answered in {seconds:g} s, in a form Generate can use ({levels})"}, warnings
+    why = raw[0].get("error") or "the answer could not be used"
+    if last.get("finish_reason") == "length":
+        why = f"the answer was cut off at {profile['max_tokens']} tokens; raise Answer length ({why})"
+    elif last.get("refusal"):
+        why = "the model declined to answer"
+    return {"step": "card", "ok": False, "seconds": seconds,
+            "detail": f"{name}: no usable answer after {len(meta)} tries: {keys.mask(str(why))[:300]}"}, warnings
+
+
 def test(profile: dict, sleep=time.sleep) -> dict:
-    """The Test button: one small request that sends no plant data. Says, in plain
+    """The Test button (and Make active, which runs it first): a small check with no plant
+    data, then one sample card from the demo plant (sample_card above). Says, in plain
     words, whether the key was found, whether the server answered with this model,
     and which answer format it accepts, with the real answer schema and the profile's
     own settings. If the profile's format is refused, it tries the next one down and
@@ -230,5 +306,11 @@ def test(profile: dict, sleep=time.sleep) -> dict:
         steps.append({"step": "format", "ok": good,
                       "detail": f"answer format {mode} accepted" + ("" if good else f"; the reply was: {text[:120]!r}")})
         suggest = mode if mode != profile.get("structured_output") else None
-        return {"ok": good, "steps": steps, "suggest": suggest, "model_reported": r["model"]}
+        if not good:
+            return {"ok": False, "steps": steps, "suggest": suggest, "model_reported": r["model"]}
+        card, warnings = _sample_step(profile, mode, sleep)
+        steps.append(card)
+        steps.extend(warnings)
+        return {"ok": card["ok"], "steps": steps, "suggest": suggest, "model_reported": r["model"],
+                "seconds_per_card": card.get("seconds") if card["ok"] else None}
     return {"ok": False, "steps": steps, "suggest": None}

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import "./App.css";
 import "./AIProfiles.css";
-import { call, whereItRuns, keyLine, COST_LABEL, CAUTION } from "./ai.js";
+import { call, when, whereItRuns, keyLine, COST_LABEL, CAUTION } from "./ai.js";
 
 // The AI profiles screen (D56; docs/04-ai-suggestions-proposal.md §2, §3 and §8.1).
 // A profile is a named recipe for reaching one model: the server's address, the model's
@@ -157,18 +157,36 @@ function ProfileForm({ initial, isNew, onSaved, onCancel }) {
   );
 }
 
-function TestResult({ result, onUse }) {
+// What a test does, said once: a small check, then one real card (the user's report of
+// 12 December 2026: Make active used to check nothing, so a broken model could be made active).
+const TESTING = "Testing… a small check, then one sample card from the demo plant (none of your plant's data). "
+  + "A local model may take a minute or more.";
+
+function TestResult({ result, onUse, onForce }) {
   if (!result) return null;
-  if (result.running) return <p className="aip-test">Testing… (one small request; no plant data is sent)</p>;
+  if (result.running) return <p className="aip-test" data-testing="yes">{result.activating ? `${TESTING} If it works, the profile is made active.` : TESTING}</p>;
   if (result.error) return <p className="aip-test error">{result.error}</p>;
   return (
-    <div className={`aip-test ${result.ok ? "aip-ok" : "aip-bad"}`}>
-      <p className="aip-test-title">{result.ok ? "Works: the model answered in the expected shape." : "Not working yet."}</p>
+    <div className={`aip-test ${result.ok ? "aip-ok" : "aip-bad"}`} data-test-result={result.ok ? "ok" : "failed"}>
+      <p className="aip-test-title">
+        {result.ok
+          ? "Works: the model answered a real card in a form Generate can use."
+          : result.refused ? "Not made active: the test failed." : "Not working yet."}
+      </p>
       <ul>
         {result.steps.map((s, i) => (
-          <li key={i} className={s.ok ? "aip-ok" : "aip-bad"}>{s.ok ? "✓" : "✗"} {s.detail}</li>
+          <li key={i} className={s.ok ? "aip-ok" : s.warning ? "aip-warn" : "aip-bad"}>
+            {s.ok ? "✓" : s.warning ? "!" : "✗"} {s.detail}
+          </li>
         ))}
       </ul>
+      {result.refused && onForce && (
+        <p>
+          Fix what failed and press Make active again, or{" "}
+          <button className="btn aip-small" onClick={onForce}>Make active anyway</button>{" "}
+          if you know the server is only down for now.
+        </p>
+      )}
       {result.suggest && (
         <p>
           The server refused the answer format set in this profile but accepted {FORMAT_LABEL[result.suggest]}.{" "}
@@ -179,7 +197,22 @@ function TestResult({ result, onUse }) {
   );
 }
 
-function ProfileCard({ p, active, onprem, onChanged, onEdit, onDuplicate, onKey }) {
+// The profile's last test, from Test or Make active, in one line.
+function LastTest({ t }) {
+  if (!t) return <p className="aip-lasttest aip-warn" data-last-test="none">Not tested yet. Press Test, or Make active, which tests first.</p>;
+  if (!t.current)
+    return <p className="aip-lasttest aip-warn" data-last-test="outdated">Settings changed since the last test ({when(t.at)}). Test again.</p>;
+  if (t.ok)
+    return (
+      <p className="aip-lasttest aip-ok" data-last-test="ok">
+        Last test passed {when(t.at)}{t.seconds_per_card != null ? `: about ${Math.max(1, Math.round(t.seconds_per_card))} s a card` : ""}.
+        {t.warnings?.length ? <span className="aip-warn"> {t.warnings[0]}</span> : null}
+      </p>
+    );
+  return <p className="aip-lasttest aip-bad" data-last-test="failed">Last test failed {when(t.at)}: {t.summary}</p>;
+}
+
+function ProfileCard({ p, active, onprem, onChanged, onTested, onEdit, onDuplicate, onKey }) {
   const [test, setTest] = useState(null);
   const [error, setError] = useState(null);
   const blocked = onprem && !p.on_premises_effective;
@@ -197,12 +230,33 @@ function ProfileCard({ p, active, onprem, onChanged, onEdit, onDuplicate, onKey 
     setTest({ running: true });
     try {
       setTest(await call(`/ai/profiles/${encodeURIComponent(p.id)}/test`, { method: "POST" }));
+      onTested();
     } catch (e) {
       setTest({ error: e.message });
     }
   }
+  // Make active runs the test first; a profile that fails it is refused, with its steps shown.
+  async function activate(force = false) {
+    setError(null);
+    setTest({ running: true, activating: true });
+    try {
+      await call(`/ai/profiles/${encodeURIComponent(p.id)}/activate`, {
+        method: "POST", body: JSON.stringify({ force }),
+      });
+      setTest(null);
+      onChanged();
+    } catch (e) {
+      if (e.detail?.code === "test_failed") {
+        setTest({ ...e.detail.test, refused: true });
+        onTested();
+      } else {
+        setTest(null);
+        setError(e.message);
+      }
+    }
+  }
   async function useFormat(mode) {
-    const { host, on_premises_effective, key, ...profile } = p;
+    const profile = Object.fromEntries(FIELDS.map((k) => [k, p[k]]));   // the settings only
     await act(() => call(`/ai/profiles/${encodeURIComponent(p.id)}`, {
       method: "PUT", body: JSON.stringify({ profile: { ...profile, structured_output: mode } }),
     }));
@@ -232,13 +286,15 @@ function ProfileCard({ p, active, onprem, onChanged, onEdit, onDuplicate, onKey 
           <> <button className="btn aip-small" onClick={() => onKey(p.key.name)}>Save key</button></>
         )}
       </p>
+      <LastTest t={p.last_test} />
       {p.notes && <p className="aip-notes">{p.notes}</p>}
       <div className="aip-actions">
         {error && <span className="error">{error}</span>}
         {!active && (
-          <button className="btn" disabled={blocked}
-                  title={blocked ? "This computer allows on-premises models only (IDECOP_AI_ONPREM_ONLY)." : undefined}
-                  onClick={() => act(() => call(`/ai/profiles/${encodeURIComponent(p.id)}/activate`, { method: "POST" }))}>
+          <button className="btn" disabled={blocked || test?.running}
+                  title={blocked ? "This computer allows on-premises models only (IDECOP_AI_ONPREM_ONLY)."
+                    : "Tests the model first (a small check and one sample card); only a profile that passes is made active."}
+                  onClick={() => activate(false)}>
             Make active
           </button>
         )}
@@ -250,7 +306,7 @@ function ProfileCard({ p, active, onprem, onChanged, onEdit, onDuplicate, onKey 
             act(() => call(`/ai/profiles/${encodeURIComponent(p.id)}`, { method: "DELETE" }));
         }}>Delete</button>
       </div>
-      <TestResult result={test} onUse={useFormat} />
+      <TestResult result={test} onUse={useFormat} onForce={() => activate(true)} />
     </div>
   );
 }
@@ -371,8 +427,10 @@ export default function AIProfiles({ onNavigate }) {
 
       {data.profiles.length === 0 && <p className="aip-hint">No profiles. Add one to use AI suggestions.</p>}
       {data.profiles.map((p) => (
-        <ProfileCard key={`${p.id}-${JSON.stringify(p)}`} p={p} active={p.id === data.active} onprem={data.onprem_only}
-                     onChanged={load} onEdit={(x) => setForm({ initial: x, isNew: false })} onDuplicate={duplicate}
+        // A new test result keeps the card (and the steps it shows); a change of settings starts it afresh.
+        <ProfileCard key={`${p.id}-${JSON.stringify({ ...p, last_test: null })}`} p={p} active={p.id === data.active}
+                     onprem={data.onprem_only} onChanged={load} onTested={load}
+                     onEdit={(x) => setForm({ initial: x, isNew: false })} onDuplicate={duplicate}
                      onKey={(name) => { setKeyName(name); document.getElementById("save-key")?.scrollIntoView(); }} />
       ))}
 

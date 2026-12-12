@@ -850,7 +850,7 @@ def _ai_where() -> dict:
 @app.get("/ai/profiles")
 def ai_list_profiles():
     data = _ai_data()
-    return {"active": data["active"], "profiles": [ai_profiles.public(p) for p in data["profiles"]],
+    return {"active": data["active"], "profiles": [ai_profiles.public(p, data) for p in data["profiles"]],
             "onprem_only": ai_profiles.onprem_only(), "profiles_file": str(ai_profiles.profiles_path()),
             "secrets_file": str(ai_keys.secrets_path())}
 
@@ -898,25 +898,47 @@ def ai_delete_profile(pid: str):
     return {"deleted": pid, "active": data["active"]}
 
 
+class AiActivatePayload(BaseModel):
+    force: bool = Field(False, description="make it active even though its test failed")
+
+
 @app.post("/ai/profiles/{pid}/activate")
-def ai_activate_profile(pid: str):
+def ai_activate_profile(pid: str, payload: AiActivatePayload | None = None):
+    """Make a profile the one Generate uses, after checking that its model works: the
+    profile's Test runs first (a passing test of the same settings from the last 15
+    minutes is reused), and a profile that fails it is not made active unless `force`
+    is set (the user's report of 12 December 2026: Make active checked nothing)."""
     data = _ai_data()
     p = _ai_profile(data, pid)
     if ai_profiles.onprem_only() and not ai_profiles.on_premises(p):
         raise HTTPException(409, f"IDECOP_AI_ONPREM_ONLY is set, so {p['label']}, which sends data to "
                                  f"{ai_profiles.host_of(p['base_url'])}, cannot be made active.")
+    force = bool(payload and payload.force)
+    last = ai_profiles.last_test(data, p)
+    result = None
+    if not ai_profiles.is_fresh_pass(last):
+        result = ai_test(p)
+        last = {**ai_profiles.record_test(p, result), "current": True}
+        if not result["ok"] and not force:
+            raise HTTPException(409, {"code": "test_failed", "test": result,
+                                      "message": f"{p['label']} was not made active, because its test failed: "
+                                                 f"{last['summary'] or 'see the steps below'}."})
+    data = _ai_data()
     data["active"] = p["id"]
     _ai_save(data)
-    return {"active": p["id"]}
+    return {"active": p["id"], "tested": result is not None, "test": result, "forced": force and not last["ok"],
+            "last_test": {k: v for k, v in last.items() if k != "settings"}}
 
 
 @app.post("/ai/profiles/{pid}/test")
 def ai_test_profile(pid: str):
-    """One small request that sends no plant data (src/ai_suggest/client.py, test)."""
+    """A small check with no plant data, then one sample card from the demo plant
+    (src/ai_suggest/client.py, test). The outcome is kept and shown on the screens."""
     p = _ai_profile(_ai_data(), pid)
     if ai_profiles.onprem_only() and not ai_profiles.on_premises(p):
         raise HTTPException(409, "IDECOP_AI_ONPREM_ONLY is set, so only on-premises profiles may be used.")
-    return ai_test(p)
+    result = ai_test(p)
+    return {**result, "last_test": {k: v for k, v in ai_profiles.record_test(p, result).items() if k != "settings"}}
 
 
 @app.post("/ai/secrets")
@@ -938,7 +960,7 @@ def ai_status():
     where = _ai_where()
     act = ai_profiles.active(data)
     run_id = ai_runner.active_run(DB_PATH)
-    return {**where, "active_profile": ai_profiles.public(act) if act else None,
+    return {**where, "active_profile": ai_profiles.public(act, data) if act else None,
             "onprem_only": ai_profiles.onprem_only(), "running": run_id, "sends": WHAT_IS_SENT}
 
 

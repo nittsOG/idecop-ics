@@ -54,3 +54,6 @@
 .ai-source { font-size: 11px; color: #555; margin: 0 0 4px; }
 .ai-newer { font-size: 11px; color: #8a5300; margin: 0 0 4px; }
 @media (max-width: 640px) { .aip-grid { grid-template-columns: 1fr; } }
+.aip-warn { color: #8a5300; }
+.aip-lasttest { font-size: 12px; margin: 0 0 6px; }
+.aip-panel .aip-warn, .aip-panel .aip-bad, .aip-panel .aip-hint { margin: 4px 0; font-size: 12px; }

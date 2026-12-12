@@ -198,8 +198,9 @@ def review_checks(base):
     control(key=SECRET)
     # A5: Test uses the real answer schema
     control(queue=["reject_anyof"], key=SECRET)
+    n0 = len(standin.STATE["requests"])
     t = client.test(prof, sleep=NOSLEEP)
-    sent = [r["body"] for r in standin.STATE["requests"][-2:]]
+    sent = [r["body"] for r in standin.STATE["requests"][n0:]]
     ok(t["suggest"] == "json_object" and "anyOf" in json.dumps(sent[0].get("response_format")),
        "A5: Test sends the real answer schema, so a server that refuses it is caught by Test, not by Generate")
 
@@ -463,8 +464,35 @@ def main():
         control(queue=["reject_schema"])
         t = client.test(prof, sleep=NOSLEEP)
         ok(t["ok"] and t["suggest"] == "json_object", "Test falls back when a server refuses the JSON schema, and says so")
-        prompt_bodies = [x["body"] for x in standin.STATE["requests"]]
-        ok(all("Plant facts" not in json.dumps(b) for b in prompt_bodies), "Test sends no plant data")
+        # Test then answers one real card, the demo plant's, through the frozen run() (user's report, 12 Dec)
+        sample = client.sample_card()
+        sample_msgs = messages(sample)
+        allowed = [client.TEST_MESSAGES, sample_msgs]
+        ok(all(x["body"]["messages"] in allowed for x in standin.STATE["requests"][-4:]),
+           "Test sends only its fixed check and one sample card from the demo plant, nothing of a loaded plant")
+        ok(t["steps"][-1]["step"] == "card" and t["steps"][-1]["ok"] and t["seconds_per_card"] is not None
+           and sample["name"] in t["steps"][-1]["detail"],
+           "Test reports that the model answered a real card, which card, and how long it took")
+        control(queue=["ok", "badjson", "badjson"])
+        t = client.test(prof, sleep=NOSLEEP)
+        ok(not t["ok"] and t["steps"][-2]["ok"] and t["steps"][-1]["step"] == "card" and not t["steps"][-1]["ok"]
+           and "no usable answer" in t["steps"][-1]["detail"],
+           "a model that passes the connection check but cannot answer a real card fails Test, and says so")
+        control(queue=["ok", "length", "length"])
+        t = client.test(prof, sleep=NOSLEEP)
+        ok(not t["ok"] and "cut off" in t["steps"][-1]["detail"], "a card cut off at the answer length fails Test in plain words")
+        control(queue=["ok", "shortctx"])
+        t = client.test(prof, sleep=NOSLEEP)
+        ok(t["ok"] and any(s.get("warning") and "context length" in s["detail"] for s in t["steps"]),
+           "a server that reads only part of the prompt is flagged, so a short local context is caught")
+        control(queue=[])
+        import socket
+        with socket.socket() as sk:   # a port with nothing on it, like a local model server not started
+            sk.bind(("127.0.0.1", 0))
+            closed = sk.getsockname()[1]
+        t = client.test({**prof, "api_key_env": "", "base_url": f"http://127.0.0.1:{closed}/v1"}, sleep=NOSLEEP)
+        ok(not t["ok"] and "nothing is answering" in t["steps"][-1]["detail"],
+           "a local model server that is not running fails Test in plain words")
 
         # ---- 6. Generate on a dummy plant, through the API
         db = build_plant(DUMMY)
@@ -476,6 +504,35 @@ def main():
         api.ai_add_profile(api.AiProfilePayload(profile=cloud))
         ok(refused(api.ai_add_profile, api.AiProfilePayload(profile=cloud), code=409), "two profiles cannot share a name")
         ok(refused(api.ai_start_run, api.AiRunPayload(), code=409), "Generate needs an active profile")
+        # Make active tests the model first (the user's report of 12 December 2026)
+        control(queue=["ok", "badjson", "badjson"])
+        try:
+            api.ai_activate_profile("standin-cloud")
+            ok(False, "Make active refuses a profile whose model fails its test")
+        except HTTPException as e:
+            ok(e.status_code == 409 and e.detail["code"] == "test_failed" and "was not made active" in e.detail["message"]
+               and api.ai_list_profiles()["active"] is None,
+               "Make active runs the test first and refuses a profile whose model fails it, saying why")
+        lt = next(p for p in api.ai_list_profiles()["profiles"] if p["id"] == "standin-cloud")["last_test"]
+        ok(lt and lt["ok"] is False and lt["current"] and lt["summary"] and lt["at"],
+           "the failed test is kept with its time and reason, and the screen gets it")
+        control(queue=["ok", "badjson", "badjson"])
+        forced = api.ai_activate_profile("standin-cloud", api.AiActivatePayload(force=True))
+        ok(forced["active"] == "standin-cloud" and forced["forced"], "Make active anyway works, and says it was forced")
+        st = api.ai_status()
+        ok(st["active_profile"]["last_test"]["ok"] is False, "Screen 3 is told that the active profile failed its test")
+        control(queue=[])
+        n_before = len(standin.STATE["requests"])
+        done = api.ai_activate_profile("standin-cloud")
+        n_after = len(standin.STATE["requests"])
+        ok(done["tested"] and done["last_test"]["ok"] and n_after - n_before == 2,
+           "after a failed test, Make active tests again (the check and the sample card) and records the pass")
+        again = api.ai_activate_profile("standin-cloud")
+        ok(not again["tested"] and len(standin.STATE["requests"]) == n_after,
+           "a passing test of the same settings from the last 15 minutes is reused, so nothing is sent again")
+        tested = api.ai_test_profile("standin-cloud")
+        ok(tested["ok"] and tested["last_test"]["ok"] and tested["last_test"]["seconds_per_card"] is not None,
+           "Test keeps its outcome too, with the time a card took")
         api.ai_activate_profile("standin-cloud")
         listed = api.ai_list_profiles()
         ok(listed["active"] == "standin-cloud" and SECRET not in json.dumps(listed),
@@ -678,8 +735,8 @@ def main():
            "IDECOP_AI_ONPREM_ONLY refuses every profile that is not on-premises")
         local = {**good, "id": "standin-local", "label": "Stand-in (this computer)"}
         api.ai_add_profile(api.AiProfilePayload(profile=local))
+        control(key=None)   # the local stand-in needs no key; Make active tests it first
         api.ai_activate_profile("standin-local")
-        control(key=None)
         rid10 = api.ai_start_run(api.AiRunPayload())["run_id"]
         runner.wait(PLANTS_DIR / REAL / "plant.db")
         ok(api.ai_get_run(rid10)["status"] == "done" and api.ai_get_run(rid10)["on_premises"] == 1,
