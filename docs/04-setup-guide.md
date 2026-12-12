@@ -246,7 +246,7 @@ With the backend and the frontend running (§4, §5), click **Plant input**. The
 
 ## 10. AI suggestions for a plant: AI profiles (D56)
 
-**What it does.** On the Plausibility Review, **Generate suggestions** asks an AI model to pre-fill every open card of the loaded plant with suggested answers and a reasoning. You still check and confirm every card yourself: a suggestion never reaches the optimiser on its own (D26). The model is whatever the active **AI profile** names: a free or paid cloud service, or a model on your own computer. The full design is in `docs/04-ai-suggestions-proposal.md`.
+**What it does.** On the Plausibility Review, **Generate suggestions** asks an AI model to pre-fill every open card of the loaded plant with suggested answers and a reasoning. Every card still needs your action: a suggestion never reaches the optimiser on its own (D26). Either you check it and **Confirm**, or, on a card you can't judge yourself, you press **Accept AI answer**, and the card is then marked as accepted from the AI, not checked by an expert (D57). The model is whatever the active **AI profile** names: a free or paid cloud service, or a model on your own computer. The full design is in `docs/04-ai-suggestions-proposal.md`.
 
 **Read this first if the plant is real.** Generate sends each card's facts (asset names and types, zones, connections, attack paths, the plant facts) to the model's server. On an example plant (a folder whose name starts with `example-`) that needs no care. On any other plant, read the caution in `data/plants/README.md` (*AI suggestions*) before you choose a model; the screen asks you to tick a box on every such run.
 
@@ -260,7 +260,11 @@ With the backend and the frontend running (§4, §5), click **Plant input**. The
 **Use it:**
 1. Load an example plant: **Plant input** → choose `example-90001` → **Build** → **Load this plant**.
 2. Open **Plausibility Review**. The AI panel at the top names the active profile. Click **Generate suggestions** and watch the progress line; each card takes a few seconds. **Cancel** stops before the next request (a request already sent is let finish) and keeps what was scored.
-3. When the run finishes, each open card shows the AI's answers and a line such as "Suggested by GPT-OSS 120B on Groq (free) · model openai/gpt-oss-120b · 12 Dec 2026, 15:42 IST · run 1". Check each card, change what you disagree with, write a reason where asked, and **Confirm**.
+3. When the run finishes, each open card shows the AI's answers and a line such as "Suggested by GPT-OSS 120B on Groq (free) · model openai/gpt-oss-120b · 12 Dec 2026, 15:42 IST · run 1". For each card, do one of two things:
+   - **You can judge it:** change what you disagree with, write a reason where asked, and **Confirm**. The card counts as confirmed by you.
+   - **You can't judge it** (you are not a plant expert, for example): press **Accept AI answer**. The card is confirmed with the AI's four answers, and the AI's reasoning, which names each attack path's Interaction level, is kept as its reason. You need to write nothing. The card then says **Accepted from AI** and **Not checked by an expert**, with the profile, model and run, and the count at the top says how many cards were accepted this way. It works one card at a time; there is no "accept all". The button is off once you change an answer or write a reason, because the card is then your own answer.
+   - **Later, to check an accepted card yourself:** change any answer or write your own reason in its box and press **Save change**. The mark goes, and the card counts as confirmed by you. Your reason has to be your own: the AI's text is refused there.
+   - The **Dashboard** says, after each run, how many decoy locations on the shortlist were accepted from the AI and which of them the run placed. `scripts/review_io.py export --db … --out …` writes `accepted_from_ai` ("yes") and `accepted_at` for each such card in the plant's `review.csv`.
 4. Click **Generate fresh suggestions** at any time for a new run: open cards get the new answers, confirmed cards keep the one they were confirmed against. **Retry cards without a suggestion** asks again only about cards whose answer failed. **Run history** lists every run, and Every run and its answers are saved in the plant's database as each card is answered, so nothing is lost if you close the page. **Export to file** is optional: it writes one run, with the model's raw answers, to `data/plants/<plant>/ai-runs/` (ignored by git), for example to keep with the thesis.
 
 **Good to know.**
@@ -271,7 +275,7 @@ With the backend and the frontend running (§4, §5), click **Plant input**. The
 - **Only this computer's screens.** The backend answers requests addressed to `127.0.0.1` or `localhost` only, and accepts changes only from the app's own page (`http://localhost:5173`), so another web page cannot use it to reach your keys. Scripts and curl are unaffected.
 - **Where things are kept.** Profiles: `data/ai/profiles.json` (ignored by git; `IDECOP_AI_PROFILES` names another file). Keys: the environment, then `~/.idecop/secrets.env` (`IDECOP_SECRETS_FILE` names another file). Runs: in the plant's own `plant.db`; a rebuild keeps them.
 
-**Checked.** `uv run python scripts/ai_suggest_selftest.py` (136 checks, the Files tab's included) and `node scripts/ai_suggest_browser_check.cjs` (36 checks, both servers running) use a stand-in model server, so they need no key, no network and no GPU. The browser check puts your profile list back as it was and never writes your own secrets file (it checks the key box only when the backend was started with `IDECOP_SECRETS_FILE` in the temporary folder).
+**Checked.** `uv run python scripts/ai_suggest_selftest.py` (154 checks, the Files tab's and Accept AI answer's included) and `node scripts/ai_suggest_browser_check.cjs` (42 checks, both servers running) use a stand-in model server, so they need no key, no network and no GPU. The browser check puts your profile list back as it was and never writes your own secrets file (it checks the key box only when the backend was started with `IDECOP_SECRETS_FILE` in the temporary folder).
 
 ---
 

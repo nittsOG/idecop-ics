@@ -63,3 +63,10 @@ ol.paths { margin-bottom: 6px; }
 .plant { background: #fff; border: 1px solid #e2e2e2; border-radius: 12px; padding: 8px 16px; margin: 0 0 8px; }
 .plant ul { font-size: 12px; color: #444; margin: 0; padding-left: 18px; line-height: 1.6; }
 @media (max-width: 520px) { .profile { grid-template-columns: 1fr; } }
+/* D57: a card accepted from the AI, not checked by an expert */
+.chips { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.chip.aiacc { border-color: #b98900; background: #fff8e6; color: #8a6600; }
+.accepted-block { background: #fffaf0; border: 1px solid #f0dca8; border-radius: 8px; padding: 8px 10px; margin-bottom: 10px; }
+.accepted-label { font-size: 13px; font-weight: 600; color: #8a6600; margin: 0 0 4px; }
+.accepted-block .hint { margin: 0; }
+.btn-accept { border-color: #b98900; color: #8a6600; }

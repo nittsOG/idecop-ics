@@ -58,7 +58,11 @@ Both routes edit the same sheets, so the screen and Excel can be used on one pla
 ## AI suggestions (D56)
 
 Once a plant is built and loaded, the Plausibility Review's **Generate suggestions** asks an AI model to pre-fill
-every open card with suggested answers. You still check and confirm every card. The model is the one the active
+every open card with suggested answers. Every card still needs your action: check it and **Confirm**, or, on a card
+you can't judge yourself, press **Accept AI answer** (D57). An accepted card holds the AI's four answers and its
+reasoning as the reason, and is marked as accepted from the AI, not checked by an expert, on the card, on the
+Dashboard and in `review.csv` (columns `accepted_from_ai` and `accepted_at`). One card at a time; writing your own
+reason later makes it yours. The model is the one the active
 profile on the **AI profiles** screen names; `docs/04-setup-guide.md` §10 sets up the free recommended one. Runs are
 kept in the plant's own `plant.db`, and **Export to file** (optional) writes one to `ai-runs/` in the plant's folder, which git ignores.
 
@@ -90,8 +94,10 @@ every run, because of the following.
 >    equivalent), whether this data may leave the site, and to whom.
 > 5. **Terms change.** Check them again before each new use. Each run records the profile and the address it used,
 >    so you can show afterwards where the data went.
-> 6. **The AI never decides.** Whatever model you choose, a person confirms every card, and only confirmed answers
->    reach the optimiser (D26).
+> 6. **The AI never decides on its own.** Whatever model you choose, a person acts on every card, and only those
+>    cards reach the optimiser (D26). A card accepted from the AI (D57) was confirmed by a person who did not check
+>    it, and says so everywhere. On a real plant, have someone who knows the plant check those cards before decoys
+>    are deployed.
 >
 > **Which model to use is the plant owner's decision** (the user's position, 12 December 2026). The prototype was
 > built and tested without hardware for a large local model, so it offers several model APIs, free, paid or local,

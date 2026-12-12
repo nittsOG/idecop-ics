@@ -9,6 +9,10 @@ import { when } from "./ai.js";
 // - three blind cards that you score before seeing any AI answer;
 // - a written reason wherever an answer decides the outcome;
 // - no silent fallback to the AI's answer.
+// D57 (the user's choice, 12 December 2026): on a plant, a reviewer who cannot judge a
+// card may press Accept AI answer, one card at a time. The card is confirmed with the
+// AI's four answers and its reasoning as the reason, and is marked everywhere as
+// accepted from the AI, not checked by an expert.
 // The rules mirror src/plausibility; the API enforces them, so a mismatch here
 // shows up as an error message, never as a wrong score.
 const API = "http://127.0.0.1:8000";
@@ -144,8 +148,12 @@ function AssetContext({ context }) {
 }
 
 function CandidateCard({ candidate, onSaved }) {
+  // D57: on a card accepted from the AI the stored reason is the AI's, shown apart; the
+  // box starts empty, for the reviewer's own reason if they check the card themselves.
+  const accepted = candidate.ai_accepted;
+  const startReason = accepted ? "" : candidate.human_reason ?? "";
   const [edits, setEdits] = useState({});
-  const [reason, setReason] = useState(candidate.human_reason ?? "");
+  const [reason, setReason] = useState(startReason);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(null);
 
@@ -153,9 +161,13 @@ function CandidateCard({ candidate, onSaved }) {
   const gap = missing(answers);
   const triggers = gap ? [] : reasonTriggers(candidate, answers);
   const needsReason = triggers.length > 0;
-  const dirty = Object.keys(edits).length > 0 || reason !== (candidate.human_reason ?? "");
+  const dirty = Object.keys(edits).length > 0 || reason !== startReason;
   const confirmed = !!candidate.human_confirmed;
   const canSubmit = !gap && (!needsReason || reason.trim()) && (!confirmed || dirty) && !saving;
+  // Accept AI answer takes the AI's answers as they are, so it is offered only while the card
+  // still shows them unchanged and no reason of your own is written.
+  const canAccept = candidate.can_accept_ai && !confirmed;
+  const acceptBlocked = Object.keys(edits).length > 0 || reason.trim() !== "";
 
   function choose(key, value) {
     setError(null);
@@ -200,8 +212,35 @@ function CandidateCard({ candidate, onSaved }) {
     }
   }
 
+  async function acceptAi() {
+    setSaving(true);
+    setError(null);
+    try {
+      const res = await fetch(`${API}/candidates/${candidate.asset_id}/accept-ai`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ai_model_seen: candidate.ai_model ?? null }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.status === 409) {
+        onSaved();
+        throw new Error(data.detail ?? "This card changed; check it again.");
+      }
+      if (!res.ok) throw new Error(data.detail ?? `Server returned ${res.status}`);
+      onSaved();
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setSaving(false);
+    }
+  }
+
   let status;
-  if (confirmed) status = candidate.passes_plausibility ? ["Confirmed — on the shortlist", "chip ok"] : ["Confirmed — excluded", "chip out"];
+  if (confirmed && accepted)
+    status = candidate.passes_plausibility
+      ? ["Accepted from AI — on the shortlist", "chip ok"]
+      : ["Accepted from AI — excluded", "chip out"];
+  else if (confirmed) status = candidate.passes_plausibility ? ["Confirmed — on the shortlist", "chip ok"] : ["Confirmed — excluded", "chip out"];
   else if (candidate.blind_first) status = ["Blind card — AI answer hidden until you confirm", "chip blind"];
   else if (candidate.ai_model) status = ["AI suggestion — check each answer", "chip ai"];
   else status = ["No AI suggestion — needs your answer", "chip wait"];
@@ -217,7 +256,14 @@ function CandidateCard({ candidate, onSaved }) {
             {candidate.asset_type} · {candidate.zone} · Purdue level {candidate.purdue_level}
           </p>
         </div>
-        <span className={status[1]}>{status[0]}</span>
+        <div className="chips">
+          <span className={status[1]}>{status[0]}</span>
+          {confirmed && accepted && (
+            <span className="chip aiacc" title="The AI's four answers and its reasoning were accepted as they are.">
+              Not checked by an expert
+            </span>
+          )}
+        </div>
       </div>
 
       <AssetContext context={candidate.context} />
@@ -225,6 +271,7 @@ function CandidateCard({ candidate, onSaved }) {
         <p className="hint" title="The weakest path decides (formal-problem-definition.md §4).">
           This asset is on {candidate.n_paths} attack paths. Judge Interaction on each path, choose the lowest
           level as the answer, and name each path's level in your reason.
+          {canAccept && " (The AI's reasoning below already gives each path's level.)"}
         </p>
       )}
 
@@ -300,9 +347,29 @@ function CandidateCard({ candidate, onSaved }) {
         </div>
       )}
 
+      {confirmed && accepted && (
+        <div className="accepted-block">
+          <p className="accepted-label">
+            Accepted from the AI, not checked by an expert
+            {accepted.run_id
+              ? ` · ${accepted.profile_label ?? accepted.profile_id} · model ${accepted.model ?? accepted.ai_model} · run ${accepted.run_id}`
+              : ` · ${accepted.ai_model}`}
+            {` · accepted ${when(accepted.accepted_at)}`}
+          </p>
+          <p className="hint">
+            This card holds the AI's four answers, and the AI's reasoning is kept as its reason. To check it yourself,
+            change any answer or write your own reason below, then press Save change: the card then counts as
+            confirmed by you.
+          </p>
+        </div>
+      )}
+
       <label className="reason">
         <span>
-          Your reason{needsReason ? " (required: " + triggers.join("; ") + ")" : " (optional)"}
+          {confirmed && accepted && !dirty
+            ? "Your own reason (only if you check this card yourself)"
+            : (confirmed && accepted ? "Your own reason" : "Your reason") +
+              (needsReason ? " (required: " + triggers.join("; ") + ")" : " (optional)")}
         </span>
         <textarea rows={2} value={reason} onChange={(e) => setReason(e.target.value)} />
       </label>
@@ -310,6 +377,20 @@ function CandidateCard({ candidate, onSaved }) {
       <div className="card-footer">
         {gap && <span className="hint">Answer {gap} next.</span>}
         {error && <span className="error">{error}</span>}
+        {canAccept && (
+          <button
+            className="btn btn-accept"
+            onClick={acceptAi}
+            disabled={saving || acceptBlocked}
+            title={
+              acceptBlocked
+                ? "You changed an answer or wrote a reason, so this is your own answer now: press Confirm."
+                : "Confirms this card with the AI's four answers and keeps the AI's reasoning as the reason. The card is marked: accepted from the AI, not checked by an expert."
+            }
+          >
+            Accept AI answer
+          </button>
+        )}
         <button className={confirmed && !dirty ? "btn btn-confirmed" : "btn"} onClick={submit} disabled={!canSubmit}>
           {saving ? "Saving…" : confirmed ? (dirty ? "Save change" : "Confirmed") : "Confirm"}
         </button>
@@ -359,13 +440,16 @@ export default function PlausibilityReview({ onNavigate }) {
   const rest = candidates.filter((c) => !c.blind_first);
   const confirmedCount = candidates.filter((c) => c.human_confirmed).length;
   const shortlisted = candidates.filter((c) => c.human_confirmed && c.passes_plausibility).length;
+  const acceptedCount = candidates.filter((c) => c.human_confirmed && c.ai_accepted).length;
+  const acceptOffered = acceptedCount > 0 || candidates.some((c) => c.can_accept_ai);
 
   return (
     <div className="app">
       <h1>Plausibility review</h1>
       <p className="subtitle">
-        {confirmedCount} of {candidates.length} confirmed · {shortlisted} on the shortlist ·{" "}
-        {blind.filter((c) => c.human_confirmed).length} of {blind.length} blind cards done
+        {confirmedCount} of {candidates.length} confirmed
+        {acceptedCount > 0 && ` (${acceptedCount} accepted from AI, not checked by an expert)`} · {shortlisted} on
+        the shortlist · {blind.filter((c) => c.human_confirmed).length} of {blind.length} blind cards done
       </p>
       <p className="rules" title="Level definitions and rules: formal-problem-definition.md §4 (D26). Hover over a question's name to read it in full.">
         For each asset, answer the four questions in order (the first No ends the card) and press Confirm. A
@@ -373,6 +457,13 @@ export default function PlausibilityReview({ onNavigate }) {
         No, on a blind card, and when the asset is on several attack paths. The plant facts below and
         each card's profile describe the plant as designed; take them as given.
       </p>
+      {acceptOffered && (
+        <p className="rules" title="D57: one card at a time; the card is marked on this screen, in review.csv and on the Dashboard.">
+          If you can't judge a card yourself, press <b>Accept AI answer</b> on it: the card is confirmed with the
+          AI's four answers, the AI's reasoning is kept as the reason, and the card is marked as accepted from the
+          AI, not checked by an expert.
+        </p>
+      )}
       <AIPanel onNavigate={onNavigate} onFinished={load} />
       {factsError && <p className="error">Could not load the plant facts: {factsError}</p>}
       {facts.length > 0 && (

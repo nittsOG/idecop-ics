@@ -14,6 +14,8 @@ Turns the architecture principle from `01-original-brief.md` §9 and D6 into act
 
 *[D56, 11 December 2026: for a plant built through Plant input, the plausibility-scoring assist is now invoked from the live system, on demand: Screen 3's **Generate suggestions** runs it in the background through the active AI profile (§7's note). It still runs before the optimiser uses the cards and still writes only the `ai_suggested_*`, `ai_reasoning` and `ai_model` columns, so a person's confirmation remains the only way a value reaches the columns the optimiser reads (D26). On the testbed it stays the one-off step described here.]*
 
+*[D57, 12 December 2026: on a plant, the person may instead accept the AI's answer, one card at a time, when they cannot judge the card themselves. The card is confirmed with the AI's answers and reasoning, and is recorded and shown as accepted from the AI, not checked by an expert. A person still acts on every card; the testbed is unaffected.]*
+
 **Explicitly cut from this prototype's scope:** the original brief (§9) named "potentially interpret unstructured OT documentation" as a possible AI use. That's cut here, not deferred quietly — logged as D11. Nothing in the current pipeline produces or consumes unstructured OT documentation; adding it would mean inventing a use case to justify a capability, which the brief's own working principle (§16) warns against directly.
 
 ## Part A — Explanation layer

@@ -30,6 +30,27 @@ function MetricCard({ label, value }) {
   );
 }
 
+// D57: which decoy locations came from cards accepted from the AI without an expert's
+// check, read from the cards as they stand now.
+function ReviewBasis({ run }) {
+  const accepted = run.shortlist?.accepted_from_ai ?? [];
+  if (!accepted.length) return null;
+  const placed = (run.placements ?? []).filter((p) => p.accepted_from_ai).map((p) => p.name);
+  return (
+    <div className="review-basis">
+      <p>
+        {accepted.length} of the {run.shortlist.size} decoy locations on the shortlist were accepted from the AI,
+        not checked by an expert: {accepted.join(", ")}.
+      </p>
+      <p>
+        {placed.length
+          ? `Placed in this run from those: ${placed.join(", ")}.`
+          : "None of them was placed in this run."}
+      </p>
+    </div>
+  );
+}
+
 export default function Dashboard({ onNavigate }) {
   const [graph, setGraph] = useState(null);
   const [method, setMethod] = useState("proposed_greedy");
@@ -158,6 +179,7 @@ export default function Dashboard({ onNavigate }) {
                 <MetricCard label="CritProt" value={`${Math.round(run.critprot_score * 100)}%`} />
                 <MetricCard label="Cost" value={run.cost_score} />
               </div>
+              <ReviewBasis run={run} />
               <div className="panel explain-panel">
                 <p className="explain-label">AI explanation</p>
                 {!run.method.startsWith("proposed") ? (

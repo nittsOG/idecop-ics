@@ -228,7 +228,10 @@ def list_candidates():
     # D56: where each card's suggestion came from (profile, model, time), from the
     # plant's own run history. Empty on the testbed, whose answers were imported.
     sources = ai_store.card_sources(conn)
+    # D57: cards confirmed by accepting the AI's answer, not checked by an expert.
+    accepted = ai_store.acceptances(conn)
     conn.close()
+    plant = not database_info()["testbed"]
 
     by_asset = {}
     for st in steps:
@@ -241,6 +244,8 @@ def list_candidates():
         d["context"] = contexts[d["asset_id"]]
         d["ai_hidden"] = bool(d["blind_first"] and not d["blind_confirmed_at"])
         d["ai_source"] = None if d["blind_first"] else sources.get(d["asset_id"])
+        d["ai_accepted"] = accepted.get(d["asset_id"])
+        d["can_accept_ai"] = plant and _acceptable(d, d["n_paths"]) is None
         if d["ai_hidden"]:
             for k in KEYS:
                 d[f"ai_suggested_{k}"] = None
@@ -292,6 +297,11 @@ def confirm_candidate(asset_id: int, payload: ConfirmPayload):
     if needs_reason and not reason:
         conn.close()
         raise HTTPException(422, "A reason is required: " + "; ".join(needs_reason))
+    if ai_store.ACCEPT_MARK.lower() in reason.lower():
+        # D57: Confirm records the reviewer's own judgement, so its reason cannot be the AI's.
+        conn.close()
+        raise HTTPException(422, "This reason is the AI's, kept when its answer was accepted. To confirm the card "
+                                 "as your own judgement, write your own reason; otherwise leave the card as it is.")
 
     now = datetime.now(timezone.utc).isoformat()
     conn.execute("""
@@ -311,10 +321,92 @@ def confirm_candidate(asset_id: int, payload: ConfirmPayload):
                 blind_reliable_indicator=?, blind_reason=?, blind_confirmed_at=?
             WHERE asset_id=?
         """, (*ordered, reason, now, asset_id))
+    # D57: the reviewer has now confirmed the card with their own answers and reason.
+    ai_store.clear_acceptance(conn, asset_id)
     conn.commit()
     updated = conn.execute("SELECT * FROM candidate_locations WHERE asset_id = ?", (asset_id,)).fetchone()
     conn.close()
     return dict(updated)
+
+
+class AcceptPayload(BaseModel):
+    ai_model_seen: str = Field(..., description="The card's ai_model as the screen showed it; a card whose "
+                               "suggestion changed since is refused with 409 (D56 finding A14)")
+
+
+def _acceptable(card, n_paths: int) -> str | None:
+    """Why a card cannot be accepted from the AI (D57), or None if it can. The
+    caller refuses the demo plant (testbed) first."""
+    if card["blind_first"]:
+        return "A blind card is scored by you before the AI's answer is shown (D26), so it cannot be accepted from the AI."
+    if card["human_confirmed"]:
+        return "This card is already confirmed. To change it, change an answer or the reason and press Save change."
+    ai = {k: card[f"ai_suggested_{k}"] for k in KEYS}
+    if not card["ai_model"] or not any(ai.values()):
+        return "This card has no AI suggestion to accept. Answer it yourself, with a reason."
+    try:
+        check_answers(ai, n_paths)
+    except RubricError as e:
+        return f"The AI's answer breaks a rule of the review ({e}), so it cannot be accepted. Answer it yourself."
+    if reason_required(ai, ai, False, n_paths) and not (card["ai_reasoning"] or "").strip():
+        return "The AI gave no reasoning to keep as the reason. Answer this card yourself, with a reason."
+    return None
+
+
+@app.post("/candidates/{asset_id}/accept-ai")
+def accept_ai_answer(asset_id: int, payload: AcceptPayload):
+    """D57 (the user's choice, 12 December 2026): confirm one card with the AI's
+    four answers, keeping the AI's reasoning as the card's reason. One card per
+    request; there is no bulk form. The card is recorded as accepted from the AI
+    and not checked by an expert, with the profile, model and run behind the
+    suggestion (ai_acceptances), and every screen and export says so.
+
+    The same rules as Confirm apply, from src/plausibility: the sequential and
+    path rules, the combination rule, and the reason rule, met by the AI's own
+    reasoning. Refused on the demo plant (testbed), whose review is the thesis's
+    record, on a blind card, on a confirmed card and on a card with no suggestion."""
+    if database_info()["testbed"]:
+        raise HTTPException(409, "Accept AI answer is for plants. The demo plant's review is the thesis's record "
+                                 "and is answered card by card (D26).")
+    conn = get_db()
+    try:
+        card = conn.execute("""SELECT cl.*, a.name AS asset_name FROM candidate_locations cl
+                               JOIN assets a ON a.asset_id = cl.asset_id WHERE cl.asset_id = ?""",
+                            (asset_id,)).fetchone()
+        if card is None:
+            raise HTTPException(404, f"No candidate_locations row for asset_id {asset_id}")
+        if (card["ai_model"] or None) != (payload.ai_model_seen or None):
+            raise HTTPException(409, "The AI's suggestion on this card changed after the page was loaded (a Generate "
+                                     "run finished). The card now shows the new suggestion: check it, then accept again.")
+        n_paths = conn.execute("SELECT COUNT(DISTINCT path_id) FROM attack_path_steps WHERE asset_id = ?",
+                               (asset_id,)).fetchone()[0]
+        why = _acceptable(card, n_paths)
+        if why:
+            raise HTTPException(409, why)
+        ai = {k: card[f"ai_suggested_{k}"] for k in KEYS}
+        ordered = check_answers(ai, n_paths)
+        passed = passes(ai, n_paths)
+        source = ai_store.card_sources(conn).get(asset_id)
+        reason = ai_store.accept_reason(card, source)
+        now = datetime.now(timezone.utc).isoformat()
+        ai_store.ensure_tables(conn)   # before the transaction: executescript() commits first
+        conn.execute("BEGIN IMMEDIATE")
+        conn.execute("""
+            UPDATE candidate_locations SET
+                criterion_decoy_exists=?, criterion_attacker_reach=?,
+                criterion_useful_signal=?, criterion_reliable_indicator=?,
+                human_reason=?, passes_plausibility=?, is_candidate=?, human_confirmed=1, confirmed_at=?
+            WHERE asset_id=? AND human_confirmed = 0 AND ai_model IS ?
+        """, (*ordered, reason, int(passed), int(passed), now, asset_id, card["ai_model"]))
+        if conn.execute("SELECT changes()").fetchone()[0] != 1:
+            conn.rollback()
+            raise HTTPException(409, "This card changed while it was being accepted. Check it again.")
+        ai_store.record_acceptance(conn, card, card["asset_name"], source, now)
+        conn.commit()
+        updated = conn.execute("SELECT * FROM candidate_locations WHERE asset_id = ?", (asset_id,)).fetchone()
+        return {**dict(updated), "ai_accepted": ai_store.acceptances(conn).get(asset_id)}
+    finally:
+        conn.close()
 
 
 @app.get("/attack-paths")
@@ -503,8 +595,17 @@ def get_run(run_id: int):
         SELECT a.asset_id, a.name FROM placements p JOIN assets a ON a.asset_id = p.asset_id
         WHERE p.run_id=?
     """, (run_id,)).fetchall()
+    # D57: the cards as they stand now, so the Dashboard can say which decoy locations were
+    # accepted from the AI without an expert's check.
+    accepted = ai_store.acceptances(conn)
+    shortlist = [r[0] for r in conn.execute(
+        "SELECT asset_id FROM candidate_locations WHERE human_confirmed = 1 AND is_candidate = 1")]
+    names = dict(conn.execute("SELECT asset_id, name FROM assets").fetchall())
     conn.close()
-    return {**dict(run), "placements": [dict(p) for p in placed]}
+    return {**dict(run),
+            "placements": [{**dict(p), "accepted_from_ai": p["asset_id"] in accepted} for p in placed],
+            "shortlist": {"size": len(shortlist),
+                          "accepted_from_ai": sorted(names[a] for a in shortlist if a in accepted)}}
 
 
 @app.post("/runs/{run_id}/explain")

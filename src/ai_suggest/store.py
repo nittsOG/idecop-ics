@@ -21,6 +21,13 @@ carried over:
    model, so it keeps what it had, like the cards the run never reached (review
    finding A4).
 A blind card (D26) is never touched; plants have none (D55).
+
+Accepting the AI's answer (D57): on a plant, the reviewer may confirm one open
+card with the AI's four answers, its reasoning kept as the card's reason. The
+card is then recorded in ai_acceptances as accepted from the AI and not checked
+by an expert, with the profile, model and run behind the suggestion, so the
+screens, review.csv and the thesis can tell it from a card a person confirmed.
+A later confirmation with the reviewer's own reason removes the record.
 """
 from __future__ import annotations
 
@@ -86,7 +93,22 @@ CREATE TABLE IF NOT EXISTS ai_card_source (
     asset_name  TEXT NOT NULL,
     run_id      INTEGER NOT NULL REFERENCES ai_runs(run_id)
 );
+CREATE TABLE IF NOT EXISTS ai_acceptances (
+    asset_id       INTEGER PRIMARY KEY,
+    asset_name     TEXT NOT NULL,
+    run_id         INTEGER,        -- the run whose suggestion was accepted; NULL for a suggestion with no run record
+    profile_id     TEXT,
+    profile_label  TEXT,
+    model          TEXT,
+    ai_model       TEXT NOT NULL,  -- the card's ai_model when it was accepted
+    generated_at   TEXT,
+    accepted_at    TEXT NOT NULL
+);
 """
+
+# D57: the first words of the reason stored on a card accepted from the AI. A
+# reviewer's own reason may not carry them, so the two can never be confused.
+ACCEPT_MARK = "Accepted from the AI, not checked by an expert."
 
 
 def now() -> str:
@@ -105,6 +127,51 @@ def has_tables(conn) -> bool:
 
 def ensure_tables(conn) -> None:
     conn.executescript(TABLES_SQL)
+
+
+def has_acceptances(conn) -> bool:
+    return conn.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='ai_acceptances'").fetchone() is not None
+
+
+def accept_reason(card, source: dict | None) -> str:
+    """The reason stored on a card accepted from the AI (D57): the mark, where the
+    suggestion came from, and the AI's own reasoning, which names each path's
+    Interaction level when the asset is on several paths (the frozen derive())."""
+    if source and source.get("run_id"):
+        origin = (f"Suggested by {source['profile_label']}, model {source['model']}, run {source['run_id']}"
+                  + (f", {source['generated_at']}" if source.get("generated_at") else ""))
+    else:
+        origin = f"Suggested by {card['ai_model']}"
+    return f"{ACCEPT_MARK} {origin}. The AI's reasoning: {card['ai_reasoning'] or ''}".strip()
+
+
+def record_acceptance(conn, card, asset_name: str, source: dict | None, at: str) -> None:
+    """Called inside the transaction that confirms the card; ensure_tables() must run
+    before that transaction opens, because executescript() commits first."""
+    src = source or {}
+    conn.execute("""INSERT OR REPLACE INTO ai_acceptances
+                    (asset_id, asset_name, run_id, profile_id, profile_label, model, ai_model, generated_at, accepted_at)
+                    VALUES (?,?,?,?,?,?,?,?,?)""",
+                 (card["asset_id"], asset_name, src.get("run_id"), src.get("profile_id"), src.get("profile_label"),
+                  src.get("model"), card["ai_model"], src.get("generated_at"), at))
+
+
+def clear_acceptance(conn, asset_id: int) -> bool:
+    """The reviewer confirmed the card with their own reason: it is no longer accepted from the AI."""
+    if not has_acceptances(conn):
+        return False
+    return conn.execute("DELETE FROM ai_acceptances WHERE asset_id = ?", (asset_id,)).rowcount > 0
+
+
+def acceptances(conn) -> dict:
+    """For each confirmed card accepted from the AI: the record of where its answers came from."""
+    if not has_acceptances(conn):
+        return {}
+    return {r["asset_id"]: {k: r[k] for k in ("run_id", "profile_id", "profile_label", "model", "ai_model",
+                                             "generated_at", "accepted_at")}
+            for r in conn.execute("""SELECT x.* FROM ai_acceptances x
+                                     JOIN candidate_locations cl ON cl.asset_id = x.asset_id AND cl.human_confirmed = 1
+                                     JOIN assets a ON a.asset_id = x.asset_id AND a.name = x.asset_name""")}
 
 
 def mark_interrupted(conn, active_ids=()) -> int:
@@ -287,8 +354,14 @@ def export_run(conn, run_id: int, folder: Path) -> Path:
     path = folder / f"run-{run_id}.jsonl"
     with open(path, "w", encoding="utf-8", newline="\n") as f:
         f.write(json.dumps({"run": dict(r)}, ensure_ascii=False) + "\n")
+        # D57: a card whose answer from this run was accepted without an expert's check says so.
+        accepted = ({r["asset_name"]: r["accepted_at"] for r in conn.execute(
+            "SELECT asset_name, accepted_at FROM ai_acceptances WHERE run_id = ?", (run_id,))}
+            if has_acceptances(conn) else {})
         for it in conn.execute("SELECT * FROM ai_run_items WHERE run_id = ? ORDER BY asset_id", (run_id,)):
-            f.write(json.dumps(dict(it), ensure_ascii=False) + "\n")
+            line = dict(it)
+            line["accepted_from_ai_at"] = accepted.get(it["asset_name"])
+            f.write(json.dumps(line, ensure_ascii=False) + "\n")
     return path
 
 
@@ -298,7 +371,7 @@ def carry_history(old_db: Path, new_db: Path, kept_names) -> dict:
     old, new = connect(old_db), connect(new_db)
     try:
         if not has_tables(old):
-            return {"runs": 0, "sources": 0}
+            return {"runs": 0, "sources": 0, "accepted_from_ai": 0}
         ensure_tables(new)
         mark_interrupted(old)
         for table in ("ai_runs", "ai_run_items"):
@@ -315,8 +388,19 @@ def carry_history(old_db: Path, new_db: Path, kept_names) -> dict:
                 new.execute("INSERT OR REPLACE INTO ai_card_source (asset_id, asset_name, run_id) VALUES (?,?,?)",
                             (new_ids[s["asset_name"]], s["asset_name"], s["run_id"]))
                 n += 1
+        # D57: a kept card that was accepted from the AI stays marked so.
+        n_acc = 0
+        if has_acceptances(old):
+            for x in old.execute("SELECT * FROM ai_acceptances").fetchall():
+                if x["asset_name"] in kept and x["asset_name"] in new_ids:
+                    vals = dict(x)
+                    vals["asset_id"] = new_ids[x["asset_name"]]
+                    new.execute(f"INSERT OR REPLACE INTO ai_acceptances ({', '.join(vals)}) "
+                                f"VALUES ({', '.join('?' * len(vals))})", tuple(vals.values()))
+                    n_acc += 1
         new.commit()
-        return {"runs": old.execute("SELECT COUNT(*) FROM ai_runs").fetchone()[0], "sources": n}
+        return {"runs": old.execute("SELECT COUNT(*) FROM ai_runs").fetchone()[0], "sources": n,
+                "accepted_from_ai": n_acc}
     finally:
         old.close()
         new.close()

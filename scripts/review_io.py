@@ -11,7 +11,10 @@ not be frozen or rebuilt.
 
 --db (D55) names a plant's database (data/plants/<plant>/plant.db) instead of
 the testbed's. A plant's review is exported only to an --out outside
-data/review/, which holds the testbed's frozen review.
+data/review/, which holds the testbed's frozen review. A plant's export has two
+more columns (D57): accepted_from_ai ("yes" on a card confirmed by accepting the
+AI's answer, which no expert checked) and accepted_at. The testbed's export keeps
+its columns, so its frozen record is unchanged.
 
 export
     Writes every reviewed row to a CSV (default data/review/plausibility_review.csv):
@@ -65,14 +68,23 @@ FIELDS = (["asset_id", "asset_name", "blind_first", "ai_model"]
           + ["human_reason", "human_confirmed", "confirmed_at", "passes_plausibility", "is_candidate",
              "context_sha256"])
 AI_FIELDS = [f"ai_suggested_{k}" for k in KEYS] + ["ai_reasoning", "ai_model"]
+PLANT_FIELDS = ["accepted_from_ai", "accepted_at"]   # D57: a plant's export only
 
 
-def export(out, require_complete):
+def _accepted(conn):
+    """D57: the cards confirmed by accepting the AI's answer (src/ai_suggest/store.py)."""
+    from src.ai_suggest.store import acceptances
+    return acceptances(conn)
+
+
+def export(out, require_complete, plant=False):
     conn = sqlite3.connect(DB)
     conn.row_factory = sqlite3.Row
     rows = conn.execute("""
         SELECT cl.*, a.name AS asset_name FROM candidate_locations cl
         JOIN assets a ON a.asset_id = cl.asset_id ORDER BY cl.asset_id""").fetchall()
+    accepted = _accepted(conn) if plant else {}
+    fields = FIELDS + PLANT_FIELDS if plant else FIELDS
     try:
         hashes = {r["asset_id"]: context_hash(asset_context(conn, r["asset_id"])) for r in rows}
     except sqlite3.OperationalError:
@@ -86,11 +98,15 @@ def export(out, require_complete):
     out.parent.mkdir(parents=True, exist_ok=True)
     withheld = []
     with open(out, "w", newline="", encoding="utf-8") as f:
-        w = csv.DictWriter(f, fieldnames=FIELDS)
+        w = csv.DictWriter(f, fieldnames=fields)
         w.writeheader()
         for r in rows:
             d = {k: r[k] for k in FIELDS if k != "context_sha256"}
             d["context_sha256"] = hashes[r["asset_id"]]
+            if plant:
+                acc = accepted.get(r["asset_id"])
+                d["accepted_from_ai"] = "yes" if acc else ""
+                d["accepted_at"] = acc["accepted_at"] if acc else ""
             if r["blind_first"] and not r["blind_confirmed_at"]:
                 if any(d[k] for k in AI_FIELDS):
                     withheld.append(r["asset_name"])
@@ -99,7 +115,9 @@ def export(out, require_complete):
             w.writerow(d)
     done = len(rows) - len(open_cards)
     passed = sum(1 for r in rows if r["human_confirmed"] and r["passes_plausibility"])
-    print(f"Wrote {out}: {done} of {len(rows)} confirmed, {passed} pass Filter 1.")
+    print(f"Wrote {out}: {done} of {len(rows)} confirmed, {passed} pass Filter 1."
+          + (f" {len(accepted)} of the confirmed cards were accepted from the AI, not checked by an expert."
+             if accepted else ""))
     if open_cards:
         print("Still open: " + ", ".join(open_cards))
     if withheld:
@@ -130,7 +148,7 @@ def _replay(conn, path, skip_changed):
         SELECT cl.asset_id, cl.blind_first, a.name,
                (SELECT COUNT(DISTINCT s.path_id) FROM attack_path_steps s WHERE s.asset_id = cl.asset_id) AS n_paths
         FROM candidate_locations cl JOIN assets a ON a.asset_id = cl.asset_id""")}
-    changed = []
+    changed, accepted_rows = [], []
     for r in rows:
         aid, name = int(r["asset_id"]), r["asset_name"]
         cur = current.get(aid)
@@ -193,6 +211,12 @@ def _replay(conn, path, skip_changed):
             raise SystemExit(f"{name}: a reason was required ({'; '.join(triggers)}) but none is recorded.")
         if int(r["passes_plausibility"]) != int(passed):
             raise SystemExit(f"{name}: recorded pass/fail does not match the combination rule.")
+        if (r.get("accepted_from_ai") or "").strip() == "yes":
+            # D57: a card accepted from the AI holds the AI's answers and the AI's reasoning as its reason.
+            from src.ai_suggest.store import ACCEPT_MARK
+            if cur["blind_first"] or tuple(ordered) != tuple(ai) or not (r["human_reason"] or "").startswith(ACCEPT_MARK):
+                raise SystemExit(f"{name}: marked accepted from the AI, but its answers or reason are not the AI's.")
+            accepted_rows.append((aid, name, r))
         conn.execute("""
             UPDATE candidate_locations SET
                 criterion_decoy_exists=?, criterion_attacker_reach=?,
@@ -201,6 +225,15 @@ def _replay(conn, path, skip_changed):
             WHERE asset_id=?""", (*ordered, r["human_reason"] or None, int(passed), int(passed),
                                   r["confirmed_at"], aid))
         n += 1
+    if accepted_rows:
+        import re
+        from src.ai_suggest import store
+        store.ensure_tables(conn)
+        for aid, name, r in accepted_rows:
+            m = re.search(r" via (\S+) \(run (\d+)\)$", r["ai_model"] or "")
+            card = {"asset_id": aid, "ai_model": r["ai_model"]}
+            src = {"run_id": int(m.group(2)), "profile_id": m.group(1)} if m else None
+            store.record_acceptance(conn, card, name, src, r.get("accepted_at") or r["confirmed_at"])
     return n, changed
 
 
@@ -254,7 +287,7 @@ if __name__ == "__main__":
         if plant_db and (out.resolve() == review_dir or review_dir in out.resolve().parents):
             raise SystemExit("A plant's review is not written under data/review/, which holds the testbed's frozen "
                              "review (D55). Give --out, e.g. data/plants/<plant>/review.csv.")
-        export(out, "--require-complete" in args)
+        export(out, "--require-complete" in args, plant=plant_db)
     elif args[:1] == ["check"] and len(args) == 2:
         check(args[1])
     elif args[:1] == ["restore"] and len(args) in (2, 3) and args[2:] in ([], ["--skip-changed"]):

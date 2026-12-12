@@ -70,6 +70,7 @@ def control(**kw):
 
 NOSLEEP = lambda s: None  # noqa: E731
 DUMMY, REAL, REVIEW = "example-ai-selftest", "ai-selftest-real", "example-ai-selftest-review"
+ACCEPT = "example-ai-selftest-accept"
 SECRET = "sk-selftest-SECRET-0123456789abcdef"
 
 
@@ -771,6 +772,126 @@ def main():
         ok(tb["runs"] == [] and any(g["key"] == "sheets" for g in tb["groups"]),
            "Files: the demo plant's folder lists its sheets, and has no AI runs")
 
+        # ---- 10c. Accept AI answer (D57, the user's choice of 12 December 2026)
+        import review_io
+        control(queue=[], key=SECRET)
+        api.ai_start_run(api.AiRunPayload())
+        runner.wait(db)
+        cand = {c["asset_id"]: c for c in api.list_candidates()}
+        offer = [a for a, c in cand.items() if c["can_accept_ai"]]
+        ok(offer and all(not cand[a]["human_confirmed"] and cand[a]["ai_model"] for a in offer)
+           and not any(c["can_accept_ai"] for c in cand.values() if c["human_confirmed"] or not c["ai_model"]),
+           "Accept AI answer is offered only on an open card that shows an AI suggestion")
+        multi = next(a for a in offer if cand[a]["n_paths"] > 1 and cand[a]["ai_suggested_decoy_exists"] != "no")
+        cm = cand[multi]
+        ok(refused(api.accept_ai_answer, multi, api.AcceptPayload(ai_model_seen="an older suggestion"), code=409)
+           and not cards(db)[multi]["human_confirmed"],
+           "a card whose suggestion changed after the page loaded is not accepted")
+        acc = api.accept_ai_answer(multi, api.AcceptPayload(ai_model_seen=cm["ai_model"]))
+        after = cards(db)[multi]
+        ok(after["human_confirmed"] == 1
+           and all(after[f"criterion_{k}"] == cm[f"ai_suggested_{k}"] for k in KEYS)
+           and after["passes_plausibility"] == after["is_candidate"] == 1,
+           "Accept AI answer confirms the card with the AI's four answers, under the frozen rules")
+        ok(after["human_reason"].startswith(store.ACCEPT_MARK) and cm["ai_reasoning"] in after["human_reason"]
+           and "(weakest path)" in after["human_reason"] and f"run {cm['ai_source']['run_id']}" in after["human_reason"],
+           "its reason says it was accepted from the AI, names the run, and keeps the AI's reasoning with each path's level")
+        cand = {c["asset_id"]: c for c in api.list_candidates()}
+        aa = cand[multi]["ai_accepted"]
+        ok(aa and aa["run_id"] == cm["ai_source"]["run_id"] and aa["profile_label"] == cm["ai_source"]["profile_label"]
+           and aa["model"] == cm["ai_source"]["model"] and aa["accepted_at"] and acc["ai_accepted"] == aa
+           and not cand[multi]["can_accept_ai"],
+           "the card is recorded as accepted from the AI, with the profile, model and run, and is not offered again")
+        ok(refused(api.accept_ai_answer, multi, api.AcceptPayload(ai_model_seen=cm["ai_model"]), code=409),
+           "a confirmed card cannot be accepted again")
+        fw = next((a for a in offer if cand[a]["asset_type"] == "Firewall"), None)
+        if fw is not None:
+            api.accept_ai_answer(fw, api.AcceptPayload(ai_model_seen=cand[fw]["ai_model"]))
+            cf = cards(db)[fw]
+            ok(cf["criterion_decoy_exists"] == "no" and cf["passes_plausibility"] == 0 and cf["is_candidate"] == 0
+               and cf["human_reason"].startswith(store.ACCEPT_MARK),
+               "an AI No is accepted as an exclusion, with the AI's reasoning as the reason")
+        hand = next(a for a in offer if a not in (multi, fw) and cand[a]["n_paths"] > 1)
+        conn = store.connect(db)
+        conn.execute("UPDATE candidate_locations SET ai_reasoning = '' WHERE asset_id = ?", (hand,))
+        conn.commit()
+        conn.close()
+        ok(not next(c for c in api.list_candidates() if c["asset_id"] == hand)["can_accept_ai"]
+           and refused(api.accept_ai_answer, hand, api.AcceptPayload(ai_model_seen=cand[hand]["ai_model"]), code=409),
+           "a card that needs a reason is not accepted when the AI gave no reasoning to keep")
+        try:
+            api.confirm_candidate(multi, api.ConfirmPayload(
+                **{k: cm[f"ai_suggested_{k}"] for k in KEYS}, reason=after["human_reason"], ai_model_seen=cm["ai_model"]))
+            ok(False, "Confirm refuses a reason that is the AI's")
+        except HTTPException as e:
+            ok(e.status_code == 422 and "write your own reason" in e.detail and cards(db)[multi]["human_reason"]
+               == after["human_reason"], "Confirm refuses a reason that is the AI's, so the two cannot be mixed up")
+        # The Dashboard: a run says which decoy locations were accepted from the AI.
+        prid = api.optimize(api.OptimizePayload(method="proposed_greedy", budget=13))["run_id"]
+        pr = api.get_run(prid)
+        ok(pr["shortlist"]["accepted_from_ai"] == [cm["name"]] and pr["shortlist"]["size"] >= 1
+           and [p["name"] for p in pr["placements"] if p["accepted_from_ai"]] == [cm["name"]],
+           "a Dashboard run names the decoy locations accepted from the AI, on the shortlist and among those placed")
+        # review.csv: a plant's export marks the card; the testbed's columns are unchanged.
+        review_io.DB = db
+        out_csv = TMP / "review.csv"
+        review_io.export(out_csv, False, plant=True)
+        import csv as _csv
+        rows = {r["asset_name"]: r for r in _csv.DictReader(open(out_csv, newline="", encoding="utf-8"))}
+        ok(rows[cm["name"]]["accepted_from_ai"] == "yes" and rows[cm["name"]]["accepted_at"] == aa["accepted_at"]
+           and rows[cm["name"]]["human_reason"].startswith(store.ACCEPT_MARK)
+           and all(r["accepted_from_ai"] == "" for n, r in rows.items()
+                   if n not in (cm["name"], cand[fw]["name"] if fw else None)),
+           "review.csv marks each card accepted from the AI, and no other")
+        ok("accepted_from_ai" not in review_io.FIELDS, "the demo plant's review.csv keeps its columns (frozen record)")
+        acc_db = build_plant(ACCEPT)
+        review_io.DB = acc_db
+        review_io.restore(out_csv)
+        conn = store.connect(acc_db)
+        rest = store.acceptances(conn)
+        rid_of = {r[0]: r[1] for r in conn.execute("SELECT asset_id, name FROM assets")}
+        conn.close()
+        ok({rid_of[a] for a in rest} == {n for n, r in rows.items() if r["accepted_from_ai"] == "yes"}
+           and all(x["run_id"] == aa["run_id"] for a, x in rest.items() if rid_of[a] == cm["name"]),
+           "restoring review.csv keeps the mark and the run")
+        bad = TMP / "review-bad.csv"
+        lines_ = open(out_csv, newline="", encoding="utf-8").read().splitlines()
+        hdr = lines_[0].split(",")
+        tampered = []
+        for r in _csv.DictReader(open(out_csv, newline="", encoding="utf-8")):
+            if r["asset_name"] != cm["name"] and r["human_confirmed"] == "1" and not r["accepted_from_ai"]:
+                r["accepted_from_ai"] = "yes"
+            tampered.append(r)
+        with open(bad, "w", newline="", encoding="utf-8") as f:
+            w = _csv.DictWriter(f, fieldnames=hdr)
+            w.writeheader()
+            w.writerows(tampered)
+        build_plant(ACCEPT)
+        try:
+            review_io.restore(bad)
+            ok(False, "restore refuses a card marked accepted whose answers or reason are not the AI's")
+        except SystemExit as e:
+            ok("not the AI's" in str(e), "restore refuses a card marked accepted whose answers or reason are not the AI's")
+        review_io.DB = review_io.ROOT / "data" / "deception_placement.db"
+        # The run's export names the card accepted from it; a rebuild keeps the mark.
+        ex_line = [json.loads(x) for x in Path(api.ai_export_run(aa["run_id"])["file"]).read_text(
+            encoding="utf-8").splitlines()[1:]]
+        ok(any(x["asset_name"] == cm["name"] and x["accepted_from_ai_at"] == aa["accepted_at"] for x in ex_line)
+           and all(x["accepted_from_ai_at"] is None for x in ex_line if x["asset_name"] not in (cm["name"], cand[fw]["name"] if fw else "")),
+           "the run's export names the card accepted from it")
+        out = wf.build_folder(PLANTS_DIR / DUMMY, overwrite=True)
+        cand = {c["asset_id"]: c for c in api.list_candidates()}
+        ok(out["report"]["ai_history_carried"]["accepted_from_ai"] == (2 if fw else 1)
+           and cand[multi]["ai_accepted"] and cand[multi]["ai_accepted"]["run_id"] == aa["run_id"],
+           "a rebuild keeps the mark on an unchanged card")
+        own = api.confirm_candidate(multi, api.ConfirmPayload(
+            **{k: cm[f"ai_suggested_{k}"] for k in KEYS}, reason="T9 and T22 Mostly Yes: checked myself",
+            ai_model_seen=cm["ai_model"]))
+        cand = {c["asset_id"]: c for c in api.list_candidates()}
+        ok(own["human_reason"] == "T9 and T22 Mostly Yes: checked myself" and cand[multi]["ai_accepted"] is None
+           and cand[multi]["human_confirmed"],
+           "confirming with your own reason makes the card yours: it is no longer marked accepted from the AI")
+
         # ---- 11. a real plant: the warning, and the on-premises switch
         build_plant(REAL)
         api.set_database(api.DatabasePayload(plant=REAL))
@@ -809,6 +930,9 @@ def main():
         conn.close()
         ok(all(c["ai_source"] is None for c in api.list_candidates()),
            "the testbed's cards keep their imported suggestions, with no profile source")
+        ok(not any(c["can_accept_ai"] or c["ai_accepted"] for c in api.list_candidates())
+           and refused(api.accept_ai_answer, 1, api.AcceptPayload(ai_model_seen="x"), code=409),
+           "Accept AI answer is refused on the demo plant (testbed), whose review is answered card by card")
 
         # ---- 13. editing and deleting profiles
         api.ai_edit_profile("standin-local", api.AiProfilePayload(profile={**local, "id": "standin-local-2"}))
@@ -840,7 +964,7 @@ def main():
     finally:
         api.DB_PATH = before_db
         srv.shutdown()
-        for name in (DUMMY, REAL, REVIEW):
+        for name in (DUMMY, REAL, REVIEW, ACCEPT):
             shutil.rmtree(PLANTS_DIR / name, ignore_errors=True)
         shutil.rmtree(TMP, ignore_errors=True)
     print(f"\nALL {len(passed)} AI SUGGESTION CHECKS PASSED")

@@ -26,3 +26,7 @@
 .budget { font-size: 13px; display: flex; align-items: center; gap: 4px; margin-left: auto; }
 .budget + .btn-run { margin-left: 0; }
 .db-note { font-size: 12px; margin: 8px 0 0; }
+/* D57: decoy locations accepted from the AI, not checked by an expert */
+.review-basis { background: #fffaf0; border: 1px solid #f0dca8; border-radius: 8px; padding: 8px 10px; margin: 0 0 12px; font-size: 12px; color: #8a6600; }
+.review-basis p { margin: 0 0 4px; }
+.review-basis p:last-child { margin: 0; }

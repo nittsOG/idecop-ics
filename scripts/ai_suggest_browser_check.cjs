@@ -10,7 +10,9 @@
 // It adds a profile on the AI profiles screen, tests it, makes it active, then on a copy
 // of example-90001 presses Generate on the Plausibility Review and sees every card name
 // the profile, model, time and run of its suggestion. On a plant whose name does not
-// start with example- it sees Generate wait for the off-site tick. The testbed refuses
+// start with example- it sees Generate wait for the off-site tick. On the example copy it
+// presses Accept AI answer on one card and sees the card, the count and the Dashboard say
+// it was accepted from the AI, not checked by an expert (D57). The testbed refuses
 // Generate. At the end it puts the profile list back exactly as it was, switches back to
 // the testbed and removes its plants. The Save key box is checked only when the backend
 // was started with IDECOP_SECRETS_FILE in the temporary folder, so your own secrets
@@ -256,6 +258,45 @@ async function openScreen(page, label) {
     await fetch(`http://127.0.0.1:${STANDIN_PORT}/control`, {
       method: "POST", body: JSON.stringify({ queue: [], delay: 0.15, key: null }),
     });
+
+    // ---- Accept AI answer (D57, the user's choice of 12 December 2026)
+    await openScreen(page, "Plausibility Review");
+    await page.locator(".card").first().waitFor();
+    ok(/press Accept AI answer on it/.test(await page.locator(".rules").last().innerText()),
+       "the screen says what Accept AI answer does, for a card you can't judge yourself");
+    const cardNamed = (n) => page.locator(".card").filter({ has: page.locator(".asset-name", { hasText: new RegExp(`^${n}$`) }) });
+    const hmi = cardNamed("HMI");
+    const other = cardNamed("Historian");
+    await other.locator("select").first().selectOption("mostly_yes");
+    ok(await other.getByRole("button", { name: "Accept AI answer" }).isDisabled(),
+       "once you change an answer, Accept AI answer is off: the card is your own answer now");
+    await hmi.getByRole("button", { name: "Accept AI answer" }).click();
+    await hmi.locator(".chip.aiacc").waitFor({ timeout: 10000 });
+    const accText = await hmi.locator(".accepted-label").innerText();
+    ok(/Accepted from AI — on the shortlist/.test(await hmi.locator(".chips").innerText())
+       && new RegExp(`Accepted from the AI, not checked by an expert · ${LABEL} · model standin-model · run \\d+ · accepted`).test(accText),
+       "an accepted card says so, with the profile, model and run");
+    ok(/\(1 accepted from AI, not checked by an expert\)/.test(await page.locator(".subtitle").innerText())
+       && (await hmi.getByRole("button", { name: "Accept AI answer" }).count()) === 0
+       && (await hmi.locator("textarea").inputValue()) === ""
+       && /only if you check this card yourself/.test(await hmi.locator(".reason").innerText()),
+       "the count says how many were accepted from the AI, and the card offers your own reason, not the AI's");
+    await openScreen(page, "Dashboard");
+    await page.getByLabel("Budget").selectOption("1");
+    await page.getByRole("button", { name: "Run", exact: true }).click();
+    await page.locator(".review-basis").waitFor({ timeout: 20000 });
+    ok(/1 of the 1 decoy locations on the shortlist were accepted from the AI, not checked by an expert: HMI\./
+         .test(await page.locator(".review-basis").innerText())
+       && /Placed in this run from those: HMI\./.test(await page.locator(".review-basis").innerText()),
+       "the Dashboard says which decoy locations were accepted from the AI, and which of them it placed");
+    await openScreen(page, "Plausibility Review");
+    const hmi2 = cardNamed("HMI");
+    await hmi2.locator("textarea").fill("Checked myself: every path Mostly Yes, weakest path decides.");
+    await hmi2.getByRole("button", { name: "Save change" }).click();
+    await waitFor(async () => (await cardNamed("HMI").locator(".chip.aiacc").count()) === 0, 10000, "the mark goes");
+    ok(/Confirmed — on the shortlist/.test(await cardNamed("HMI").locator(".chips").innerText())
+       && !/accepted from AI/.test(await page.locator(".subtitle").innerText()),
+       "writing your own reason makes the card yours: it is no longer marked accepted from the AI");
 
     // ---- a plant that is not an example: the off-site tick
     await api("/database", { method: "POST", body: JSON.stringify({ plant: REAL }) });
