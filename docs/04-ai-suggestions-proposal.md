@@ -260,6 +260,8 @@ This text goes, in these words or close to them, into the operator's guide (`dat
 > 4. **Get approval.** The plant's security owner decides, under the site's own policy (IEC 62443 or its equivalent), whether this data may leave the site, and to whom.
 > 5. **Terms change.** Check them again before each new use. Each run records the profile and host it used (§7), so you can show afterwards where the data went.
 > 6. **The AI never decides.** Whatever model you choose, a person confirms every card, and only confirmed answers reach the optimiser (D26).
+>
+> **Which model to use is the plant owner's decision** (the user's position, 12 December 2026). The prototype was built and tested without hardware for a large local model, so it offers several model APIs, free, paid or local, through profiles. A plant owner can usually arrange that hardware: Generate is not a daily job but a few runs, when decoys are first placed and again after the network changes, so a capable model on the plant's own (or rented, on-site) hardware for those runs is practical. Whichever model the owner chooses, the points above apply.
 
 ---
 

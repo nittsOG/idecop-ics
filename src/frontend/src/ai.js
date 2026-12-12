@@ -81,4 +81,8 @@ export const CAUTION = [
     "Check them again before each new use. Each run records the profile and the address it used."],
   ["The AI never decides.",
     "A person confirms every card, and only confirmed answers reach the optimiser."],
+  ["Which model to use is the plant owner's decision.",
+    "This prototype offers several model APIs because it was built without hardware for a large local model. "
+    + "A plant owner can usually arrange that hardware: Generate runs only when decoys are first placed and again "
+    + "after the network changes, not every day."],
 ];
