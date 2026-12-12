@@ -34,7 +34,7 @@ function History({ runs }) {
   async function exportRun(id) {
     try {
       const r = await call(`/ai/runs/${id}/export`, { method: "POST" });
-      setSaved((s) => ({ ...s, [id]: `Saved to ${r.file}` }));
+      setSaved((s) => ({ ...s, [id]: `Exported to ${r.file}` }));
     } catch (e) {
       setSaved((s) => ({ ...s, [id]: e.message }));
     }
@@ -65,8 +65,9 @@ function History({ runs }) {
                     {open === r.run_id ? "Hide cards" : "Cards"}
                   </button>
                   {r.status !== "running" && (
-                    <button className="btn aip-small" title="Writes the run, with the model's raw answers, into the plant's ai-runs folder."
-                            onClick={() => exportRun(r.run_id)}>Save a copy</button>
+                    <button className="btn aip-small"
+                            title="Nothing is lost without this: every run is already saved in the plant's database. This only writes the run, with the model's raw answers, to a file in the plant's ai-runs folder, for example to keep with the thesis."
+                            onClick={() => exportRun(r.run_id)}>Export to file</button>
                   )}
                   {saved[r.run_id] && <div className="meta">{saved[r.run_id]}</div>}
                 </td>

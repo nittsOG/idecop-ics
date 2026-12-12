@@ -57,7 +57,7 @@ Both routes edit the same sheets, so the screen and Excel can be used on one pla
 Once a plant is built and loaded, the Plausibility Review's **Generate suggestions** asks an AI model to pre-fill
 every open card with suggested answers. You still check and confirm every card. The model is the one the active
 profile on the **AI profiles** screen names; `docs/04-setup-guide.md` §10 sets up the free recommended one. Runs are
-kept in the plant's own `plant.db`, and **Save a copy** writes one to `ai-runs/` in the plant's folder, which git ignores.
+kept in the plant's own `plant.db`, and **Export to file** (optional) writes one to `ai-runs/` in the plant's folder, which git ignores.
 
 On an `example-*` plant (dummy data) Generate runs without asking. On any other plant it asks you to tick a box on
 every run, because of the following.
