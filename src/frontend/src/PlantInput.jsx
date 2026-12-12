@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import PlantGraph from "./PlantGraph.jsx";
+import PlantFiles from "./PlantFiles.jsx";
 import "./PlantInput.css";
 import Problem from "./Problem.jsx";
 import { UNREACHABLE, TESTBED_LABEL, TESTBED_TIP, LOAD_TIP } from "./messages.js";
@@ -14,7 +15,8 @@ const KINDS = ["external", "dmz", "supervisory", "control", "other"];
 const TYPES = ["Firewall", "Jump host", "Historian", "Engineering workstation", "HMI", "PLC", "RTU", "Switch", "Other"];
 const FR = ["FR1", "FR2", "FR3", "FR4", "FR5", "FR6", "FR7"];
 const SHEETS = ["zones", "conduits", "assets", "connections", "plant_facts", "asset_profiles", "paths"];
-const TABS = [["map", "Map"], ["facts", "Plant facts"], ["profiles", "Asset profiles"], ["paths", "Attack paths"]];
+const TABS = [["map", "Map"], ["facts", "Plant facts"], ["profiles", "Asset profiles"], ["paths", "Attack paths"],
+  ["files", "Files"]];
 
 async function call(path, options = {}) {
   const res = await fetch(`${API}${path}`, {
@@ -696,6 +698,7 @@ export default function PlantInput({ onNavigate, onDatabase }) {
           {tab === "facts" && factsTab()}
           {tab === "profiles" && profilesTab()}
           {tab === "paths" && pathsTab()}
+          {tab === "files" && <PlantFiles key={`${name}-${build?.ok ?? ""}`} plant={name} />}
 
           <div className="panel pi-issues">
             <strong>Checks</strong>{" "}

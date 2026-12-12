@@ -63,6 +63,7 @@ Extends the sketch in `02-data-model.md` to the full set actually needed once al
 | `POST /plants/{plant}/build` | the saved sheets | `data/plants/{plant}/plant.db` (the old one kept as `plant.previous.db`, with its Screen 3 answers carried over where the card's facts did not change) |
 | `POST /plants/{plant}/import`, `GET /plants/{plant}/export` | CSV text | `import`: the sheets |
 | `GET /database`, `POST /database` | — | which built database the API serves (the testbed by default, or `IDECOP_DB`) |
+| `GET /plants/{plant}/files`; `POST /plants/{plant}/files/download`, `/files/reveal`, `/files/export-runs` *(12 December 2026, the Files tab)* | the files in the plant's folder, and its AI runs | `export-runs`: `ai-runs/run-{n}.jsonl` in the plant's folder; `reveal` opens the computer's file window; nothing outside the plant's folder can be named |
 
 *D56 (11 December 2026), the AI suggestion endpoints* (`docs/04-ai-suggestions-proposal.md` §7), used by the AI profiles screen and Screen 3's AI panel. No endpoint returns a key.
 

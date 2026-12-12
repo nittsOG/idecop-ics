@@ -237,7 +237,8 @@ With the backend and the frontend running (§4, §5), click **Plant input**. The
 2. Enter the plant on the **Map**: **Add zone**, select a zone and **Add asset**, then **Connect** and click two assets. The side panel edits whatever you click. The **Checks** list under the graph updates after every change; click a line to go to the problem.
 3. Fill in **Plant facts**, then **Draft empty profiles** and **Generate paths**, and edit both.
 4. **Build**, then **Load this plant**. The Dashboard, the Sensitivity Sweep and the Plausibility Review now use the plant's database; **Load demo plant (testbed)** returns them to the testbed, the project's built-in demo plant. The build's box then offers **Open Plausibility Review**, the next step. The top bar of every screen says which plant is loaded ("Loaded: …"). Restarting the backend returns it to the testbed, so check that line before scoring a card.
-5. Review every card in the Plausibility Review, then export it with `uv run python scripts/review_io.py export --db data/plants/<plant>/plant.db --out data/plants/<plant>/review.csv`. A plant's review is never exported into `data/review/`.
+5. The **Files** tab lists every file of the open plant by kind, with where it is on your disk. Tick some or all and **Download selected** (several come as one zip), or use **Show in folder** to open File Explorer at a file, and **Copy path**. Its last part lists the plant's AI runs and can write all or chosen ones to files in the plant's `ai-runs` folder (D56).
+6. Review every card in the Plausibility Review, then export it with `uv run python scripts/review_io.py export --db data/plants/<plant>/plant.db --out data/plants/<plant>/review.csv`. A plant's review is never exported into `data/review/`.
 
 **Checked.** `uv run python scripts/plant_input_selftest.py` (96 checks; it needs the testbed's database). `node scripts/plant_input_browser_check.cjs` (35 checks) drives the screen in a browser with both servers running; it needs Playwright for Node, which the setup script does not install.
 
@@ -270,7 +271,7 @@ With the backend and the frontend running (§4, §5), click **Plant input**. The
 - **Only this computer's screens.** The backend answers requests addressed to `127.0.0.1` or `localhost` only, and accepts changes only from the app's own page (`http://localhost:5173`), so another web page cannot use it to reach your keys. Scripts and curl are unaffected.
 - **Where things are kept.** Profiles: `data/ai/profiles.json` (ignored by git; `IDECOP_AI_PROFILES` names another file). Keys: the environment, then `~/.idecop/secrets.env` (`IDECOP_SECRETS_FILE` names another file). Runs: in the plant's own `plant.db`; a rebuild keeps them.
 
-**Checked.** `uv run python scripts/ai_suggest_selftest.py` (125 checks) and `node scripts/ai_suggest_browser_check.cjs` (31 checks, both servers running) use a stand-in model server, so they need no key, no network and no GPU. The browser check puts your profile list back as it was and never writes your own secrets file (it checks the key box only when the backend was started with `IDECOP_SECRETS_FILE` in the temporary folder).
+**Checked.** `uv run python scripts/ai_suggest_selftest.py` (136 checks, the Files tab's included) and `node scripts/ai_suggest_browser_check.cjs` (36 checks, both servers running) use a stand-in model server, so they need no key, no network and no GPU. The browser check puts your profile list back as it was and never writes your own secrets file (it checks the key box only when the backend was started with `IDECOP_SECRETS_FILE` in the temporary folder).
 
 ---
 

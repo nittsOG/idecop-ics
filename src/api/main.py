@@ -34,7 +34,7 @@ from urllib.parse import urlsplit
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
-from starlette.responses import JSONResponse
+from starlette.responses import JSONResponse, Response
 
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
@@ -752,6 +752,111 @@ def import_plant(name: str, payload: ImportPayload):
         write_sheet(folder, sheet, t["rows"], header=t["header"])
     wb = read_folder(folder)
     return plant_wf.check_workbook(wb, _stage(wb, None))
+
+
+# ---------------------------------------------------------------- a plant's files
+# The Files tab of the Plant input screen (the user's request of 12 December 2026):
+# every file in data/plants/<plant>/, by kind and with its place on disk; a zip of the
+# chosen ones; the plant's AI runs written to files; and the folder opened in the
+# computer's file window. Nothing outside the plant's folder can be named
+# (src/plant_input/files.py), and nothing is deleted or changed.
+
+from src.plant_input import files as plant_files  # noqa: E402
+
+
+class FilesPayload(BaseModel):
+    files: list[str] = Field(default_factory=list, description="paths inside the plant's folder, as listed")
+
+
+class RevealPayload(BaseModel):
+    file: str | None = Field(None, description="a path inside the plant's folder; empty for the folder itself")
+
+
+class ExportRunsPayload(BaseModel):
+    run_ids: list[int] | None = Field(None, description="the runs to write; empty for every finished run")
+
+
+def _plant_runs(folder: Path) -> list[dict]:
+    db = folder / "plant.db"
+    if not db.exists():
+        return []
+    conn = ai_store.connect(db)
+    try:
+        runs = ai_store.list_runs(conn)
+    finally:
+        conn.close()
+    for r in runs:
+        f = folder / "ai-runs" / f"run-{r['run_id']}.jsonl"
+        r["file"] = f"ai-runs/run-{r['run_id']}.jsonl" if f.is_file() else None
+    return runs
+
+
+@app.get("/plants/{name}/files")
+def plant_files_list(name: str):
+    folder = _folder(name)
+    files = plant_files.list_files(folder)
+    return {"plant": folder.name, "folder": str(folder.resolve()), "groups": plant_files.grouped(files),
+            "count": len(files), "runs": _plant_runs(folder),
+            "loaded": DB_PATH.resolve() == (folder / "plant.db").resolve()}
+
+
+@app.post("/plants/{name}/files/download")
+def plant_files_download(name: str, payload: FilesPayload):
+    """One file as it is, or several in one zip, each at its path inside the plant's folder."""
+    folder = _folder(name)
+    if not payload.files:
+        raise HTTPException(422, "Choose at least one file.")
+    try:
+        if len(payload.files) == 1:
+            target = plant_files.resolve(folder, payload.files[0])
+            return Response(target.read_bytes(), media_type="application/octet-stream",
+                            headers={"Content-Disposition": f'attachment; filename="{target.name}"'})
+        data = plant_files.zip_files(folder, payload.files)
+    except LookupError as e:
+        raise HTTPException(404, str(e))
+    return Response(data, media_type="application/zip",
+                    headers={"Content-Disposition": f'attachment; filename="{folder.name}-files.zip"'})
+
+
+@app.post("/plants/{name}/files/reveal")
+def plant_files_reveal(name: str, payload: RevealPayload):
+    """Open the plant's folder in the computer's file window, with the file chosen if one is named."""
+    folder = _folder(name)
+    try:
+        target = plant_files.resolve(folder, payload.file) if payload.file else folder.resolve()
+    except LookupError as e:
+        raise HTTPException(404, str(e))
+    opened = plant_files.reveal(target, select=bool(payload.file))
+    return {"opened": opened, "location": str(target),
+            "message": None if opened else "This computer has no file window that the backend can open. "
+                                           f"The file is at {target}."}
+
+
+@app.post("/plants/{name}/files/export-runs")
+def plant_files_export_runs(name: str, payload: ExportRunsPayload):
+    """Write the plant's AI runs, kept in its database, to ai-runs/run-<n>.jsonl in its folder
+    (the same file as Screen 3's Export to file). A run still going is skipped."""
+    folder = _folder(name)
+    runs = {r["run_id"]: r for r in _plant_runs(folder)}
+    if not runs:
+        raise HTTPException(409, f"{folder.name} has no AI runs yet: build the plant, load it and press Generate "
+                                 "on the Plausibility Review first.")
+    wanted = payload.run_ids if payload.run_ids else sorted(runs)
+    missing = [i for i in wanted if i not in runs]
+    if missing:
+        raise HTTPException(404, f"No AI run {', '.join(map(str, missing))} in {folder.name}.")
+    written, skipped = [], []
+    conn = ai_store.connect(folder / "plant.db")
+    try:
+        for i in wanted:
+            if runs[i]["status"] == "running":
+                skipped.append({"run_id": i, "why": "still running"})
+                continue
+            path = ai_store.export_run(conn, i, folder / "ai-runs")
+            written.append({"run_id": i, "file": path.relative_to(folder).as_posix(), "location": str(path)})
+    finally:
+        conn.close()
+    return {"written": written, "skipped": skipped}
 
 
 @app.get("/plants/{name}/export")

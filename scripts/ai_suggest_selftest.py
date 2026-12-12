@@ -715,6 +715,62 @@ def main():
            and with_src == carried.get("sources") == sum(1 for c in before.values() if c["ai_source"]),
            "after a rebuild each unchanged card keeps its suggestion and its source")
 
+        # ---- 10b. the Files tab of the Plant input screen (the user's request of 12 December 2026)
+        from src.plant_input import files as plant_files
+        import io
+        import zipfile
+        listing = api.plant_files_list(DUMMY)
+        groups = {g["key"]: [f["path"] for f in g["files"]] for g in listing["groups"]}
+        ok({"sheets", "database", "reports", "ai-runs"} <= set(groups) and "zones.csv" in groups["sheets"]
+           and "plant.db" in groups["database"] and f"ai-runs/run-{rid}.jsonl" in groups["ai-runs"]
+           and listing["folder"] == str((PLANTS_DIR / DUMMY).resolve()),
+           "Files: every file of the plant is listed by kind, with the folder it is in")
+        f0 = next(f for g in listing["groups"] for f in g["files"] if f["path"] == f"ai-runs/run-{rid}.jsonl")
+        ok(f0["location"] == str((PLANTS_DIR / DUMMY / "ai-runs" / f"run-{rid}.jsonl").resolve()) and f0["size"] > 0
+           and f0["modified"], "Files: each file has its full place on disk, its size and when it changed")
+        runs_listed = {r["run_id"]: r for r in listing["runs"]}
+        ok(runs_listed[rid]["file"] == f"ai-runs/run-{rid}.jsonl"
+           and sum(1 for r in runs_listed.values() if r["file"]) == 1 and len(runs_listed) == n_runs,
+           "Files: the plant's AI runs are listed from its database, each saying whether it was exported to a file")
+        one = api.plant_files_download(DUMMY, api.FilesPayload(files=["zones.csv"]))
+        ok(one.body == (PLANTS_DIR / DUMMY / "zones.csv").read_bytes() and 'filename="zones.csv"' in one.headers["content-disposition"],
+           "Files: one file downloads as it is")
+        two = api.plant_files_download(DUMMY, api.FilesPayload(files=["zones.csv", f"ai-runs/run-{rid}.jsonl"]))
+        names = zipfile.ZipFile(io.BytesIO(two.body)).namelist()
+        ok(sorted(names) == sorted([f"{DUMMY}/zones.csv", f"{DUMMY}/ai-runs/run-{rid}.jsonl"])
+           and two.media_type == "application/zip",
+           "Files: several files download as one zip, each at its place inside the plant's folder")
+        ok(refused(api.plant_files_download, DUMMY, api.FilesPayload(files=["../testbed/zones.csv"]), code=404)
+           and refused(api.plant_files_download, DUMMY, api.FilesPayload(files=[str(TESTBED_DB)]), code=404)
+           and refused(api.plant_files_reveal, DUMMY, api.RevealPayload(file="../../README.md"), code=404)
+           and refused(api.plant_files_list, "../data", code=422),
+           "Files: nothing outside the plant's own folder can be named")
+        rv = api.plant_files_reveal(DUMMY, api.RevealPayload(file="zones.csv"))
+        ok(rv["opened"] or (rv["message"] and str((PLANTS_DIR / DUMMY / "zones.csv").resolve()) in rv["message"]),
+           "Files: Show in folder opens the file window, or, where there is none, says where the file is")
+        calls = []
+        real_system = plant_files.platform.system
+        try:
+            plant_files.platform.system = lambda: "Windows"
+            plant_files.reveal(Path(r"C:\plants\p\zones.csv"), True, run=lambda cmd, **kw: calls.append(cmd))
+            plant_files.platform.system = lambda: "Darwin"
+            plant_files.reveal(Path("/plants/p"), False, run=lambda cmd, **kw: calls.append(cmd))
+        finally:
+            plant_files.platform.system = real_system
+        ok(calls == ['explorer /select,"C:\\plants\\p\\zones.csv"', ["open", "/plants/p"]],
+           "Files: on Windows the file is shown selected in File Explorer; on a Mac in Finder")
+        ex = api.plant_files_export_runs(DUMMY, api.ExportRunsPayload())
+        after = api.plant_files_list(DUMMY)
+        ok(len(ex["written"]) == n_runs - len(ex["skipped"]) and all(r["file"] for r in after["runs"] if r["status"] != "running")
+           and all((PLANTS_DIR / DUMMY / w["file"]).is_file() for w in ex["written"]),
+           "Files: Export all runs writes each finished run to the ai-runs folder, and the list shows it")
+        ok(refused(api.plant_files_export_runs, DUMMY, api.ExportRunsPayload(run_ids=[9999]), code=404)
+           and refused(api.plant_files_export_runs, "testbed", api.ExportRunsPayload(), code=409),
+           "Files: an unknown run is refused, and a plant with no runs says how to make one")
+        tb = api.plant_files_list("testbed")
+        ok(tb["runs"] == [] and any(g["key"] == "sheets" for g in tb["groups"]),
+           "Files: the demo plant's folder lists its sheets, and has no AI runs")
+
         # ---- 11. a real plant: the warning, and the on-premises switch
         build_plant(REAL)
         api.set_database(api.DatabasePayload(plant=REAL))

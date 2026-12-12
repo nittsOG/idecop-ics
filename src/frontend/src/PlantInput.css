@@ -35,3 +35,17 @@
 .pi-table td input { width: 100%; box-sizing: border-box; }
 .pi-profile, .pi-path { border: 1px solid #e2e2e2; border-radius: 10px; padding: 10px; background: #fff; }
 .pi-next { margin-top: 10px !important; }
+/* The Files tab (12 December 2026) */
+.pi-files p { margin: 6px 0; }
+.pi-path { font-size: 12px; background: #f4f4f4; padding: 1px 6px; border-radius: 4px; word-break: break-all; }
+.pi-filegroup { margin: 12px 0; }
+.pi-filegroup h4 { margin: 0 0 4px; font-size: 13px; }
+.pi-filetable { border-collapse: collapse; width: 100%; }
+.pi-filetable td { padding: 3px 6px; border-bottom: 1px solid #f0f0f0; vertical-align: middle; font-size: 12px; }
+.pi-filebtns { white-space: nowrap; text-align: right; }
+.pi-filebtns .btn { margin-left: 4px; }
+.pi-filegroup:not([data-group="runs"]) .pi-filetable { table-layout: fixed; }
+.pi-filegroup:not([data-group="runs"]) .pi-filetable td:nth-child(1) { width: 28px; }
+.pi-filegroup:not([data-group="runs"]) .pi-filetable td:nth-child(2) { width: 34%; word-break: break-all; }
+.pi-filegroup:not([data-group="runs"]) .pi-filetable td:nth-child(3) { width: 80px; }
+.pi-filegroup:not([data-group="runs"]) .pi-filetable td:nth-child(4) { width: 170px; }

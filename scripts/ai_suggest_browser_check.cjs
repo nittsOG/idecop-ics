@@ -283,6 +283,33 @@ async function openScreen(page, label) {
        && /Suggested by Qwen\/Qwen3-14B.*\(imported, before AI profiles\)/.test(await imported.first().innerText()),
        "the demo plant's cards say their suggestions were imported, before AI profiles (review finding A18)");
 
+    // ---- the Files tab of the Plant input screen (the user's request of 12 December 2026)
+    await openScreen(page, "Plant input");
+    await page.getByLabel("Plant").selectOption(DUMMY);
+    await page.getByRole("button", { name: "Files", exact: true }).click();
+    const files = page.locator(`[data-files-tab="${DUMMY}"]`);
+    await files.locator("[data-group='sheets']").waitFor();
+    ok((await files.locator("[data-group='database'] [data-file='plant.db']").count()) === 1
+       && (await files.locator("[data-run-row]").count()) >= 2
+       && /plants[\\/]example-browser-ai/.test(await files.locator(".pi-path").innerText()),
+       "Files: the plant's files are listed by kind with their folder, and its AI runs from the database");
+    await files.getByRole("button", { name: "Export all runs to files" }).click();
+    await files.locator("[data-group='ai-runs'] [data-file='ai-runs/run-1.jsonl']").waitFor({ timeout: 10000 });
+    ok(/Wrote \d+ run files? to the ai-runs folder/.test(await files.locator("[data-files-message]").innerText())
+       && /in ai-runs\/run-1\.jsonl/.test(await files.locator("[data-run-row='1']").innerText()),
+       "Files: Export all runs writes them to the ai-runs folder, and they appear in the list");
+    await files.getByLabel("Select zones.csv").check();
+    await files.getByLabel("Select ai-runs/run-1.jsonl").check();
+    const [zipDl] = await Promise.all([page.waitForEvent("download"),
+      files.getByRole("button", { name: "Download selected (2)" }).click()]);
+    ok(zipDl.suggestedFilename() === `${DUMMY}-files.zip`, "Files: the selected files download as one zip");
+    const [oneDl] = await Promise.all([page.waitForEvent("download"),
+      files.locator("[data-file='zones.csv']").getByRole("button", { name: "Download" }).click()]);
+    ok(oneDl.suggestedFilename() === "zones.csv", "Files: one file downloads under its own name");
+    await files.locator("[data-file='zones.csv']").getByRole("button", { name: "Show in folder" }).click();
+    await page.waitForFunction(() => /file window|The file is at/.test(document.querySelector("[data-files-message]")?.innerText ?? ""));
+    ok(true, "Files: Show in folder opens the file window, or says where the file is");
+
     // ---- delete the profile
     await openScreen(page, "AI profiles");
     await page.locator(`[data-profile="${PID}"]`).getByRole("button", { name: "Delete" }).click();

@@ -183,7 +183,7 @@ python scripts/plant_input_selftest.py                         # 96 checks; need
 
 Setting `IDECOP_DB=data/plants/<plant>/plant.db` before starting the backend serves the plant from the start. The plant input never writes the testbed's database, `data/seed.sql` or `data/review/`.
 
-**AI suggestions for a plant (D56).** On the **AI profiles** screen, save a key for a profile (or add your own: any OpenAI-compatible server, cloud or local), **Test** it and **Make active**. Then, with a plant loaded, the Plausibility Review's **Generate suggestions** pre-fills every open card; you still confirm each one. The free recommended model is Groq's `openai/gpt-oss-120b`; `docs/04-setup-guide.md` §10 sets it up. Before using any cloud model on a real plant's data, read the caution in `data/plants/README.md`. `python scripts/ai_suggest_selftest.py` (125 checks) needs no key or network.
+**AI suggestions for a plant (D56).** On the **AI profiles** screen, save a key for a profile (or add your own: any OpenAI-compatible server, cloud or local), **Test** it and **Make active**. Then, with a plant loaded, the Plausibility Review's **Generate suggestions** pre-fills every open card; you still confirm each one. The free recommended model is Groq's `openai/gpt-oss-120b`; `docs/04-setup-guide.md` §10 sets it up. Before using any cloud model on a real plant's data, read the caution in `data/plants/README.md`. `python scripts/ai_suggest_selftest.py` (136 checks) needs no key or network.
 
 **The evaluation scripts** run once the review has produced candidates with Filter 2 scores:
 
